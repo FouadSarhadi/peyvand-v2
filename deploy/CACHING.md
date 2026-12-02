@@ -36,6 +36,7 @@ Examples:
 
 - `assets/peyvand-full.0123456789ab.html`
 - `assets/peyvand-workflow.0123456789ab.html`
+- `assets/chunks/form-project.0123456789ab.js`
 - `assets/images/original-pose.0123456789ab.webp`
 
 Their intended header is:
@@ -89,6 +90,6 @@ HTTP caching, ETag/Last-Modified revalidation, and shared content-hashed assets 
 
 Run `pnpm preview` and open `http://127.0.0.1:4173/`. The server applies the same intended behavior: Brotli preferred over gzip, `Vary: Accept-Encoding`, strong ETags, conditional `304` responses, stable `no-cache` entries, and immutable `/assets/` responses.
 
-`pnpm test:browser` includes automated checks for Brotli, gzip, immutable assets, and `304 Not Modified`. The `/__parent__?module=workflow` route also provides a non-black parent background for iframe fullscreen verification.
+`pnpm test:browser` includes automated checks for Brotli, gzip, immutable assets and lazy chunks, `304 Not Modified`, on-demand loading, and hover/idle prefetch. The `/__parent__?module=workflow` route also provides a non-black parent background for iframe fullscreen verification.
 
 This local configuration is test tooling only; it does not change production headers. Production still requires the Apache/Nginx/CDN configuration described above.

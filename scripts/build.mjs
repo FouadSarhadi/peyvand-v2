@@ -154,7 +154,7 @@ function activateModule(markup, initialView, kind) {
   return result;
 }
 
-function selectedMetadata(selected) {
+function selectedMetadata(selected, lazyChunks = null) {
   return Object.fromEntries(selected.map(module => [module.id, {
     name: module.name,
     id: module.id,
@@ -164,13 +164,15 @@ function selectedMetadata(selected) {
     noTopbar: module.noTopbar,
     hasTemplate: module.hasTemplate,
     options: module.options || {},
+    lazy: lazyChunks?.[module.name] || null,
   }]));
 }
 
-function makeAppScript(selected, initialView, single) {
+function makeAppScript(selected, initialView, single, lazyChunks = null) {
   const names = new Set(selected.map(module => module.name));
+  const lazyNames = new Set(lazyChunks ? Object.keys(lazyChunks) : []);
   const parts = [
-    'const PV_MODULE_META = ' + JSON.stringify(selectedMetadata(selected)) + ';',
+    'const PV_MODULE_META = ' + JSON.stringify(selectedMetadata(selected, lazyChunks)) + ';',
     readSrc('core/js/utils.js'),
     readSrc('core/js/guide.js'),
     readSrc('core/js/popover.js'),
@@ -178,9 +180,12 @@ function makeAppScript(selected, initialView, single) {
     readSrc('core/js/sidebar.js'),
     readSrc('core/js/staff.js'),
   ];
+  if (lazyChunks) parts.push(readSrc('core/js/lazy.js'));
   if (names.has('dashboard') || names.has('performance')) parts.push(readSrc('modules/performance/shared.js'));
-  for (const module of selected) parts.push(module.logic, module.events, module.register);
-  if (names.has('form') || names.has('project')) parts.push(readSrc('core/js/dnd.js'));
+  for (const module of selected) {
+    if (!lazyNames.has(module.name)) parts.push(module.logic, module.events, module.register);
+  }
+  if (!lazyChunks && (names.has('form') || names.has('project'))) parts.push(readSrc('core/js/dnd.js'));
   parts.push(readSrc('core/js/events.js'), readSrc('core/js/init.js'));
   const source = `(() => {\n'use strict';\n${parts.join('\n\n')}\n})();`;
   return transformAsset(source, 'js');
@@ -190,11 +195,11 @@ function minifyScript(source) {
   return transformAsset(source, 'js');
 }
 
-function buildEntry(name, selected) {
+function buildEntry(name, selected, lazyChunks = null) {
   const single = name !== 'full';
   const initialView = single ? selected[0].id : 'dashboard-view';
-  const appScript = makeAppScript(selected, initialView, single);
-  const needsJdp = selected.some(module => module.name === 'form' || module.name === 'project');
+  const appScript = makeAppScript(selected, initialView, single, lazyChunks);
+  const needsJdp = !lazyChunks && selected.some(module => module.name === 'form' || module.name === 'project');
   const jdpScript = needsJdp ? minifyScript(readSrc('core/js/jdp.js')) : '';
   const fullscreenScript = minifyScript(readSrc('core/js/fullscreen.js'));
   const noteScript = minifyScript(readSrc('core/js/note.js'));
@@ -220,14 +225,43 @@ function buildEntry(name, selected) {
   return document;
 }
 
+function buildLazyChunks() {
+  const definitions = {
+    inbox: ['inbox'],
+    'form-project': ['project', 'form'],
+    workflow: ['workflow'],
+    performance: ['performance'],
+  };
+  const byModule = {};
+  const manifestChunks = {};
+  for (const [key, moduleNames] of Object.entries(definitions)) {
+    const parts = [];
+    if (key === 'form-project') parts.push(readSrc('core/js/jdp.js'), readSrc('core/js/dnd.js'));
+    for (const name of moduleNames) parts.push(modules[name].logic, modules[name].events, modules[name].register);
+    const code = transformAsset(parts.join('\n\n'), 'js');
+    const url = `assets/chunks/${key}.${hash(code)}.js`;
+    writeDist(url, code);
+    manifestChunks[key] = {
+      url,
+      modules: moduleNames.map(name => modules[name].id),
+      bytes: Buffer.byteLength(code),
+      gzip: gzipSize(code),
+    };
+    for (const name of moduleNames) byModule[name] = { key, url };
+  }
+  return { byModule, manifestChunks };
+}
+
 const entries = MODULE_ORDER.filter(name => !only || only.has(name));
 if (only?.has('full')) entries.unshift('full');
 const requestedFull = !only || only.has('full');
-const manifest = { format: 1, entries: {}, images: imageManifest };
+const manifest = { format: 1, entries: {}, images: imageManifest, chunks: {} };
 const results = [];
 
 if (requestedFull) {
-  const document = buildEntry('full', MODULE_ORDER.map(name => modules[name]));
+  const lazy = buildLazyChunks();
+  manifest.chunks = lazy.manifestChunks;
+  const document = buildEntry('full', MODULE_ORDER.map(name => modules[name]), lazy.byModule);
   const stable = 'peyvand-full.html';
   const hashed = `assets/peyvand-full.${hash(document)}.html`;
   writeDist(stable, document);

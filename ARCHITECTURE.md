@@ -31,6 +31,7 @@ For every entry, `scripts/build.mjs`:
 9. Hashes canonical guide images and rewrites all widget references to those shared URLs.
 10. Writes a stable HTML entry, an identical content-hashed HTML entry, and `manifest.json`.
 11. Copies Apache/Nginx/caching deployment guidance into `dist/`.
+12. For the full build, emits four hashed lazy chunks and excludes their implementations from the initial application script while retaining all initial HTML/CSS.
 
 Stable filenames support revalidation. Hashed files under `assets/` support immutable caching.
 
@@ -85,6 +86,25 @@ registerPeyvandModule('example-view', {
 - Guide order contains only registered modules.
 - Browser history and soft refresh use the configured initial view.
 - Standalone mode hides the ERP sidebar and mobile hamburger.
+
+### Runtime lazy loading
+
+`src/core/js/lazy.js` is included only in the full build. It fetches same-origin hashed chunks, evaluates them in the shared module scope, and lets registration hooks retain their closures.
+
+`openView()` is asynchronous and request-race-safe. It loads/registers a lazy module before mounting it, while eager standalone entries never invoke the loader.
+
+The full build emits:
+
+- `inbox.<hash>.js`
+- `workflow.<hash>.js`
+- `performance.<hash>.js`
+- `form-project.<hash>.js` — project, form, Jalali picker, and shared drag-and-drop code evaluated together
+
+Project and form share one chunk to preserve dependency scope and avoid duplicate listeners. Performance chart helpers remain in the eager dashboard core, so the performance chunk does not duplicate them.
+
+Hover/focus prefetch loads code without mounting views. Idle prefetch warms all four chunks after initialization. Set `window.__pvDisableIdlePrefetch = true` before initialization to disable idle warming for development or tests.
+
+Chunk evaluation requires CSP permission for `unsafe-eval` if the hosting site enforces a strict Content Security Policy. A future namespace-based loader could remove that requirement if needed.
 
 ### Popup and fullscreen invariants
 
@@ -160,12 +180,10 @@ Variant output names come from their JSON filenames. Build one with `pnpm build 
 - Stable `no-cache` entries and immutable hashed assets
 - `/__parent__?module=workflow`, an iframe parent fixture with a visible non-black background and parent fullscreen message handling
 
-`tests/browser/widget.spec.mjs` uses Playwright Chromium for desktop screenshots of every entry, full-widget navigation, mobile popup bounds, parent-iframe fullscreen/popup behavior, and staging compression/cache headers. Reports and screenshots are written to `test-results/`.
+`tests/browser/widget.spec.mjs` uses Playwright Chromium for desktop screenshots of every entry, full-widget navigation, mobile popup bounds, parent-iframe fullscreen/popup behavior, on-demand chunk loading and reuse, hover/idle prefetch, and staging compression/cache headers. Reports and screenshots are written to `test-results/`.
 
 The [CI workflow](.github/workflows/ci.yml) runs structural and browser suites on Ubuntu and publishes generated widgets and QA artifacts. Live WordPress and real-device review remain necessary before production deployment.
 
 ## Deferred work
 
-Runtime lazy JavaScript imports are intentionally not part of the first migration. The current full build downloads all module code but retains first-open DOM mounting. Product entries already avoid downloading unrelated modules.
-
-Future runtime splitting should preserve the verified registry and cache model and should use content-hashed chunks with prefetching to hide first-open latency.
+Runtime lazy loading is implemented for inbox, project, form, workflow, and performance. Future work includes additional product variants, optional namespace-based chunk evaluation for stricter CSP environments, broader visual-regression coverage, and production performance measurement.

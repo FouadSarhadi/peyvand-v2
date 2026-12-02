@@ -9,8 +9,7 @@ document.addEventListener('click', e => {
       setSidebar('collapsed');
       return;
     }
-    openView(navItem.dataset.view);
-    openGuideOverlay(navItem.dataset.view);
+    openView(navItem.dataset.view, true);
     if (isMobile()) { setSidebar('collapsed'); q('#sidebar-search-input').value = ''; renderSearchResults(''); }
     return;
   }

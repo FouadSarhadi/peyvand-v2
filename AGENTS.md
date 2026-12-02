@@ -51,6 +51,12 @@ Core owns navigation, shell state, popups, guide behavior, search dispatch, brow
 
 Event delegation returns `true` only when a module handles an event. Shared core dispatches to registered modules in their configured order.
 
+## Lazy loading
+
+`src/core/js/lazy.js` belongs only in the full build. Inbox, workflow, and performance have separate chunks; project and form share `form-project` to preserve Jalali/DnD dependency scope and avoid duplicate listeners. Keep initial HTML/CSS intact and load modules before mounting them. Standalone and variant builds remain eager.
+
+Chunks are trusted same-origin build artifacts evaluated in the shared module scope. Do not fetch arbitrary URLs or move chunk evaluation outside the registry. Test both on-demand and hover/idle prefetch after changes.
+
 ## Persian RTL and coding style
 
 - The app is RTL (`dir="rtl"`); UI text is Persian.

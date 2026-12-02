@@ -63,7 +63,7 @@ Generated files are written to `dist/` (ignored by Git and safe to recreate):
 - `peyvand-modules.html`
 - `peyvand-workflow-leave.html` — first configuration-driven product variant
 
-Every stable entry also has a content-hashed copy under `dist/assets/`. `dist/manifest.json` maps entries and images to their hashed URLs.
+Every stable entry also has a content-hashed copy under `dist/assets/`. `dist/manifest.json` maps entries and images to their hashed URLs. The full build additionally emits on-demand JavaScript chunks under `dist/assets/chunks/`.
 
 Standalone entries start directly in their feature, include only that feature’s markup/logic, hide the ERP sidebar, and are substantially smaller than the full build. The full build preserves dashboard-first navigation and lazy DOM mounting on first view open.
 
@@ -85,6 +85,7 @@ src/
       dnd.js                  # Optional form/project drag-and-drop
       jdp.js                  # Optional Jalali date picker
       fullscreen.js           # Native and iframe fullscreen
+      lazy.js                 # Full-build-only on-demand loader and prefetch
       note.js                 # Fullscreen annotation observer
 
   modules/
@@ -154,7 +155,20 @@ The variant receives its own stable and hashed HTML files, manifest entry, and g
 
 Prefer configuration and data changes over copying a module directory. Guide content belongs in the variant or module metadata; templates, logic, and styles remain shared.
 
-Runtime lazy imports are intentionally deferred until the verified modular baseline is stable. The current full build still downloads all module code but mounts heavy view DOM only on first use.
+## Runtime lazy loading
+
+The full build now lazy-loads inbox, project, form, workflow, and performance implementations while preserving all initial HTML and CSS. Its initial gzip size is approximately **44.4KiB**, down from **64.2KiB** before runtime splitting.
+
+Chunks are content-hashed and recorded in `dist/manifest.json`:
+
+- `inbox`
+- `workflow`
+- `performance`
+- `form-project` — project and form share drag-and-drop and Jalali dependencies in one evaluation scope
+
+Navigation loads a chunk before mounting its view. Hover/focus prefetch and idle prefetch warm the cache without mounting views. Set `window.__pvDisableIdlePrefetch = true` before widget initialization to disable idle warming during development or network tests. Standalone and variant builds remain fully eager and do not include the lazy loader.
+
+Chunks are trusted same-origin build artifacts evaluated in the shared module scope. If you deploy a Content Security Policy, ensure it permits this loader alongside the existing inline scripts; a strict policy that disallows `unsafe-eval` will require a different chunk-evaluation strategy.
 
 ## Caching and compression
 
@@ -186,7 +200,8 @@ See [deploy/CACHING.md](deploy/CACHING.md) for gzip/Brotli, Apache/WordPress, Ng
 - Every full-widget view and browser history
 - Mobile viewport and popup bounds
 - Parent-iframe transparent fullscreen, popup containment, and exit restoration
-- Brotli, gzip, immutable assets, and `304 Not Modified` revalidation
+- On-demand chunks loaded once, shared form/project dependencies, and hover/idle prefetch
+- Brotli, gzip, immutable chunks/assets, and `304 Not Modified` revalidation
 
 Screenshots and the HTML report are written to `test-results/` (ignored by Git). The staging server serves `/__parent__?module=workflow` as an iframe integration fixture.
 

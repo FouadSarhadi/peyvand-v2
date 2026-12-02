@@ -14,11 +14,13 @@ function registerPeyvandModule(id, implementation) {
   MODULE_MAP.set(id, module);
   if (meta.guide) {
     GUIDE_TEXT[id] = meta.guide;
-    GUIDE_ORDER.push(id);
+    if (!GUIDE_ORDER.includes(id)) GUIDE_ORDER.push(id);
   }
 }
 
 function getPeyvandModule(id) { return MODULE_MAP.get(id); }
+
+let openViewRequest = 0;
 
 function mountView(id) {
   const module = getPeyvandModule(id);
@@ -31,12 +33,17 @@ function mountView(id) {
   buildSearchIndex();
 }
 
-function openView(id) {
+async function openView(id, showGuide = false) {
+  const request = ++openViewRequest;
   const view = document.getElementById(id);
-  const module = getPeyvandModule(id);
-  if (!view || !module) return;
+  if (!view) return;
+  let module = getPeyvandModule(id);
+  try {
+    if (!module && PV_MODULE_META[id]?.lazy) module = await ensurePeyvandModule(id);
+  } catch (error) { console.error(`Unable to load view: ${id}`, error); return; }
+  if (!module || request !== openViewRequest) return;
   mountView(id);
-  closeGuideOverlay();
+  if (showGuide) openGuideOverlay(id); else closeGuideOverlay();
   qq('.pv-nav-item.active').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
   const nav = q(`.pv-nav-item[data-view="${id}"]`);
   if (nav) { nav.classList.add('active'); nav.setAttribute('aria-current', 'page'); }

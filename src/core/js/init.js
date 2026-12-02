@@ -40,8 +40,7 @@ function init() {
     const idx = GUIDE_ORDER.indexOf(currentGuideViewId);
     if (idx === -1 || idx >= GUIDE_ORDER.length - 1) return;
     const nextView = GUIDE_ORDER[idx + 1];
-    openView(nextView);
-    openGuideOverlay(nextView, true);
+    openView(nextView, true);
   });
   guideDisableEl?.addEventListener('click', () => {
     guideDisabled = true;
@@ -52,13 +51,13 @@ function init() {
 
   let navHistory = [APP_CONFIG.initialView], navIdx = 0, navSuppress = false;
   const originalOpenView = openView;
-  openView = function (id) {
+  openView = function (id, showGuide = false) {
     if (!navSuppress) {
       navHistory = navHistory.slice(0, navIdx + 1);
       if (navHistory[navIdx] !== id) { navHistory.push(id); navIdx++; }
     }
     navSuppress = false;
-    originalOpenView(id);
+    originalOpenView(id, showGuide);
     updateFwdBtn();
     updateBackBtn();
   };

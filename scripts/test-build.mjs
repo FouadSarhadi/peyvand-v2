@@ -29,6 +29,14 @@ function loadDom(file, errors) {
       window.HTMLCanvasElement.prototype.getContext = () => ({ font: '', measureText: text => ({ width: String(text).length * 7 }) });
       window.HTMLElement.prototype.scrollIntoView = function () {};
       window.requestAnimationFrame = callback => setTimeout(() => callback(Date.now()), 0);
+      window.__pvDisableIdlePrefetch = true;
+      window.fetch = async input => {
+        const url = new URL(input, window.location.href);
+        const relative = url.pathname.replace('/widget/', '');
+        const file = path.join(DIST, relative);
+        const ok = relative.startsWith('assets/chunks/') && fs.existsSync(file);
+        return { ok, status: ok ? 200 : 404, text: async () => ok ? fs.readFileSync(file, 'utf8') : '' };
+      };
       window.addEventListener('error', event => errors.push(event.error?.stack || event.message));
     }
   });
@@ -70,6 +78,20 @@ async function checkEntry(name, entry) {
 
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   scripts.forEach((match, index) => new vm.Script(match[1], { filename: `${name}-script-${index + 1}` }));
+  if (name === 'full') {
+    const appScript = scripts.find(match => match[1].includes('PV_MODULE_META'))[1];
+    for (const token of ['data-wf-edit', 'data-inbox-folder', 'data-form-key', 'data-proj-method', 'perf-kpi-grid']) {
+      assert.ok(!appScript.includes(token), `full: lazy implementation leaked into initial script: ${token}`);
+    }
+    for (const viewId of ['inbox-view', 'project-view', 'form-view', 'workflow-view', 'performance-view']) {
+      assert.ok(html.includes(`id="${viewId}"`), `full: initial HTML missing ${viewId}`);
+    }
+    assert.deepEqual(Object.keys(manifest.chunks).sort(), ['form-project', 'inbox', 'performance', 'workflow']);
+    for (const [chunkName, chunk] of Object.entries(manifest.chunks)) {
+      const code = fs.readFileSync(path.join(DIST, chunk.url), 'utf8');
+      new vm.Script(code, { filename: `${chunkName}.js` });
+    }
+  }
   for (const match of html.matchAll(/(?:src|href)="(assets\/[^\"]+)"/g)) {
     assert.ok(fs.existsSync(path.join(DIST, match[1])), `${name}: missing asset ${match[1]}`);
   }
@@ -92,7 +114,7 @@ async function checkEntry(name, entry) {
   if (name === 'full') {
     for (const viewId of Object.keys(moduleAssertions)) {
       click(document, `.pv-nav-item[data-view="${viewId}"]`);
-      await new Promise(resolve => setTimeout(resolve, 15));
+      await new Promise(resolve => setTimeout(resolve, 40));
       assert.equal(document.querySelector('.app-view.active')?.id, viewId, `full: failed to open ${viewId}`);
       moduleAssertions[viewId](document);
     }

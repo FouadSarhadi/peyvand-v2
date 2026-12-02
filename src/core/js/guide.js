@@ -1,6 +1,6 @@
 const GUIDE_MASCOT_SRC = 'v2-widgets-pics/original pose.webp';
 const GUIDE_SEEN = new Set();
-const GUIDE_TEXT = {};
+const GUIDE_TEXT = Object.fromEntries(Object.entries(PV_MODULE_META).filter(([, module]) => module.guide).map(([id, module]) => [id, module.guide]));
 const guideOverlayEl = q('#page-guide-overlay');
 const guideTitleEl = q('#page-guide-title');
 const guideTextEl = q('#page-guide-text');
@@ -8,7 +8,7 @@ const guideMascotEl = q('#page-guide-mascot');
 const guideCloseEl = q('#page-guide-close');
 const guideNextEl = q('#page-guide-next');
 const guideDisableEl = q('#page-guide-disable');
-const GUIDE_ORDER = [];
+const GUIDE_ORDER = Object.keys(PV_MODULE_META);
 let guideDisabled = false;
 let currentGuideViewId = null;
 

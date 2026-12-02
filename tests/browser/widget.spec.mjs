@@ -94,6 +94,61 @@ test('iframe parent: transparent fullscreen, popup containment, and exit restora
   expect(errors).toEqual([]);
 });
 
+test('full widget: lazy chunks load once on demand and share form/project dependencies', async ({ page }) => {
+  const errors = collectErrors(page);
+  const requests = [];
+  await page.addInitScript(() => { window.__pvDisableIdlePrefetch = true; });
+  page.on('request', request => { if (request.url().includes('/assets/chunks/')) requests.push(request.url()); });
+  await page.goto('/peyvand-full.html');
+  await page.locator('#page-guide-close').click();
+  expect(requests).toHaveLength(0);
+
+  for (const viewId of ['inbox-view', 'workflow-view', 'project-view', 'form-view', 'performance-view']) {
+    await page.locator(`.pv-nav-item[data-view="${viewId}"]`).click();
+    await expect(page.locator('.app-view.active')).toHaveId(viewId);
+    if (await page.locator('#page-guide-overlay.visible').isVisible()) await page.locator('#page-guide-close').click();
+  }
+  expect(new Set(requests).size).toBe(4);
+  expect(requests).toHaveLength(4);
+  expect(requests.some(url => url.includes('/inbox.'))).toBe(true);
+  expect(requests.some(url => url.includes('/workflow.'))).toBe(true);
+  expect(requests.some(url => url.includes('/form-project.'))).toBe(true);
+  expect(requests.some(url => url.includes('/performance.'))).toBe(true);
+
+  await page.locator('.pv-nav-item[data-view="dashboard-view"]').click();
+  await page.locator('.pv-nav-item[data-view="workflow-view"]').click();
+  await expect(page.locator('.app-view.active')).toHaveId('workflow-view');
+  expect(requests).toHaveLength(4);
+  expect(errors).toEqual([]);
+});
+
+test('full widget: hover prefetch loads without mounting or refetching', async ({ page }) => {
+  const errors = collectErrors(page);
+  const requests = [];
+  await page.addInitScript(() => { window.__pvDisableIdlePrefetch = true; });
+  page.on('request', request => { if (request.url().includes('/assets/chunks/')) requests.push(request.url()); });
+  await page.goto('/peyvand-full.html');
+  await page.locator('#page-guide-close').click();
+  await page.locator('.pv-nav-item[data-view="inbox-view"]').hover();
+  await expect.poll(() => requests.length).toBe(1);
+  await expect(page.locator('.app-view.active')).toHaveId('dashboard-view');
+  await page.locator('.pv-nav-item[data-view="inbox-view"]').click();
+  await expect(page.locator('.app-view.active')).toHaveId('inbox-view');
+  expect(requests).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test('full widget: idle prefetch warms all lazy chunks without changing the view', async ({ page }) => {
+  const errors = collectErrors(page);
+  const requests = [];
+  await page.addInitScript(() => { window.requestIdleCallback = callback => setTimeout(callback, 50); });
+  page.on('request', request => { if (request.url().includes('/assets/chunks/')) requests.push(request.url()); });
+  await page.goto('/peyvand-full.html');
+  await expect.poll(() => new Set(requests).size, { timeout: 15_000 }).toBe(4);
+  await expect(page.locator('.app-view.active')).toHaveId('dashboard-view');
+  expect(errors).toEqual([]);
+});
+
 test('staging server: Brotli, gzip, immutable assets, and 304 revalidation', async ({ request }) => {
   const stable = await request.get('/peyvand-full.html', { headers: { 'Accept-Encoding': 'br' } });
   expect(stable.status()).toBe(200);
@@ -110,4 +165,11 @@ test('staging server: Brotli, gzip, immutable assets, and 304 revalidation', asy
   expect(hashed.status()).toBe(200);
   expect(hashed.headers()['content-encoding']).toBe('gzip');
   expect(hashed.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+
+  const chunkEntry = Object.values(manifest.chunks)[0];
+  const chunk = await request.get('/' + chunkEntry.url, { headers: { 'Accept-Encoding': 'br' } });
+  expect(chunk.status()).toBe(200);
+  expect(chunk.headers()['content-encoding']).toBe('br');
+  expect(chunk.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+  expect(chunk.headers()['content-type']).toContain('application/javascript');
 });
