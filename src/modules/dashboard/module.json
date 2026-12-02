@@ -1,0 +1,15 @@
+{
+  "name": "dashboard",
+  "id": "dashboard-view",
+  "title": "خانه",
+  "guide": {
+    "title": "خانه",
+    "text": "در این صفحه یک نمای کلی از نرم‌افزار رو می‌بینید.\n• کدوم بخش‌ها برای شما ضروری هستن و دسترسی‌ سریع بهشون مهمه؟ می‌تونید ویجت مربوط رو انتخاب کنید.\n• دکمه‌های دسترسی در تمام صفحات داخل نوار بالایی و مرتبط به همون صفحه هستن.",
+    "mascot": "v2-widgets-pics/original pose.webp"
+  },
+  "topbarIds": [
+    "dashboard-topbar-actions"
+  ],
+  "noTopbar": false,
+  "hasTemplate": false
+}

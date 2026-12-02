@@ -1,0 +1,221 @@
+const WF_OPTS = {
+  roles:['کارمند','مدیر مستقیم','کارشناس منابع انسانی','کارشناس مالی','مدیر مالی','کارشناس حقوقی','مدیر پروژه'],
+  posts:['مدیرعامل (CEO)'],
+  persons:['علی رضایی','مریم حسینی','سارا کریمی'],
+  actions:['تایید یا رد','ثبت در سیستم','بررسی و تصمیم‌گیری','بررسی حقوقی','ارزیابی و اظهارنظر','امضای دیجیتال'],
+  methods:['پیامک (SMS)','ایمیل سازمانی','اعلان داخلی سیستم'],
+  recipients:['کارمند درخواست‌دهنده','مدیر مستقیم','همه ذینفعان','تیم پروژه'],
+  templates:['درخواست شما تایید شد','درخواست شما رد شد','نیاز به اقدام فوری دارد','فرآیند با موفقیت کامل شد','درخواست نیاز به اصلاح دارد'],
+  deadlines:['۱ روز کاری','۲ روز کاری','۳ روز کاری','۵ روز کاری','۱ هفته'],
+  priorities:['معمولی','مهم','فوری']
+};
+
+const WF_CATALOG = {
+  leave:{
+    title:'درخواست مرخصی',icon:'🌿',desc:'ثبت، تایید مدیر، اطلاع‌رسانی',
+    nodes:[
+      {id:'s',  type:'start',    title:'ثبت درخواست',         locked:true, branch:null,  defaults:{assignee:'کارمند'}},
+      {id:'t1', type:'task',     title:'بررسی مدیر مستقیم',   locked:false,branch:null,  defaults:{assignee:'مدیر مستقیم',action:'تایید یا رد',deadline:'۲ روز کاری',priority:'معمولی'}},
+      {id:'d1', type:'decision', title:'تصمیم مدیر',          locked:true, branch:null,  defaults:{}},
+      {id:'ny1',type:'notify',   title:'اطلاع‌رسانی تایید',   locked:false,branch:'yes', defaults:{method:'پیامک (SMS)',recipient:'کارمند درخواست‌دهنده',template:'درخواست شما تایید شد'}},
+      {id:'ty1',type:'task',     title:'ثبت مرخصی در سیستم', locked:false,branch:'yes', defaults:{assignee:'کارشناس منابع انسانی',action:'ثبت در سیستم',deadline:'۱ روز کاری',priority:'معمولی'}},
+      {id:'nn1',type:'notify',   title:'اطلاع‌رسانی رد',      locked:false,branch:'no',  defaults:{method:'پیامک (SMS)',recipient:'کارمند درخواست‌دهنده',template:'درخواست شما رد شد'}},
+      {id:'e',  type:'end',      title:'پایان فرآیند',        locked:true, branch:null,  defaults:{}}
+    ]
+  },
+contract:{
+    title:'تایید قرارداد',icon:'📄',desc:'بررسی حقوقی، تایید، امضای دیجیتال',
+    nodes:[
+      {id:'s',  type:'start',    title:'ارسال قرارداد',          locked:true, branch:null,  defaults:{assignee:'مدیر پروژه'}},
+      {id:'t1', type:'task',     title:'بررسی حقوقی',            locked:false,branch:null,  defaults:{assignee:'کارشناس حقوقی',action:'بررسی حقوقی',deadline:'۵ روز کاری',priority:'مهم'}},
+      {id:'t2', type:'task',     title:'بررسی مالی',             locked:false,branch:null,  defaults:{assignee:'کارشناس مالی',action:'ارزیابی و اظهارنظر',deadline:'۳ روز کاری',priority:'مهم'}},
+      {id:'d1', type:'decision', title:'تایید نهایی؟',           locked:true, branch:null,  defaults:{}},
+      {id:'ty1',type:'task',     title:'امضای مدیرعامل',        locked:false,branch:'yes', defaults:{assignee:'مدیرعامل (CEO)',action:'امضای دیجیتال',deadline:'۲ روز کاری',priority:'فوری'}},
+      {id:'ny1',type:'notify',   title:'ارسال نسخه نهایی',      locked:false,branch:'yes', defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'nn1',type:'notify',   title:'بازگشت برای اصلاح',     locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
+      {id:'e',  type:'end',      title:'پایان فرآیند',          locked:true, branch:null,  defaults:{}}
+    ]
+  },
+  purchase:{
+    title:'درخواست خرید',icon:'🛒',desc:'بررسی مالی، تایید مدیر، ایمیل',
+    nodes:[
+      {id:'s',  type:'start',    title:'ثبت درخواست خرید',    locked:true, branch:null,  defaults:{assignee:'کارمند'}},
+      {id:'t1', type:'task',     title:'بررسی کارشناس مالی',  locked:false,branch:null,  defaults:{assignee:'کارشناس مالی',action:'بررسی و تصمیم‌گیری',deadline:'۲ روز کاری',priority:'معمولی'}},
+      {id:'d1', type:'decision', title:'تایید کارشناس مالی؟', locked:true, branch:null,  defaults:{}},
+      {id:'ty1',type:'task',     title:'تایید مدیر مالی',     locked:false,branch:'yes', defaults:{assignee:'مدیر مالی',action:'تایید یا رد',deadline:'۳ روز کاری',priority:'مهم'}},
+      {id:'ny1',type:'notify',   title:'ایمیل تایید خرید',    locked:false,branch:'yes', defaults:{method:'ایمیل سازمانی',recipient:'کارمند درخواست‌دهنده',template:'درخواست شما تایید شد'}},
+      {id:'nn1',type:'notify',   title:'ایمیل رد درخواست',    locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'کارمند درخواست‌دهنده',template:'درخواست شما رد شد'}},
+      {id:'e',  type:'end',      title:'پایان فرآیند',        locked:true, branch:null,  defaults:{}}
+    ]
+  }
+};
+
+let wfState={step:1,key:'leave',cfg:{}};
+
+function wfCfgOf(nodeId){
+  const node=WF_CATALOG[wfState.key]?.nodes.find(n=>n.id===nodeId);
+  if(!node)return{};
+  return{...node.defaults,...(wfState.cfg[nodeId]||{})};
+}
+
+function wfReset(key){wfState={step:1,key:key||'leave',cfg:{}};wfRender();}
+
+function wfRender(){
+  const root=q('#wf-root');if(!root)return;
+  if(wfState.step===1)wfRenderStep1(root);
+  else if(wfState.step===2)wfRenderStep2(root);
+  else wfRenderStep3(root);
+}
+
+function wfStepPill(s){
+  const steps=[{n:'۱',l:'پیکربندی'},{n:'۲',l:'پیش‌نمایش'},{n:'۳',l:'ذخیره'}];
+  const cur=steps[s-1];
+  return`<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:20px;border:1px solid #cbd5e1;background:#f8fafc;font-size:11px;font-weight:700;color:var(--c-text-2);user-select:none;flex-shrink:0"><span style="width:18px;height:18px;border-radius:50%;background:var(--c-teal);color:var(--c-sidebar);font-size:9px;font-weight:800;display:grid;place-items:center">${cur.n}</span>${cur.l}</div>`;
+}
+
+function wfStepHeader(tpl,stepNum){
+  return `<div class="card-head"><span style="font-size:16px;font-weight:800;color:var(--c-title);text-shadow:var(--c-title-shadow)">${tpl.title}</span>${wfStepPill(stepNum)}</div>`;
+}
+
+function wfNdSub(node){
+  const c=wfCfgOf(node.id);
+  if(node.type==='start')   return c.assignee?`توسط: ${c.assignee}`:'';
+  if(node.type==='task')    return[c.assignee,c.deadline].filter(Boolean).join(' · ');
+  if(node.type==='notify')  return[c.method,c.recipient].filter(Boolean).join(' · ');
+  if(node.type==='decision')return'بررسی شرط';
+  return'';
+}
+
+const WF_ND_COLORS={start:'var(--c-teal)',task:'var(--c-blue)',decision:'var(--c-warm)',notify:'#a78bfa',end:'var(--c-green)'};
+const WF_ND_TAGS={start:'آغاز',task:'وظیفه',decision:'تصمیم',notify:'اطلاع‌رسانی',end:'پایان'};
+const WF_ND_BG={start:'rgba(34,211,238,.15)',task:'rgba(96,165,250,.15)',decision:'rgba(251,146,60,.15)',notify:'rgba(167,139,250,.15)',end:'rgba(52,211,153,.15)'};
+
+function wfNdHtml(node){
+  const sub=wfNdSub(node);
+  // BPMN standard shapes: circle=start, thick-circle=end, diamond=gateway
+  if(node.type==='start') return`<div class="wf-bpmn-ev"><div class="wf-bpmn-start"></div><div class="wf-bpmn-ev-label">${esc(node.title)}</div>${sub?`<div class="wf-bpmn-ev-sub">${esc(sub)}</div>`:''}</div>`;
+  if(node.type==='end')   return`<div class="wf-bpmn-ev"><div class="wf-bpmn-end"></div><div class="wf-bpmn-ev-label">${esc(node.title)}</div></div>`;
+  if(node.type==='decision') return`<div class="wf-bpmn-gw"><div class="wf-bpmn-diamond"><span class="wf-bpmn-gw-x">×</span></div><div class="wf-bpmn-ev-label">${esc(node.title)}</div></div>`;
+  // BPMN activity rectangles (task=user-task marker ♟, notify=send-task marker ✉)
+  const editable=!node.locked;
+  const isNotify=node.type==='notify';
+  const border=isNotify?'#a78bfa':'var(--c-blue)';
+  const tag=isNotify?'اطلاع‌رسانی':'وظیفه';
+  const marker=isNotify?`<span style="font-size:13px;color:#a78bfa;flex-shrink:0">✉</span>`:`<span style="font-size:12px;color:var(--c-blue);flex-shrink:0">♟</span>`;
+  const cfgBtn=editable?`<button class="wf-nd-cfg" data-wf-edit="${node.id}" title="تنظیم"><svg class="icon" style="width:20px;height:20px;stroke-width:2.5"><use href="#icon-settings"/></svg></button>`:'';
+  return`<div class="wf-nd" style="border-color:${border}">${marker}<div class="wf-nd-body"><div class="wf-nd-tag" style="color:${border}">${tag}</div><div class="wf-nd-title">${esc(node.title)}</div>${sub?`<div class="wf-nd-sub">${esc(sub)}</div>`:''}</div>${cfgBtn}</div>`;
+}
+
+function wfArrHtml(){return`<div class="wf-arr"><div class="wf-arr-line"></div><div class="wf-arr-head"></div></div>`;}
+
+function wfBuildForkTable(yesN,noN,endNode,opts){
+  /* No-side-border approach: only horizontal bars (border-top / border-bottom).
+     Each branch column starts with tag → short stub → arrowhead → node → arrow → node.
+     No border-right / border-left on any cell = no rectangle around nodes.
+     Shared by wfForkHtml (editor) and wfPvForkHtml (preview) — they only differ
+     in accent color, tag class, and which arrow/node renderer to call. */
+  const {color,tagClass,arrFn,ndFn}=opts;
+  const cc=`2px solid ${color}`;
+  const cstem=`<div style="width:2px;height:10px;background:${color}"></div>`;
+  const stub=`<div style="width:2px;height:14px;background:${color}"></div>`;
+  let yC=`<div class="${tagClass} yes" style="margin-bottom:6px">✓ تایید</div>${cstem}${arrFn()}`;
+  yesN.forEach((n,j)=>{yC+=ndFn(n);if(j<yesN.length-1)yC+=arrFn();});
+  let nC=`<div class="${tagClass} no" style="margin-bottom:6px">✗ رد</div>${cstem}${arrFn()}`;
+  noN.forEach((n,j)=>{nC+=ndFn(n);if(j<noN.length-1)nC+=arrFn();});
+  const endHtml=endNode?`${stub}${arrFn()}${ndFn(endNode)}`:'';
+  return`${stub}<table style="border-collapse:collapse;width:100%;table-layout:fixed">` +
+    `<tr><td style="height:14px;border-top:${cc}"></td><td style="height:14px;border-top:${cc}"></td></tr>` +
+    `<tr><td style="padding:10px 8px;vertical-align:top"><div style="display:flex;flex-direction:column;align-items:center">${yC}</div></td>` +
+        `<td style="padding:10px 8px;vertical-align:top"><div style="display:flex;flex-direction:column;align-items:center">${nC}</div></td></tr>` +
+    `<tr><td style="height:14px;border-bottom:${cc}"></td><td style="height:14px;border-bottom:${cc}"></td></tr>` +
+    `</table>${endHtml}`;
+}
+function wfForkHtml(yesN,noN,endNode){
+  return wfBuildForkTable(yesN,noN,endNode,{color:'#cbd5e1',tagClass:'wf-fork-tag',arrFn:wfArrHtml,ndFn:wfNdHtml});
+}
+
+function wfCanvasHtml(){
+  const tpl=WF_CATALOG[wfState.key];if(!tpl)return'';
+  const main=tpl.nodes.filter(n=>!n.branch);
+  const yesN=tpl.nodes.filter(n=>n.branch==='yes');
+  const noN= tpl.nodes.filter(n=>n.branch==='no');
+  const endNode=main.find(n=>n.type==='end');
+  let h='';
+  main.forEach((node,i)=>{
+    if(node.type==='end')return;
+    if(i>0)h+=wfArrHtml();
+    h+=wfNdHtml(node);
+    if(node.type==='decision') h+=`<div style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:500px">${wfForkHtml(yesN,noN,endNode)}</div>`;
+  });
+  return h;
+}
+
+function wfRenderStep1(root){
+  const tpl=WF_CATALOG[wfState.key];
+  root.innerHTML=`${wfStepHeader(tpl,1)}<div class="wf-canvas-wrap">${wfCanvasHtml()}</div><div class="wf-step-bar"><button class="tb-btn tb-btn-primary" data-wf-step="2">پیش‌نمایش ←</button></div>`;
+}
+
+function wfPvArr(){return`<div class="wf-pv-arr"><div class="wf-pv-aline"></div><div class="wf-pv-ahead"></div></div>`;}
+
+function wfPvNdHtml(node){
+  const c=wfCfgOf(node.id);
+  if(node.type==='start') return`<div class="wf-pv-start"><b>${esc(node.title)}</b>${c.assignee?`<div class="wf-pv-nd-role">${esc(c.assignee)}</div>`:''}</div>`;
+  if(node.type==='end')   return`<div class="wf-pv-end"><b>${esc(node.title)}</b></div>`;
+  if(node.type==='task')  return`<div class="wf-pv-nd" style="background:rgba(96,165,250,.1);border:2px solid var(--c-blue);color:var(--c-blue)"><b>${esc(node.title)}</b>${c.assignee?`<div class="wf-pv-nd-role">${esc(c.assignee)}${c.deadline?' · '+c.deadline:''}</div>`:''}</div>`;
+  if(node.type==='notify')return`<div class="wf-pv-nd" style="background:rgba(167,139,250,.1);border:2px solid #a78bfa;color:#6d28d9"><b>${esc(node.title)}</b>${c.method?`<div class="wf-pv-nd-role">${esc(c.method)}</div>`:''}</div>`;
+  return`<div class="wf-pv-nd" style="background:#f8fafc;border:1px solid #cbd5e1;color:#9aa9ba"><b>${esc(node.title)}</b></div>`;
+}
+
+function wfPvForkHtml(yesN,noN,endNode){
+  return wfBuildForkTable(yesN,noN,endNode,{color:'#94a3b8',tagClass:'wf-pv-fork-tag',arrFn:wfPvArr,ndFn:wfPvNdHtml});
+}
+
+function wfRenderStep2(root){
+  const tpl=WF_CATALOG[wfState.key];
+  const main=tpl.nodes.filter(n=>!n.branch);
+  const yesN=tpl.nodes.filter(n=>n.branch==='yes');
+  const noN= tpl.nodes.filter(n=>n.branch==='no');
+  let chart='';
+  const endNode=main.find(n=>n.type==='end');
+  main.forEach((node,i)=>{
+    if(node.type==='end')return;
+    if(i>0)chart+=wfPvArr();
+    if(node.type==='decision'){
+      chart+=`<div class="wf-pv-diamond">× ${esc(node.title)}</div><div style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:500px">${wfPvForkHtml(yesN,noN,endNode)}</div>`;
+    } else {
+      chart+=wfPvNdHtml(node);
+    }
+  });
+  root.innerHTML=`${wfStepHeader(tpl,2)}<div class="wf-pv-wrap">${chart}</div><div class="wf-step-bar"><button class="tb-btn tb-btn-ghost" data-wf-step="1">← ویرایش</button><button class="tb-btn tb-btn-primary" data-wf-step="3">ذخیره ✓</button></div>`;
+}
+
+function wfRenderStep3(root){
+  const tpl=WF_CATALOG[wfState.key];
+  root.innerHTML=`${wfStepHeader(tpl,3)}<div class="wf-pv-wrap" style="justify-content:center;text-align:center"><div style="width:72px;height:72px;border-radius:20px;background:rgba(52,211,153,.12);display:grid;place-items:center;margin-bottom:16px"><svg class="icon" style="width:30px;height:30px;color:var(--c-green)"><use href="#icon-check"/></svg></div><div style="font-size:14px;font-weight:800;color:var(--c-text);margin-bottom:6px">گردش‌کار با موفقیت ذخیره شد</div><div style="font-size:11px;color:var(--c-text-3)">${tpl.title} آماده اجرا است</div></div><div class="wf-step-bar"><button class="tb-btn tb-btn-ghost" data-wf-step="1" data-wf-reset="1">گردش‌کار جدید</button></div>`;
+}
+
+function wfOpenPopup(nodeId){
+  const tpl=WF_CATALOG[wfState.key];
+  const node=tpl?.nodes.find(n=>n.id===nodeId);if(!node)return;
+  const cfg=wfCfgOf(nodeId);
+  const info={tag:WF_ND_TAGS[node.type]||node.type,clr:WF_ND_COLORS[node.type]||'#666',bg:WF_ND_BG[node.type]||'#eee'};
+  const sel=(label,k,opts)=>`<div class="wf-pop-field"><div class="wf-pop-label">${label}</div><select class="wf-pop-sel" data-wf-pop-k="${k}">${opts.map(o=>`<option${cfg[k]===o?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+  const assigneeOpts=`<optgroup label="نقش‌ها">${WF_OPTS.roles.map(r=>`<option${cfg.assignee===r?' selected':''}>${esc(r)}</option>`).join('')}</optgroup><optgroup label="پست‌ها">${WF_OPTS.posts.map(p=>`<option${cfg.assignee===p?' selected':''}>${esc(p)}</option>`).join('')}</optgroup><optgroup label="اشخاص">${WF_OPTS.persons.map(p=>`<option${cfg.assignee===p?' selected':''}>${esc(p)}</option>`).join('')}</optgroup>`;
+  let fields='';
+  if(node.type==='task'){fields+=`<div class="wf-pop-field"><div class="wf-pop-label">مسئول انجام</div><select class="wf-pop-sel" data-wf-pop-k="assignee">${assigneeOpts}</select></div>`;fields+=sel('نوع وظیفه','action',WF_OPTS.actions);fields+=sel('مهلت انجام','deadline',WF_OPTS.deadlines);fields+=sel('اولویت','priority',WF_OPTS.priorities);}
+  else if(node.type==='notify'){fields+=sel('روش ارسال','method',WF_OPTS.methods);fields+=sel('دریافت‌کننده','recipient',WF_OPTS.recipients);fields+=sel('قالب پیام','template',WF_OPTS.templates);}
+  const back=q('#wf-pop-back');if(!back)return;
+  const pop=document.createElement('div');
+  pop.className='wf-pop ui-glass';
+  pop.id='wf-pop-active';
+  pop.innerHTML=`<div class="wf-pop-head"><div class="wf-pop-title">${esc(node.title)}</div><button class="wf-pop-x" id="wf-pop-x">×</button></div><span class="wf-pop-badge" style="background:${info.bg};color:${info.clr}">${info.tag}</span>${fields}<button class="wf-pop-ok" id="wf-pop-ok">تایید</button>`;
+  back.appendChild(pop);
+  back.classList.add('open');
+  back.querySelectorAll('[data-wf-pop-k]').forEach(el=>{el.addEventListener('change',()=>{if(!wfState.cfg[nodeId])wfState.cfg[nodeId]={};wfState.cfg[nodeId][el.dataset.wfPopK]=el.value;});});
+  q('#wf-pop-x')?.addEventListener('click',wfClosePopup);
+  q('#wf-pop-ok')?.addEventListener('click',()=>{wfClosePopup();wfRender();});
+}
+
+function wfClosePopup(){const b=q('#wf-pop-back');if(b){b.classList.remove('open');}const p=q('#wf-pop-active');if(p)p.remove();}
+
+// ─── MESSENGER ────────────────────────────────────────────────────────────────

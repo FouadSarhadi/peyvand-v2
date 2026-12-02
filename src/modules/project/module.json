@@ -1,0 +1,18 @@
+{
+  "name": "project",
+  "id": "project-view",
+  "title": "مدیریت پروژه",
+  "guide": {
+    "title": "مدیریت پروژه",
+    "text": "در این بخش می‌تونید برای تیم‌تون وظیفه یا تسک تعریف کنید.\n•با مدل مدیریت پروژه که به ساختار تیم‌تون نزدیک‌تره کار کنید.\n• هر مدل قوانین و سازوکار خودش رو داره.\n• می‌تونید تسک رو به فرد مورد نظر محول کنید و جزییاتی مثل تاریخ تحویل و... رو مشخص کنید.\n• برای جابجایی تسک‌ها بین ستون‌ها، می‌تونید اونا رو بگیرید و جابجا کنید (Drag&Drop)",
+    "mascot": "v2-widgets-pics/project management-final.webp"
+  },
+  "topbarIds": [
+    "project-topbar-kanban-actions",
+    "project-topbar-scrum-actions",
+    "project-topbar-gantt-actions",
+    "project-topbar-waterfall-actions"
+  ],
+  "noTopbar": false,
+  "hasTemplate": true
+}

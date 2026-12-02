@@ -1,0 +1,15 @@
+{
+  "name": "performance",
+  "id": "performance-view",
+  "title": "گزارش عملکرد",
+  "guide": {
+    "title": "گزارش عملکرد",
+    "text": "از این بخش می‌تونید عملکرد‌ کاری‌ خودتون رو ببینید.\n• می‌تونید عملکردتون رو در بازه‌های زمانی مختلف مثل ماهانه، فصلی یا سالانه بررسی کنید.\n• ببینید چه میزان از اهداف و وظایف‌تون رو انجام دادید.\n• نظر بقیه همکاران راجع به خودتون رو ببینید.",
+    "mascot": "v2-widgets-pics/performance report-final.webp"
+  },
+  "topbarIds": [
+    "performance-topbar-actions"
+  ],
+  "noTopbar": false,
+  "hasTemplate": false
+}

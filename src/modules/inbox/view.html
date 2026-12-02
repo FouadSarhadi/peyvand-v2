@@ -1,0 +1,41 @@
+<div class="app-view" id="inbox-view"></div>
+
+<template id="view-tpl-inbox-view">
+        <div class="inbox-toolbar" id="inbox-toolbar">
+          <div class="inbox-toolbar-group">
+            <button class="tb-btn tb-btn-ghost" data-inbox-action="history">سابقه</button>
+            <button class="tb-btn tb-btn-ghost" data-inbox-action="refer">ارجاع</button>
+            <button class="tb-btn tb-btn-ghost" data-inbox-action="delete">حذف</button>
+            <button class="tb-btn tb-btn-ghost" data-inbox-action="archive">آرشیو</button>
+            <button class="tb-btn tb-btn-ghost" data-inbox-action="more">+</button>
+          </div>
+        </div>
+        <div class="inbox-table-wrapper">
+          <table class="inbox-table" id="inbox-table">
+            <colgroup><col style="width:40px"><col style="width:42px"><col style="width:18%"><col style="width:18%"><col><col style="width:92px"><col style="width:50px"></colgroup>
+            <thead><tr><th class="col-check"><input type="checkbox" id="inbox-select-all" class="inbox-select-all" aria-label="انتخاب همه"></th><th>ردیف</th><th>فرستنده</th><th>گیرنده</th><th>موضوع</th><th>تاریخ</th><th class="col-attach">پیوست</th></tr></thead>
+            <tbody id="inbox-tbody"></tbody>
+          </table>
+        </div>
+        <div class="inbox-mobile-list" id="inbox-mobile-list">
+          <label class="inbox-mobile-selectall-row">
+            <input type="checkbox" id="inbox-select-all-mobile" class="inbox-select-all">
+            <span>انتخاب همه</span>
+          </label>
+          <div class="inbox-mobile-cards" id="inbox-mobile-cards"></div>
+        </div>
+        <div class="inbox-letter-view" id="inbox-letter-view">
+          <div class="inbox-letter-topbar">
+            <button class="inbox-letter-back-btn" id="inbox-letter-back">
+              <svg class="icon"><use href="#icon-browser-back"></use></svg>
+              برگشت
+            </button>
+          </div>
+          <div class="inbox-letter-scroll">
+            <div class="inbox-letter-subject" id="inbox-letter-subject"></div>
+            <div class="inbox-letter-meta" id="inbox-letter-meta"></div>
+            <div class="inbox-letter-body-text" id="inbox-letter-body"></div>
+            <div class="inbox-letter-sign" id="inbox-letter-sign"></div>
+          </div>
+        </div>
+      </template>

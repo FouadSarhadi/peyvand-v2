@@ -1,0 +1,15 @@
+{
+  "name": "more-features",
+  "id": "more-features-view",
+  "title": "سایر امکانات",
+  "guide": {
+    "title": "سایر امکانات",
+    "text": "در این صفحه می‌تونید سایر امکانات سامانه ما رو ببینید که داخل منوی اصلی قرار ندارن.\n• می‌تونید به سرویس‌هایی که می‌خواید متصل بشید.\n• حتی می‌تونید سامانه رو به سایر نرم‌افزارهای اداری متصل کنید و از امکانات اون‌ها هم در یک بستر استفاده کنید.",
+    "mascot": "v2-widgets-pics/rest of features-final.webp"
+  },
+  "topbarIds": [
+    "more-features-topbar-actions"
+  ],
+  "noTopbar": false,
+  "hasTemplate": true
+}

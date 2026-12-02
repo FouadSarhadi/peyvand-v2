@@ -1,0 +1,138 @@
+/* @pv-order: 175 */
+/* ── Individual performance report (گزارش عملکرد) ── */
+.perf-hero{flex-direction:row;align-items:center;gap:18px;padding:16px 20px}
+
+/* @pv-order: 176 */
+.perf-hero .kpi-ring{margin-inline-start:10px}
+
+/* @pv-order: 177 */
+.perf-hero-body{flex:1;min-width:0;padding:0}
+
+/* @pv-order: 178 */
+.perf-hero-title{font-size:15px;font-weight:800;color:var(--c-text)}
+
+/* @pv-order: 179 */
+.perf-hero-sub{font-size:12px;color:var(--c-text-3);margin-top:4px}
+
+/* @pv-order: 180 */
+.perf-hero-delta{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;margin-top:10px;padding:3px 10px;border-radius:20px}
+
+/* @pv-order: 181 */
+.perf-hero-delta.up{color:#059669;background:rgba(52,211,153,.14)}
+
+/* @pv-order: 182 */
+.perf-hero-delta.down{color:var(--c-urgent);background:rgba(248,113,113,.14)}
+
+/* @pv-order: 183 */
+.perf-hero-stats{display:flex;align-items:center;gap:22px;margin-inline-start:auto;padding-inline-start:20px;border-inline-start:1px solid var(--c-border);flex-shrink:0}
+
+/* @pv-order: 184 */
+.perf-hero-stat{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:56px}
+
+/* @pv-order: 185 */
+.perf-hero-stat-val{font-size:17px;font-weight:800;color:var(--c-text);line-height:1}
+
+/* @pv-order: 186 */
+.perf-hero-stat-label{font-size:10px;color:var(--c-text-3);white-space:nowrap;font-weight:600}
+
+/* @pv-order: 187 */
+#dashboard-view .perf-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:3fr 2fr;gap:10px 14px;align-items:center;align-content:center;padding:14px 16px;flex:1;min-height:0;height:auto}
+
+/* @pv-order: 188 */
+#dashboard-view .perf-hero .kpi-ring{margin-inline-start:0;justify-self:center}
+
+/* @pv-order: 189 */
+#dashboard-view .perf-hero-body{min-width:0}
+
+/* @pv-order: 190 */
+#dashboard-view .perf-hero-title{font-size:13px}
+
+/* @pv-order: 191 */
+#dashboard-view .perf-hero-stats{grid-column:1/-1;justify-content:center;gap:18px;margin-inline-start:0;padding-inline-start:0;border-inline-start:none;align-self:center}
+
+/* @pv-order: 192 */
+#dashboard-view .perf-hero-stat{min-width:44px;text-align:center}
+
+/* @pv-order: 193 */
+#dashboard-view .perf-hero-stat-val{font-size:13px}
+
+/* @pv-order: 194 */
+.perf-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+/* @pv-order: 195 */
+.perf-kpi-body{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;flex:1;min-height:0}
+
+/* @pv-order: 196 */
+.perf-kpi-row{display:flex;align-items:center;justify-content:center;gap:22px;width:100%}
+
+/* @pv-order: 197 */
+.perf-kpi-row .kpi-ring{margin-inline-start:8px;flex-shrink:0}
+
+/* @pv-order: 198 */
+.kpi-ring{position:relative;flex-shrink:0}
+
+/* @pv-order: 199 */
+.kpi-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+
+/* @pv-order: 200 */
+.kpi-ring .ring-track{fill:none;stroke:rgba(15,23,42,.08)}
+
+/* @pv-order: 201 */
+.kpi-ring .ring-fill{fill:none;stroke-linecap:round;transition:stroke-dasharray .4s}
+
+/* @pv-order: 202 */
+.kpi-ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--c-text)}
+
+/* @pv-order: 203 */
+.perf-kpi-fact{font-size:11.5px;color:var(--c-text-3);line-height:1.8}
+
+/* @pv-order: 204 */
+.perf-kpi-fact b{color:var(--c-text-2);font-weight:700}
+
+/* @pv-order: 205 */
+.perf-attend-legend{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;min-width:0}
+
+/* @pv-order: 206 */
+.perf-attend-chip{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--c-text-2)}
+
+/* @pv-order: 207 */
+.perf-attend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* @pv-order: 208 */
+.perf-trend-chart{display:flex;align-items:stretch;justify-content:space-between;gap:6px;width:100%}
+
+/* @pv-order: 209 */
+.perf-trend-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+
+/* @pv-order: 210 */
+.perf-trend-bar-wrap{display:flex;align-items:flex-end;justify-content:center;height:56px;width:100%}
+
+/* @pv-order: 211 */
+.perf-trend-bar{width:14px;border-radius:4px 4px 0 0;background:rgba(34,211,238,0.25);min-height:8px;transition:background .2s}
+
+/* @pv-order: 212 */
+.perf-trend-bar.peak{background:linear-gradient(180deg,#22d3ee 0%,#06b6d4 100%);box-shadow:0 0 8px rgba(34,211,238,0.3)}
+
+/* @pv-order: 213 */
+.perf-trend-label{font-size:10px;color:var(--c-text-3);white-space:nowrap;font-weight:600}
+
+/* @pv-order: 214 */
+.perf-feedback-score{display:flex;align-items:baseline;gap:8px}
+
+/* @pv-order: 215 */
+.perf-feedback-stars{color:#f59e0b;font-size:15px;letter-spacing:1px}
+
+/* @pv-order: 216 */
+.perf-feedback-num{font-size:17px;font-weight:800;color:var(--c-text)}
+
+/* @pv-order: 217 */
+.perf-feedback-count{font-size:11px;color:var(--c-text-3)}
+
+/* @pv-order: 218 */
+.perf-feedback-list{display:flex;flex-direction:column;gap:7px;overflow-y:auto;flex:1;min-height:0}
+
+/* @pv-order: 219 */
+.perf-feedback-item{background:rgba(15,23,42,.03);border:1px solid rgba(15,23,42,.07);border-radius:10px;padding:8px 11px;font-size:11.5px;color:var(--c-text-2);line-height:1.7}
+
+/* @pv-order: 220 */
+.perf-feedback-item b{font-size:10px;font-weight:800;color:var(--c-teal-deep);display:block;margin-bottom:3px;letter-spacing:.02em}

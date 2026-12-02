@@ -554,7 +554,7 @@ html.pv-max-seen .win-btn.max::after{display:none}
 .feature-card-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,rgba(34,211,238,0.25) 0%,rgba(6,182,212,0.15) 100%);display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 0 1px rgba(34,211,238,0.15) inset}
 .feature-card-icon svg.icon{width:22px;height:22px;color:var(--c-teal-dark)}
 .feature-card-title{font-size:15px;font-weight:600;color:var(--c-text);margin-bottom:5px;margin-top:5px}
-.feature-card-text{font-size:13px;font-weight:100;color:var(--c-text-3);line-height:1.5}
+.feature-card-text{font-size:13px;font-weight:400;color:var(--c-text-2);line-height:1.5}
 .cd-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;padding:2px}
 .cd-group{min-height:0;background:linear-gradient(135deg,var(--glass-tint-68) 0%,rgba(255,255,255,.05) 100%);backdrop-filter:blur(var(--glass-blur-sm)) var(--glass-sat);-webkit-backdrop-filter:blur(var(--glass-blur-sm)) var(--glass-sat);border-radius:var(--r-md);box-shadow:var(--glass-shadow),var(--glass-highlight);display:flex;flex-direction:column}
 .cd-group-head{flex-shrink:0;display:flex;align-items:center;gap:9px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.5);background:linear-gradient(135deg,rgba(34,211,238,0.3) 0%,rgba(96,165,250,0.2) 100%);margin:-2px 0 0;border-radius:12px 12px 0 0}
@@ -911,6 +911,20 @@ jdp-container .jdp-month.jdp-selected,jdp-container .jdp-year.jdp-selected{backg
 body.pv-has-fs .pv-note{display:none}
 @media(max-width:768px){.pv-note{display:none}}
 
+/* Editorial annotations around the demo frame. */
+.pv-soon,.pv-soon *,.pv-dev-note,.pv-note,.pv-note *{font-family:"Peyda","Vazirmatn",sans-serif}
+.pv-soon{position:absolute;top:77px;left:60px;z-index:30;width:max-content;text-align:center;color:var(--c-title);pointer-events:none}
+.pv-soon-text{display:block;font-size:22px;font-weight:600;line-height:1.4;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.pv-asterisk{font-family:"Vazirmatn",sans-serif}
+.pv-dev-note{position:relative;z-index:2;max-width:780px;margin:16px auto -20px;padding:0 20px;text-align:center;font-size:12.5px;font-weight:400;line-height:1.9;color:var(--c-text-3)}
+body.pv-has-fs .pv-soon,body.pv-has-fs .pv-dev-note{display:none}
+@media(max-width:900px){.pv-soon{left:44px;top:77px}}
+@media(max-width:768px){
+  .pv-soon{position:relative;top:auto;left:auto;margin:0 auto 14px}
+  .pv-soon-text{font-size:19px}
+  .pv-dev-note{max-width:480px;margin:12px auto 0;padding:0 8px;font-size:11px;line-height:1.85}
+}
+
 /* Fullscreen is handled entirely in JS (see the FULLSCREEN IIFE near </body>):
    the window-shell is lifted into a black fixed wrapper that is then made
    fullscreen, and scaled with transform. No :fullscreen CSS on .hero-visual is
@@ -976,6 +990,7 @@ body.pv-has-fs .pv-note{display:none}
 </defs></svg>
 
 <div class="hero-visual">
+<div class="pv-soon"><span class="pv-soon-text">به زودی...<span class="pv-asterisk" dir="ltr">&#42;</span></span></div>
 <div class="pv-note">
   <p><i class="pv-dot"></i><span>دموی اتوماسیون اداری پیوند ورژن ۲</span></p>
   <svg class="note-arrow" width="66" height="48" viewBox="0 0 90 66" fill="none" aria-hidden="true">
@@ -1342,6 +1357,7 @@ body.pv-has-fs .pv-note{display:none}
   <div class="phone-home-bar" aria-hidden="true"></div>
   <div class="wf-pop-back" id="wf-pop-back"></div>
 </div>
+<p class="pv-dev-note"><span class="pv-asterisk" dir="ltr">&#42;</span>: این ورژن در مراحل نهایی توسعه است. این دمو نسخه‌ای محدودتر نرم‌افزار اصلی است. برای دریافت اطلاعات بیشتر تماس بگیرید.</p>
 <!-- badges stay INSIDE .hero-visual so position:absolute works -->
 <div class="badges-col" id="badges-col">
   <div class="pv-badge" data-badge-idx="0"><button type="button" class="badge-close" aria-label="بستن">×</button><div class="badge-icon"><svg class="icon"><use href="#icon-badge-task"/></svg></div><div><div class="badge-num">۱ تسک جدید</div><div class="badge-sub">وظیفه اضافه شد</div></div></div>
@@ -4383,7 +4399,7 @@ else init();
 
       var framedWrapper = document.createElement('div');
       framedWrapper.id = '__pvFsWrap';
-      framedWrapper.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;z-index:2147483647;overflow:hidden;font-family:"Vazirmatn",sans-serif;';
+      framedWrapper.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:transparent;z-index:2147483647;overflow:hidden;font-family:"Vazirmatn",sans-serif;';
 
       // The shell leaves .hero-visual here, so recreate that context around it:
       // font stack, reset, sizing and the named @container must survive the move.

@@ -1,0 +1,15 @@
+{
+  "name": "messenger",
+  "id": "messenger-view",
+  "title": "پیام‌رسان",
+  "guide": {
+    "title": "پیام‌رسان",
+    "text": "اینجا می‌تونید با همکاراتون چت کنید و پیام بدید.\n• می‌تونید برای واحد‌ها، بخش‌ها یا تسک‌هایی که می‌خواید گروه درست کنید.\n• توی چت‌هاتون جست‌و‌جو کنید و کلمات مورد نظر رو بین همه‌شون پیدا کنید",
+    "mascot": "v2-widgets-pics/messenger-final.webp"
+  },
+  "topbarIds": [
+    "messenger-topbar-actions"
+  ],
+  "noTopbar": false,
+  "hasTemplate": true
+}

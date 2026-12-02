@@ -1,0 +1,15 @@
+{
+  "name": "modules",
+  "id": "modules-view",
+  "title": "اضافه کردن ماژول",
+  "guide": {
+    "title": "اضافه کردن ماژول",
+    "text": "اینجا می‌تونید ماژول‌های دیگه‌ای رو به سامانه پیوند اضافه کنید که بطور پیش‌فرض روی سامانه نصب نیستند.\n• می‌تونید ماژول‌ها رو به صورت تکی بسته به نیاز سازمان‌تون اضافه کنید.\n• یا می‌تونید از راهکارهای آماده ما برای کسب‌وکارهای مختلف استفاده کنید.",
+    "mascot": "v2-widgets-pics/adding new modules-final.webp"
+  },
+  "topbarIds": [
+    "modules-topbar-actions"
+  ],
+  "noTopbar": true,
+  "hasTemplate": true
+}

@@ -1,0 +1,9 @@
+# Everything below assets/ is content-hashed and safe to cache indefinitely.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+  Header merge Vary "Accept-Encoding"
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 year"
+</IfModule>

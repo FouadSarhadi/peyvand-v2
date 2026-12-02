@@ -1,0 +1,81 @@
+S.activeChat = 'tech';
+const CHAT_THREADS = {
+  tech: {name:'تیم فنی',avatar:'ت‌ف',note:'نسخه جدید آپلود شد',locked:false,step:0,messages:[
+    {type:'received',text:'سلام، بچه‌ها نسخه جدید آماده است؟',time:'۱۰:۱۵'},
+    {type:'sent',text:'بله، در حال آپلود روی سرور تست هستیم.',time:'۱۰:۱۷'},
+    {type:'received',text:'عالی، خسته نباشید.',time:'۱۰:۱۸'},
+  ]},
+  management: {name:'مدیریت',avatar:'م',note:'جلسه فردا ساعت ۱۰',locked:false,step:0,messages:[
+    {type:'received',text:'گزارش نهایی وضعیت پروژه را تا پایان امروز می‌خواهم.',time:'۰۹:۴۰'},
+    {type:'sent',text:'در حال آماده‌سازی است و ارسال می‌شود.',time:'۰۹:۴۲'},
+  ]},
+};
+
+const CHAT_PALETTE = [
+  {bg:'rgba(34,211,238,.20)',color:'var(--c-teal-deep)'},{bg:'rgba(251,146,60,.20)',color:'#b45309'},
+  {bg:'rgba(96,165,250,.18)',color:'var(--c-blue)'},{bg:'rgba(52,211,153,.18)',color:'var(--c-green)'},
+  {bg:'rgba(168,85,247,.18)',color:'#7c3aed'},{bg:'rgba(244,114,182,.18)',color:'#be185d'},
+];
+function chatTheme(key) {
+  const map = {tech:CHAT_PALETTE[0],management:CHAT_PALETTE[1]};
+  if (map[key]) return map[key];
+  let h=0; for(let i=0;i<key.length;i++) h=(h*31+key.charCodeAt(i))>>>0;
+  return CHAT_PALETTE[h%CHAT_PALETTE.length];
+}
+function paintAvatar(el, key, label) {
+  if (!el) return;
+  const t = chatTheme(key);
+  el.textContent = label; el.style.background = t.bg; el.style.color = t.color;
+}
+function initChatAvatars() {
+  qq('.chat-contact').forEach(c => {
+    const av = c.querySelector('.chat-avatar'), k = c.dataset.thread||'chat';
+    const label = CHAT_THREADS[k]?.avatar || c.querySelector('.chat-contact-name')?.textContent?.charAt(0) || 'ن';
+    paintAvatar(av, k, label);
+  });
+}
+function setChatSidebar(open) {
+  const sb = q('#chat-sidebar'); if (!sb) return;
+  sb.classList.toggle('expanded', !!open);
+}
+function scrollChatToBottom() { const m=q('#chat-messages'); if(m) m.scrollTop=m.scrollHeight; }
+function setActiveChat(key) {
+  const thread = CHAT_THREADS[key]; if (!thread) return;
+  S.activeChat = key;
+  qq('.chat-contact').forEach(el => el.classList.toggle('active', el.dataset.thread===key));
+  paintAvatar(q('#chat-header-avatar'), key, thread.avatar);
+  const hn = q('#chat-header-name'); if(hn) hn.textContent = thread.name;
+  const msgs = q('#chat-messages'); if (!msgs) return;
+  msgs.innerHTML = thread.messages.map(m => `<div class="chat-msg ${m.type}"><div class="chat-msg-text">${m.text}</div><div class="chat-msg-time">${m.time}</div></div>`).join('');
+  const inp = q('#chat-input'); if(inp){ inp.disabled=thread.locked; inp.placeholder=thread.locked?'پایان گفتگو':'پیام خود را بنویسید...'; }
+  scrollChatToBottom();
+}
+function sendChatMsg() {
+  const inp = q('#chat-input'); if(!inp) return;
+  const thread = CHAT_THREADS[S.activeChat]; const text = inp.value.trim();
+  if (!thread||thread.locked||!text) return;
+  const time = nowTime();
+  thread.messages.push({type:'sent',text:esc(text),time});
+  const msgs = q('#chat-messages'); msgs?.insertAdjacentHTML('beforeend',`<div class="chat-msg sent"><div class="chat-msg-text">${esc(text)}</div><div class="chat-msg-time">${time}</div></div>`);
+  if (!thread.locked && thread.step < 1) {
+    const resp = 'برای دریافت دموی کامل به <a href="https://samatoos.ir/demo-request" target="_blank" rel="noopener" style="color:var(--c-sidebar);font-weight:700">لینک درخواست دمو</a> مراجعه کنید';
+    thread.messages.push({type:'received',text:resp,time}); thread.step++; thread.locked=true;
+    inp.disabled=true; inp.placeholder='پایان گفتگو';
+    msgs?.insertAdjacentHTML('beforeend',`<div class="chat-msg received"><div class="chat-msg-text">${resp}</div><div class="chat-msg-time">${time}</div></div>`);
+  }
+  inp.value=''; scrollChatToBottom();
+}
+function addNewChatThread(name, email) {
+  const existing = Object.entries(CHAT_THREADS).find(([,t]) => t.name === name);
+  if (existing) { pop.close(); setActiveChat(existing[0]); return; }
+  const key = name.replace(/\s+/g,'-').toLowerCase() + '-' + Date.now();
+  CHAT_THREADS[key] = {name,avatar:name.charAt(0)||'ن',note:email,locked:false,step:0,messages:[{type:'received',text:`گفت‌وگو با ${esc(name)} آغاز شد.`,time:nowTime()}]};
+  const sidebar = q('#chat-sidebar'); if (!sidebar) return;
+  const div = document.createElement('div'); div.className='chat-contact'; div.dataset.thread=key;
+  div.setAttribute('role','button'); div.tabIndex=0;
+  div.innerHTML=`<div class="chat-avatar"></div><div class="chat-contact-info"><div class="chat-contact-name">${esc(name)}</div><div class="chat-contact-last">${esc(email)}</div></div>`;
+  paintAvatar(div.querySelector('.chat-avatar'), key, name.charAt(0)||'ن');
+  sidebar.appendChild(div);
+  buildSearchIndex();
+  setActiveChat(key);
+}

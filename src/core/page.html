@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نرم‌افزار مدیریت سازمانی پیوند</title>
+<style>/*__PV_CSS__*/</style>
+</head>
+<body class="__PV_BODY_CLASS__">
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="icon-win-min" viewbox="0 0 10 10"><line x1="1" y1="5" x2="9" y2="5"></line></symbol>
+<symbol id="icon-win-max" viewbox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"></rect></symbol>
+<symbol id="icon-win-restore" viewbox="0 0 10 10">
+  <polyline points="1,3.5 1,1 3.5,1"></polyline>
+  <polyline points="6.5,1 9,1 9,3.5"></polyline>
+  <polyline points="9,6.5 9,9 6.5,9"></polyline>
+  <polyline points="3.5,9 1,9 1,6.5"></polyline>
+</symbol>
+<symbol id="icon-win-close" viewbox="0 0 10 10"><line x1="1" y1="1" x2="9" y2="9"></line><line x1="9" y1="1" x2="1" y2="9"></line></symbol>
+<symbol id="icon-browser-back" viewbox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"></path></symbol>
+<symbol id="icon-browser-fwd" viewbox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"></path></symbol>
+<symbol id="icon-browser-refresh" viewbox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></symbol>
+<symbol id="icon-lock" viewbox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></symbol>
+<symbol id="icon-profile" viewbox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></symbol>
+<symbol id="icon-profile-user" viewbox="0 3 24 19"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+<symbol id="icon-search" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></symbol>
+<symbol id="icon-plus" viewbox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
+<symbol id="icon-check" viewbox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></symbol>
+<symbol id="icon-send" viewbox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></symbol>
+<symbol id="icon-filter" viewbox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></symbol>
+<symbol id="icon-settings" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path></symbol>
+<symbol id="icon-attach" viewbox="0 0 24 24"><path d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></symbol>
+<symbol id="icon-nav-home" viewbox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></symbol>
+<symbol id="icon-nav-doc" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></symbol>
+<symbol id="icon-nav-inbox" viewbox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"></path></symbol>
+<symbol id="icon-nav-project" viewbox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></symbol>
+<symbol id="icon-nav-form" viewbox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></symbol>
+<symbol id="icon-nav-workflow" viewbox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></symbol>
+<symbol id="icon-nav-messenger" viewbox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></symbol>
+<symbol id="icon-nav-more" viewbox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></symbol>
+<symbol id="icon-calendar" viewbox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></symbol>
+<symbol id="icon-tool-text" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h7"></path></symbol>
+<symbol id="icon-tool-number" viewbox="0 0 24 24"><path d="M7 7h10M7 12h10M7 17h10"></path></symbol>
+<symbol id="icon-tool-dropdown" viewbox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></symbol>
+<symbol id="icon-chev-up" viewbox="0 0 24 24"><path d="M18 15l-6-6-6 6"></path></symbol>
+<symbol id="icon-chev-down" viewbox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></symbol>
+<symbol id="icon-tool-date" viewbox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></symbol>
+<symbol id="icon-tool-file" viewbox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M8 12l4 4 4-4M12 16V4"></path></symbol>
+<symbol id="icon-feat-report" viewbox="0 0 24 24"><path d="M3 7h18M7 3v4m10-4v4M5 11h14M5 15h9M5 19h6"></path></symbol>
+<symbol id="icon-feat-auto" viewbox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M8 9h8M8 13h5"></path></symbol>
+<symbol id="icon-feat-sign" viewbox="0 0 24 24"><path d="M12 2l3 7h7l-5.6 4.1 2.2 7L12 16l-6.6 4.1 2.2-7L2 9h7z"></path></symbol>
+<symbol id="icon-feat-forms" viewbox="0 0 24 24"><path d="M4 6h16M7 6v12M17 6v12M4 18h16"></path></symbol>
+<symbol id="icon-feat-role" viewbox="0 0 24 24"><path d="M4 19h16M4 5h16M8 5v14M16 5v14"></path></symbol>
+<symbol id="icon-feat-bell" viewbox="0 0 24 24"><path d="M12 6v6l4 2"></path><circle cx="12" cy="12" r="9"></circle></symbol>
+<symbol id="icon-badge-task" viewbox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path></symbol>
+<symbol id="icon-badge-done" viewbox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></symbol>
+<symbol id="icon-badge-letter" viewbox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></symbol>
+<symbol id="icon-nav-performance" viewbox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18z"></path><path d="M12 12l4.2-4.2"></path><path d="M8 12a4 4 0 014-4"></path></symbol>
+<symbol id="icon-hamburger" viewbox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></symbol>
+<symbol id="icon-phone-signal" viewbox="0 0 24 24"><rect x="2" y="12" width="3" height="9" rx="1"></rect><rect x="8" y="8" width="3" height="13" rx="1"></rect><rect x="14" y="4" width="3" height="17" rx="1"></rect><rect x="20" y="10" width="3" height="11" rx="1"></rect></symbol>
+<symbol id="icon-phone-wifi" viewbox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></symbol>
+<symbol id="icon-phone-battery" viewbox="0 0 24 24"><rect x="1" y="7" width="17" height="10" rx="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line></symbol>
+</defs></svg>
+
+<div class="hero-visual">
+<div class="pv-soon"><span class="pv-soon-text">به زودی...<span class="pv-asterisk" dir="ltr">*</span></span></div>
+<div class="pv-note">
+  <p><i class="pv-dot"></i><span>دموی اتوماسیون اداری پیوند ورژن ۲</span></p>
+  <svg class="note-arrow" width="66" height="48" viewbox="0 0 90 66" fill="none" aria-hidden="true">
+    <g class="arr-bob">
+      <path class="arr-draw" d="M76 4 C 60 36, 42 48, 15 57" stroke="#0D7D8C" stroke-width="1.8" stroke-linecap="round"></path>
+      <g class="arr-head">
+        <path d="M15 57 L27 52" stroke="#0D7D8C" stroke-width="1.8" stroke-linecap="round"></path>
+        <path d="M15 57 L23 65" stroke="#0D7D8C" stroke-width="1.8" stroke-linecap="round"></path>
+      </g>
+    </g>
+  </svg>
+  <span class="fs-hint">می‌توانید از دکمه‌ی تمام‌صفحه برای دید بهتر استفاده کنید</span>
+</div>
+<div class="window-shell">
+  <div class="win-titlebar">
+    <div class="win-controls" dir="ltr">
+      <div class="win-btn min"><svg class="icon"><use href="#icon-win-min"></use></svg></div>
+      <div class="win-btn max"><svg class="icon"><use href="#icon-win-max"></use></svg></div>
+      <div class="win-btn close"><svg class="icon"><use href="#icon-win-close"></use></svg></div>
+    </div>
+    <span class="win-title">نرم‌افزار مدیریت سازمانی پیوند</span>
+    <div class="phone-status" aria-hidden="true">
+      <span class="phone-status-time" id="phone-status-time">۹:۴۱</span>
+      <span class="phone-notch"></span>
+      <span class="phone-status-icons">
+        <svg class="icon"><use href="#icon-phone-signal"></use></svg>
+        <svg class="icon"><use href="#icon-phone-wifi"></use></svg>
+        <svg class="icon"><use href="#icon-phone-battery"></use></svg>
+      </span>
+    </div>
+  </div>
+  <div class="browser-address-bar" dir="ltr">
+       <div class="browser-nav-btns">
+      <svg class="icon" data-browser-action="back" style="opacity:.3"><use href="#icon-browser-back"></use></svg>
+      <svg class="icon" data-browser-action="forward" style="opacity:.3"><use href="#icon-browser-fwd"></use></svg>
+      <svg class="icon" data-browser-action="refresh"><use href="#icon-browser-refresh"></use></svg>
+    </div>
+    <div class="address-input"><svg class="icon"><use href="#icon-lock"></use></svg>samatoos.ir</div>
+    <div class="browser-profile"><svg class="icon" style="stroke:none"><use href="#icon-profile"></use></svg></div>
+  </div>
+  <div class="app-body">
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <div class="pv-sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" role="button" tabindex="0" aria-label="بازگشت به خانه">
+          <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 176.79 83.38">
+            <defs>
+              <style>.cl1{fill:#22d3ee;stroke:#68bab2;stroke-miterlimit:10}.cl2{fill:#fff}</style>
+              <path id="lp1" d="M123.52,14.12c.4.3.62.72.88,1.3.94,2.18,1.36,5.08,2.41,7.32,1.45,3.07,4.11,6.01,7.61,6.3,9.74.81,19.79-.67,29.54-.17,4.16.29,9.74,1.01,11.81,5.13,1.29,2.8.11,6.44-1.93,8.53-2.59,2.59-6.43,2.92-9.92,3.07-8,.42-16.29.41-24.28.11-5.36-.24-9.04-.17-12.59-4.84-1.11-1.37-1.95-2.96-3.11-4.51-1.08-1.53-1.28-.93-2.17.46-.83,1.29-1.71,2.57-2.69,3.76-2.47,3.1-6,5.4-10.05,5.14-4.41.01-9.27-.88-13.48.25-.91.25-1.29,1.01-1.5,1.88-1.34,4.72-2.46,9.28-4.08,13.84-1.91,5.19-4.25,10.36-7.64,14.83-2.76,3.58-6.23,6.45-10.95,6.35-5.26.08-10.62-.41-15.82-1.51-1.65-.41-3.44-.79-4.78-1.8-.95-.72-1.65-1.86-1-2.88.97-1.57,3.41-2.6,5.06-3.37,2.55-1.15,5.17-2.08,7.76-3.13,10.06-4.42,20.69-10.4,25.76-20.61,0-.01.01-.03.02-.04.57-1.47,1.23-2.98-.48-3.61-.02,0-.04-.01-.05-.02-1.4-.36-3.16.03-4.57.11-2.62.22-5.21.02-7.84-.24-4.91-.62-14.05-1.6-15.91-6.92-2.01-5.35,1.59-15.39,3.81-20.79,5.27-12.6,14.87-21.89,24.78-6.76,1.95,2.95,3.69,6.12,4.77,9.34.69,2.28,1.26,5.77,2.77,7.21,1.65,1.44,7.54,1.24,10.04,1.28,2.49-.07,5.09-.16,7.43-.87,2.91-.95,4.48-4.08,5.5-6.76.73-2.1,1.89-9.22,4.88-7.41l.03.03ZM75.55,17.23c-4.51,1.04-8.17,5.94-7.27,10.49.8,4.83,5.69,8.67,10.62,7.76,12.3-2.71,8.73-20.03-3.29-18.26h-.06Z"></path>
+              <path id="lp2" d="M81.96,50.41c.04.15-.07.41-.19.57-.84,1.25-1.82,2.59-2.89,3.88-1.15,1.39-2.42,2.75-3.79,3.99-9.36,8.72-19.42,5.92-25.44-4.77-.82-1.47-1.3-3.09-1.86-4.67-.43-1.05-.79-2.27-1.65-3.03-.02-.02-.05-.04-.08-.06-1.12-.62-2.9,2.65-3.47,3.4-3.4,4.72-8.1,8.48-13.08,11.42-14.68,8.9-34.42,4.91-27.64-16.09.98-3.03,2.31-5.78,4.11-8.25,1.62-2.35,2.52.15,2.83,1.82.52,2.7-.08,5.93,1.17,8.4,0,.01.01.03.02.04,3.93,6.64,17.32,1.47,22.92-.75,1.86-.77,3.6-1.55,5.32-2.43,1.76-.92,3.87-2.05,3.79-4.33,0-.01,0-.03,0-.04-.99-9.56-5.77-18.6-7.93-27.89-.88-3.51-.75-8.34,2.59-10.49,1.31-.79,3.07-.82,4.49-.25,2.11.92,3.36,3.42,4.14,5.51,4.17,12.87,6.2,26.47,13.16,38.27,4.3,7.27,15.04,6.35,22.86,5.62.22,0,.46-.04.58.1v.02Z"></path>
+              <path id="lp3" d="M143.4,51.18c.56.53,1,1.11,1.37,1.76.27.45.59,1.23.88,1.47.48.4.84-.77,1.04-1.1,2.28-4.79,8.75-5.29,11.65-.95.42.6.69,1.36,1.13,1.93.58.66.89-.67,1.21-1.21.1-.2.22-.4.34-.6.52-.81,1.23-1.5,2.04-2.02,2.35-1.52,5.62-1.58,7.85.2,1.33,1.05,2.16,2.62,2.48,4.3,1.48,7.99-10.23,10.93-13.24,3.36-.04-.1-.09-.19-.17-.27-.06-.07-.13-.11-.2-.13-.05-.01-.1,0-.15.01-.07.03-.14.09-.21.18-.21.26-.36.63-.54.94-2.47,4.76-9.1,5.19-11.95.49-.28-.37-.73-1.64-1.13-1.64-.13,0-.24.15-.32.27-.11.18-.21.39-.31.58-.25.52-.55,1.02-.91,1.47-1.23,1.51-3.08,2.5-5.02,2.69-3.55.39-6.45-2.09-7.07-5.55-1.21-6.16,6.62-10.57,11.19-6.21h.02Z"></path>
+              <path id="lp4" d="M112.18,57.65c-.14.19-.23.55-.31.82-1.22,4.71-7.79,6.12-11.14,2.82-5.47-5.17.56-14.37,7.58-11.09,1.81.83,2.69,2.25,3.58,3.95.03.06.07.12.11.18.19.33.67.31.84-.02.02-.04.04-.08.06-.12.4-.91.79-1.78,1.43-2.51,5.79-6,15.09,1.41,10.77,8.28-.88,1.41-2.27,2.44-3.88,2.82-2.22.56-4.85.03-6.52-1.56-.31-.29-.48-.59-.71-.95-.02-.03-.36-.72-.51-1.17-.19-.59-.39-1.32-.69-1.52-.03-.02-.17-.1-.3-.1-.14,0-.27.16-.29.17h0Z"></path>
+            </defs>
+            <g><use href="#lp1" class="cl2"></use><use href="#lp2" class="cl2"></use><use href="#lp3" class="cl2"></use><use href="#lp4" class="cl2"></use></g>
+            <g><use href="#lp1" class="cl1"></use><use href="#lp2" class="cl1"></use><use href="#lp3" class="cl1"></use><use href="#lp4" class="cl1"></use></g>
+          </svg>
+        </div>
+        <div><div class="brand-name">مدیریت یکپارچه سازمانی</div></div>
+      </div>
+      <label class="sidebar-search" for="sidebar-search-input">
+        <span class="sidebar-search-icon"><svg class="icon"><use href="#icon-search"></use></svg></span>
+        <input id="sidebar-search-input" class="sidebar-search-input" type="search" placeholder="جستجو در منو و محتوا…">
+      </label>
+      <div class="pv-nav-list" id="nav-list">
+        <!--__PV_NAV_ITEMS__--></div>
+    </div>
+    <div class="app-main">
+      <div class="blob-wrap"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div><div class="blob blob-4"></div><div class="blob blob-5"></div><div class="blob blob-6"></div><div class="blob blob-7"></div><div class="blob blob-8"></div><div class="blob blob-9"></div><div class="blob blob-10"></div><div class="blob blob-11"></div><div class="blob blob-12"></div></div>
+      <div class="pv-topbar">
+        <!--__PV_TOPBAR_SLOTS__--></div>
+      <div class="page-guide-overlay" id="page-guide-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" aria-describedby="page-guide-text">
+        <button type="button" class="page-guide-close" id="page-guide-close" aria-label="بستن">×</button>
+        <div class="page-guide-content">
+          <div class="page-guide-main">
+            <div class="page-guide-bubble">
+              <div class="page-guide-copy">
+                <div class="page-guide-title" id="page-guide-title"></div>
+                <div class="page-guide-text" id="page-guide-text"></div>
+              </div>
+            </div>
+            <img class="page-guide-mascot" id="page-guide-mascot" alt="راهنمای صفحه" width="112" height="157" src="__PV_INITIAL_MASCOT__">
+          </div>
+          <div class="page-guide-btns">
+            <button type="button" class="page-guide-btn-next" id="page-guide-next">بعدی</button>
+            <button type="button" class="tb-btn tb-btn-ghost" id="page-guide-disable">دیگر راهنما را نشان نده</button>
+          </div>
+        </div>
+      </div>
+      <!--__PV_VIEWS__--></div>
+  </div>
+  <div class="phone-home-bar" aria-hidden="true"></div>
+  <div class="wf-pop-back" id="wf-pop-back"></div>
+</div>
+<p class="pv-dev-note"><span class="pv-asterisk" dir="ltr">*</span>: این ورژن در مراحل نهایی توسعه است. این دمو نسخه‌ای محدودتر نرم‌افزار اصلی است. برای دریافت اطلاعات بیشتر تماس بگیرید.</p>
+<!-- badges stay INSIDE .hero-visual so position:absolute works -->
+<div class="badges-col" id="badges-col">
+  <div class="pv-badge" data-badge-idx="0"><button type="button" class="badge-close" aria-label="بستن">×</button><div class="badge-icon"><svg class="icon"><use href="#icon-badge-task"></use></svg></div><div><div class="badge-num">۱ تسک جدید</div><div class="badge-sub">وظیفه اضافه شد</div></div></div>
+  <div class="pv-badge" data-badge-idx="1"><button type="button" class="badge-close" aria-label="بستن">×</button><div class="badge-icon"><svg class="icon"><use href="#icon-badge-done"></use></svg></div><div><div class="badge-num">۲ کار انجام شده</div><div class="badge-sub">تکمیل شد امروز</div></div></div>
+  <div class="pv-badge" data-badge-idx="2"><button type="button" class="badge-close" aria-label="بستن">×</button><div class="badge-icon"><svg class="icon"><use href="#icon-badge-letter"></use></svg></div><div><div class="badge-num">۲ نامه ارسال‌نشده</div><div class="badge-sub">در انتظار ارسال</div></div></div>
+  <div class="pv-badge" data-badge-idx="3"><button type="button" class="badge-close" aria-label="بستن">×</button><div class="badge-icon"><svg class="icon"><use href="#icon-nav-messenger"></use></svg></div><div><div class="badge-num">۱ پیام جدید</div><div class="badge-sub">دریافت نشده</div></div></div>
+  <div class="pv-badge" data-badge-idx="4"><button type="button" class="badge-close" aria-label="بستن">×</button><div class="badge-icon"><svg class="icon"><use href="#icon-calendar"></use></svg></div><div><div class="badge-num">۱ جلسه ساعت ۱۳:۰۰</div><div class="badge-sub">برنامه‌ریزی شده</div></div></div>
+</div>
+<div class="task-state-menu ui-glass" id="task-state-menu" role="menu">
+  <button type="button" data-task-state="done">انجام شده</button>
+  <button type="button" data-task-state="not-done">انجام نشده</button>
+</div>
+</div><!-- /hero-visual -->
+
+<script>/*__PV_JDP_SCRIPT__*/</script>
+
+<script>/*__PV_APP_SCRIPT__*/</script>
+<script>/*__PV_FULLSCREEN_SCRIPT__*/</script>
+<script>/*__PV_NOTE_SCRIPT__*/</script>
+</body>
+</html>

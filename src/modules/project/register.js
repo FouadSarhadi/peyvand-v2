@@ -1,0 +1,30 @@
+function renderProjectTopbar() {
+  const slotId = {
+    kanban: 'project-topbar-kanban-actions', scrum: 'project-topbar-scrum-actions',
+    gantt: 'project-topbar-gantt-actions', waterfall: 'project-topbar-waterfall-actions'
+  }[S.projectMode];
+  const el = document.getElementById(slotId);
+  if (!el) return;
+  el.style.display = 'flex';
+  el.style.flex = '1';
+  el.innerHTML = `<div class="topbar-actions-shell">${HAMB_MENU}<div class="tb-pill"><span class="tb-pill-label">تسک</span><div class="tb-pill-divider"></div><button class="tb-pill-btn" data-project-add-task data-project-mode="${S.projectMode}">اضافه کردن</button></div></div>`;
+}
+
+function searchProject(add) {
+  qq('#project-toolbar [data-mode]').forEach(el => add(el.textContent?.trim() || '', 'project-view', el, 'مدیریت پروژه'));
+  qq('#project-board .kanban-col-title').forEach(el => add(el.textContent?.trim() || '', 'project-view', el, 'ستون‌های کانبان'));
+  qq('#project-board .kanban-card b').forEach(el => add(el.textContent?.trim() || '', 'project-view', el.closest('.kanban-card'), 'کانبان'));
+}
+
+registerPeyvandModule('project-view', {
+  mount() {
+    decorateProjectCards(q('#project-board'), 'kanban');
+    q('#project-board')?.classList.toggle('kanban-mobile', isMobile());
+  },
+  init() {
+    window.addEventListener('resize', () => { if (q('#waterfall-grid')) layoutWaterfall(); });
+  },
+  renderTopbar: renderProjectTopbar,
+  search: searchProject,
+  handleClick: handleProjectClick
+});

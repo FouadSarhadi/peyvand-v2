@@ -1,0 +1,25 @@
+# Example server-level Nginx configuration. Adjust /widget/ to the public path.
+# Brotli requires an Nginx Brotli module; gzip works with standard Nginx.
+
+# brotli on;
+# brotli_types text/html text/plain text/css application/javascript application/json image/svg+xml;
+
+gzip on;
+gzip_vary on;
+gzip_min_length 1024;
+gzip_comp_level 6;
+gzip_types text/html text/plain text/css application/javascript application/x-javascript application/json application/ld+json image/svg+xml;
+
+# Content-hashed HTML and shared image assets: long-lived immutable cache.
+location /widget/assets/ {
+    expires max;
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    try_files $uri =404;
+}
+
+# Stable entry HTML and manifest: cacheable with mandatory revalidation.
+location ~* ^/widget/(?:peyvand-[^/]+\.html|manifest\.json)$ {
+    add_header Cache-Control "no-cache" always;
+    expires -1;
+    try_files $uri =404;
+}

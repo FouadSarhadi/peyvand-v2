@@ -1,0 +1,16 @@
+<div class="app-view" id="project-view"></div>
+
+<template id="view-tpl-project-view">
+<div class="project-toolbar" id="project-toolbar">
+          <button class="tb-btn tb-btn-primary active" data-mode="kanban">کانبان</button>
+          <button class="tb-btn tb-btn-ghost" data-mode="scrum">اسکرام</button>
+          <button class="tb-btn tb-btn-ghost" data-mode="gantt">گانت</button>
+          <button class="tb-btn tb-btn-ghost" data-mode="waterfall">آبشاری</button>
+          <button class="tb-btn tb-btn-ghost" data-project-more-btn>+</button>
+        </div>
+        <div id="project-board" class="kanban-board">
+          <div class="kanban-col" data-status="todo"><div class="kanban-col-title">برای انجام</div><div class="kanban-cards"><div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>طراحی صفحه ورود</b><div class="tag-row"><span class="meta-chip">مسئول: علی رضایی</span><span class="meta-chip-teal">تحویل: ۱۴۰۵/۰۳/۲۰</span></div></div><div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>آماده‌سازی API کاربران</b><div class="tag-row"><span class="meta-chip">مسئول: مریم حسینی</span><span class="meta-chip-teal">تحویل: ۱۴۰۵/۰۳/۲۵</span></div></div></div></div>
+          <div class="kanban-col" data-status="doing"><div class="kanban-col-title">در حال انجام</div><div class="kanban-cards"><div class="kanban-card" draggable="true"><div class="card-label label-dev"></div><b>توسعه ماژول دبیرخانه</b><div class="tag-row"><span class="meta-chip">مسئول: سارا کریمی</span><span class="meta-chip-teal">تحویل: ۱۴۰۵/۰۴/۰۱</span></div></div></div></div>
+<div class="kanban-col" data-status="done"><div class="kanban-col-title">انجام شده</div><div class="kanban-cards"><div class="kanban-card" draggable="true"><div class="card-label label-qa"></div><b>تنظیم اولیه پروژه</b><div class="tag-row"><span class="meta-chip">مسئول: حسین محمدی</span><span class="meta-chip-done" data-deadline-text="تحویل: ۱۴۰۵/۰۲/۱۵">✓ تحویل داده شد</span></div></div></div></div>
+        </div>
+      </template>

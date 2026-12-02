@@ -1,0 +1,13 @@
+<div class="app-view" id="messenger-view"></div>
+
+<template id="view-tpl-messenger-view">
+        <div class="chat-sidebar" id="chat-sidebar">
+          <div class="chat-contact active" data-thread="tech" role="button" tabindex="0"><div class="chat-avatar" id="avatar-tech"></div><div class="chat-contact-info"><div class="chat-contact-name">تیم فنی</div><div class="chat-contact-last">نسخه جدید آپلود شد</div></div></div>
+          <div class="chat-contact" data-thread="management" role="button" tabindex="0"><div class="chat-avatar" id="avatar-management"></div><div class="chat-contact-info"><div class="chat-contact-name">مدیریت</div><div class="chat-contact-last">جلسه فردا ساعت ۱۰</div></div></div>
+        </div>
+        <div class="chat-main">
+          <div class="chat-header"><div class="chat-avatar" id="chat-header-avatar"></div><span class="chat-header-name" id="chat-header-name">تیم فنی</span></div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input-area"><input type="text" placeholder="پیام خود را بنویسید..." class="chat-input" id="chat-input"><button class="chat-send-btn" id="chat-send-btn"><svg class="icon"><use href="#icon-send"></use></svg></button></div>
+        </div>
+      </template>

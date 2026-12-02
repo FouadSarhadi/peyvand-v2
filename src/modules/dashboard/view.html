@@ -1,0 +1,52 @@
+<div class="app-view active" id="dashboard-view">
+        <div class="dash-grid">
+        <div class="pv-card">
+          <div class="card-head"><span class="card-title">وظایف امروز</span><span class="pv-tag">۵ مورد</span></div>
+          <div class="pv-tasks" id="today-tasks">
+            <div class="pv-task"><button class="task-dot" type="button" aria-label="تغییر وضعیت وظیفه"></button><span class="task-txt">بررسی گزارش ماهانه</span></div>
+            <div class="pv-task"><button class="task-dot" type="button" aria-label="تغییر وضعیت وظیفه"></button><span class="task-txt">ارسال نامه به حسابداری</span></div>
+            <div class="pv-task"><button class="task-dot" type="button" aria-label="تغییر وضعیت وظیفه"></button><span class="task-txt">تأیید فرم درخواست جدید</span></div>
+            <div class="pv-task"><button class="task-dot" type="button" aria-label="تغییر وضعیت وظیفه"></button><span class="task-txt">جلسه هماهنگی تیم</span></div>
+          </div>
+        </div>
+        <div class="pv-card">
+          <div class="card-head"><span class="card-title">عملکرد هفتگی</span><span class="pv-tag">۷ روز اخیر</span></div>
+          <div class="weekly-chart-wrap">
+            <div class="barchart">
+              <div class="bar weekly-bar" data-day="شنبه" data-val="2" style="height:33%"></div>
+              <div class="bar weekly-bar" data-day="یکشنبه" data-val="1" style="height:17%"></div>
+              <div class="bar weekly-bar" data-day="دوشنبه" data-val="3" style="height:50%"></div>
+              <div class="bar peak weekly-bar" data-day="سه‌شنبه" data-val="6" style="height:100%"></div>
+              <div class="bar weekly-bar" data-day="چهارشنبه" data-val="3" style="height:50%"></div>
+              <div class="bar weekly-bar" data-day="پنج‌شنبه" data-val="0" style="height:0%"></div>
+              <div class="bar weekly-bar" data-day="جمعه" data-val="0" style="height:0%"></div>
+            </div>
+            <div class="weekly-tooltip ui-tooltip" id="weekly-tooltip" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="pv-card">
+          <div class="card-head"><span class="card-title">پیشرفت پروژه‌های فعال</span><span class="pv-tag">۴ پروژه</span></div>
+          <div class="prog-list">
+            <div><div class="prog-meta"><span>سیستم مدیریت اسناد</span><span>۷۵٪</span></div><div class="prog-track"><div class="prog-fill" style="width:75%"></div></div></div>
+            <div><div class="prog-meta"><span>پورتال ارتباطی سازمانی</span><span>۴۸٪</span></div><div class="prog-track"><div class="prog-fill" style="width:48%;background:#facc15"></div></div></div>
+            <div><div class="prog-meta"><span>اتوماسیون اداری</span><span>۲۲٪</span></div><div class="prog-track"><div class="prog-fill" style="width:22%;background:#fb923c"></div></div></div>
+            <div><div class="prog-meta"><span>پشتیبانی مشتریان</span><span>۶۰٪</span></div><div class="prog-track"><div class="prog-fill" style="width:60%;background:#22d3ee"></div></div></div>
+          </div>
+        </div>
+        <div class="pv-card">
+          <div class="card-head"><span class="card-title">میزان فروش ماهیانه</span><span class="pv-tag">ترکیب درآمد</span></div>
+          <div class="sales-card-body">
+            <div class="sales-legend" aria-label="تفکیک فروش">
+              <div class="sales-legend-item" data-pct="45"><span class="sales-legend-color" style="background:#6366f1"></span><span class="sales-legend-info"><span class="sales-legend-text">فروش اتوماسیون اداری</span><span class="sales-legend-pct">۴۵٪</span></span></div>
+              <div class="sales-legend-item" data-pct="25"><span class="sales-legend-color" style="background:#06b6d4"></span><span class="sales-legend-info"><span class="sales-legend-text">تمدید و پشتیبانی</span><span class="sales-legend-pct">۲۵٪</span></span></div>
+              <div class="sales-legend-item" data-pct="18"><span class="sales-legend-color" style="background:#e879f9"></span><span class="sales-legend-info"><span class="sales-legend-text">استقرار و آموزش</span><span class="sales-legend-pct">۱۸٪</span></span></div>
+              <div class="sales-legend-item" data-pct="12"><span class="sales-legend-color" style="background:#fbbf24"></span><span class="sales-legend-info"><span class="sales-legend-text">سفارشی‌سازی و ماژول‌ها</span><span class="sales-legend-pct">۱۲٪</span></span></div>
+            </div>
+            <div class="sales-pie-wrap">
+              <div class="sales-pie" aria-label="نمودار دایره‌ای فروش"></div>
+              <div class="sales-tooltip ui-tooltip" id="sales-tooltip" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>

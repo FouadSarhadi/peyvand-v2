@@ -1,0 +1,77 @@
+/* @pv-order: 599 */
+jdp-container{position:absolute;z-index:var(--z-jdp);background:linear-gradient(135deg,var(--glass-tint-80) 0%,rgba(255,255,255,.05) 100%) padding-box,var(--glass-rim) border-box;backdrop-filter:blur(var(--glass-blur-lg)) var(--glass-sat);-webkit-backdrop-filter:blur(var(--glass-blur-lg)) var(--glass-sat);border:1px solid transparent;border-radius:12px;box-shadow:var(--glass-shadow-lg),var(--glass-highlight);padding:12px;direction:rtl;font-family:"Vazirmatn",sans-serif;user-select:none;min-width:260px}
+
+/* @pv-order: 600 */
+jdp-container *{box-sizing:border-box;margin:0;padding:0}
+
+/* @pv-order: 601 */
+jdp-container .jdp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px}
+
+/* @pv-order: 602 */
+jdp-container .jdp-title{font-size:12px;font-weight:800;color:var(--c-text);cursor:pointer;padding:4px 8px;border-radius:6px;transition:background .15s}
+
+/* @pv-order: 603 */
+jdp-container .jdp-title:hover{background:rgba(34,211,238,.1)}
+
+/* @pv-order: 604 */
+jdp-container .jdp-btn{width:28px;height:28px;border:1px solid transparent;background:linear-gradient(135deg,var(--glass-tint-52) 0%,rgba(255,255,255,.05) 100%) padding-box,var(--glass-rim) border-box;border-radius:7px;cursor:pointer;display:grid;place-items:center;font-size:14px;color:var(--c-text-3);line-height:1;transition:all .15s}
+
+/* @pv-order: 605 */
+jdp-container .jdp-btn:hover{border-color:var(--c-teal);color:var(--c-teal-deep);background:rgba(34,211,238,.1)}
+
+/* @pv-order: 606 */
+jdp-container .jdp-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+
+/* @pv-order: 607 */
+jdp-container .jdp-day-name{text-align:center;font-size:9px;font-weight:700;color:#94a3b8;padding:4px 2px}
+
+/* @pv-order: 608 */
+jdp-container .jdp-day-name.holly-day{color:#f87171}
+
+/* @pv-order: 609 */
+jdp-container .jdp-table{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+
+/* @pv-order: 610 */
+jdp-container .jdp-day{text-align:center;font-size:11px;padding:5px 2px;border-radius:6px;cursor:pointer;color:var(--c-text-2);border:1px solid transparent;transition:all .15s}
+
+/* @pv-order: 611 */
+jdp-container .jdp-day:hover{background:rgba(34,211,238,.1);border-color:var(--c-teal);color:var(--c-teal-deep)}
+
+/* @pv-order: 612 */
+jdp-container .jdp-day.jdp-selected{background:var(--c-teal);color:#0f172a;font-weight:800;border-color:var(--c-teal-dark)}
+
+/* @pv-order: 613 */
+jdp-container .jdp-day.jdp-today{font-weight:700;color:var(--c-teal-deep)}
+
+/* @pv-order: 614 */
+jdp-container .jdp-day.jdp-empty{cursor:default;color:transparent;pointer-events:none}
+
+/* @pv-order: 615 */
+jdp-container .jdp-day.holly-day{color:var(--c-urgent)}
+
+/* @pv-order: 616 */
+jdp-container .jdp-footer{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--c-border);padding-top:8px}
+
+/* @pv-order: 617 */
+jdp-container .jdp-btn-today,jdp-container .jdp-btn-empty,jdp-container .jdp-btn-close{flex:1;height:26px;border:1px solid transparent;background:linear-gradient(135deg,var(--glass-tint-52) 0%,rgba(255,255,255,.05) 100%) padding-box,var(--glass-rim) border-box;border-radius:6px;font-family:inherit;font-size:10px;font-weight:700;color:var(--c-text-3);cursor:pointer;transition:all .15s}
+
+/* @pv-order: 618 */
+jdp-container .jdp-btn-today:hover{border-color:var(--c-teal);color:var(--c-teal-deep);background:rgba(34,211,238,.1)}
+
+/* @pv-order: 619 */
+jdp-container .jdp-btn-empty:hover{border-color:var(--c-urgent);color:var(--c-urgent);background:rgba(248,113,113,.1)}
+
+/* @pv-order: 620 */
+jdp-container .jdp-btn-close:hover{border-color:var(--c-text-3);color:var(--c-text-2);background:rgba(255,255,255,.05)}
+
+/* @pv-order: 621 */
+jdp-container .jdp-months,jdp-container .jdp-years{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+
+/* @pv-order: 622 */
+jdp-container .jdp-month,jdp-container .jdp-year{text-align:center;font-size:10.5px;padding:7px 4px;border-radius:6px;cursor:pointer;color:var(--c-text-2);border:1px solid transparent;transition:all .15s}
+
+/* @pv-order: 623 */
+jdp-container .jdp-month:hover,jdp-container .jdp-year:hover{background:rgba(34,211,238,.1);border-color:var(--c-teal);color:var(--c-teal-deep)}
+
+/* @pv-order: 624 */
+jdp-container .jdp-month.jdp-selected,jdp-container .jdp-year.jdp-selected{background:var(--c-teal);color:#0f172a;font-weight:800}
