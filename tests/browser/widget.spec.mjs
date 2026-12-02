@@ -1,0 +1,113 @@
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+
+const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
+
+function collectErrors(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('requestfailed', request => {
+    if (!request.url().startsWith('data:')) errors.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText}`);
+  });
+  return errors;
+}
+
+for (const [name, entry] of Object.entries(manifest.entries)) {
+  test(`${name}: standalone boot and desktop screenshot`, async ({ page }, testInfo) => {
+    const errors = collectErrors(page);
+    await page.goto('/' + entry.stable);
+    await expect(page.locator('.window-shell')).toBeVisible();
+    const initial = name === 'full' ? 'dashboard-view' : entry.modules[0];
+    await expect(page.locator('.app-view.active')).toHaveId(initial);
+    await expect(page.locator('.pv-nav-item')).toHaveCount(name === 'full' ? 10 : 1);
+    if (entry.variantOf) await expect(page.locator('#page-guide-title')).toHaveText('گردش‌کار مرخصی');
+    await page.screenshot({ path: testInfo.outputPath(`${name}-desktop.png`), fullPage: true });
+    expect(errors).toEqual([]);
+  });
+}
+
+test('full widget: every view opens without browser errors', async ({ page }, testInfo) => {
+  const errors = collectErrors(page);
+  await page.goto('/peyvand-full.html');
+  await page.locator('#page-guide-close').click();
+  const viewIds = ['dashboard-view', 'create-doc-view', 'inbox-view', 'project-view', 'form-view', 'workflow-view', 'messenger-view', 'performance-view', 'more-features-view', 'modules-view'];
+  for (const viewId of viewIds) {
+    await page.locator(`.pv-nav-item[data-view="${viewId}"]`).click();
+    await expect(page.locator('.app-view.active')).toHaveId(viewId);
+    if (await page.locator('#page-guide-overlay.visible').isVisible()) await page.locator('#page-guide-close').click();
+    if (viewId === 'workflow-view') {
+      await expect(page.locator('#wf-root .wf-canvas-wrap')).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath('full-workflow-desktop.png'), fullPage: true });
+    }
+  }
+  await page.locator('[data-browser-action="back"]').click();
+  await expect(page.locator('.app-view.active')).toHaveId('more-features-view');
+  await page.locator('[data-browser-action="forward"]').click();
+  await expect(page.locator('.app-view.active')).toHaveId('modules-view');
+  await page.locator('[data-browser-action="refresh"]').click();
+  await expect(page.locator('.app-view.active')).toHaveId('dashboard-view');
+  expect(errors).toEqual([]);
+});
+
+test('standalone workflow: mobile layout and popup stay within viewport', async ({ page }, testInfo) => {
+  const errors = collectErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/peyvand-workflow.html');
+  await page.locator('#page-guide-close').click();
+  await expect(page.locator('.app-view.active')).toHaveId('workflow-view');
+  const shell = await page.locator('.window-shell').boundingBox();
+  expect(shell.x).toBeGreaterThanOrEqual(0);
+  expect(shell.x + shell.width).toBeLessThanOrEqual(391);
+  await page.locator('[data-wf-edit]').first().click();
+  await expect(page.locator('#wf-pop-back.open')).toBeVisible();
+  const popup = await page.locator('#wf-pop-active').boundingBox();
+  expect(popup.x).toBeGreaterThanOrEqual(0);
+  expect(popup.x + popup.width).toBeLessThanOrEqual(391);
+  await page.screenshot({ path: testInfo.outputPath('workflow-mobile-popup.png'), fullPage: true });
+  await page.locator('#wf-pop-ok').click();
+  expect(errors).toEqual([]);
+});
+
+test('iframe parent: transparent fullscreen, popup containment, and exit restoration', async ({ page }, testInfo) => {
+  const errors = collectErrors(page);
+  await page.goto('/__parent__?module=workflow');
+  const widget = page.frameLocator('#widget');
+  await widget.locator('#page-guide-close').click();
+  await widget.locator('.win-btn.max').click();
+  await expect(widget.locator('#__pvFsWrap')).toBeVisible();
+  await expect(page.locator('#widget')).toHaveAttribute('data-full', 'true');
+  const background = await widget.locator('#__pvFsWrap').evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(background).toBe('rgba(0, 0, 0, 0)');
+
+  await widget.locator('[data-wf-edit]').first().click();
+  await expect(widget.locator('#wf-pop-back.open')).toBeVisible();
+  const shell = await widget.locator('.window-shell.is-fs').boundingBox();
+  const popup = await widget.locator('#wf-pop-active').boundingBox();
+  expect(popup.x).toBeGreaterThanOrEqual(shell.x - 2);
+  expect(popup.x + popup.width).toBeLessThanOrEqual(shell.x + shell.width + 2);
+  await page.screenshot({ path: testInfo.outputPath('workflow-iframe-fullscreen.png'), fullPage: true });
+  await widget.locator('#wf-pop-ok').click();
+  await widget.locator('.win-btn.max').click();
+  await expect(widget.locator('#__pvFsWrap')).toHaveCount(0);
+  await expect(page.locator('#widget')).toHaveAttribute('data-full', 'false');
+  await expect(widget.locator('.hero-visual > .window-shell')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('staging server: Brotli, gzip, immutable assets, and 304 revalidation', async ({ request }) => {
+  const stable = await request.get('/peyvand-full.html', { headers: { 'Accept-Encoding': 'br' } });
+  expect(stable.status()).toBe(200);
+  expect(stable.headers()['content-encoding']).toBe('br');
+  expect(stable.headers()['cache-control']).toBe('no-cache');
+  const etag = stable.headers()['etag'];
+  expect(etag).toBeTruthy();
+
+  const revalidated = await request.get('/peyvand-full.html', { headers: { 'If-None-Match': etag, 'Accept-Encoding': 'br' } });
+  expect(revalidated.status()).toBe(304);
+  expect(await revalidated.body()).toHaveLength(0);
+
+  const hashed = await request.get('/' + manifest.entries.full.hashed, { headers: { 'Accept-Encoding': 'gzip' } });
+  expect(hashed.status()).toBe(200);
+  expect(hashed.headers()['content-encoding']).toBe('gzip');
+  expect(hashed.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+});

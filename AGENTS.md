@@ -19,6 +19,7 @@ Use Node.js 22+ and pnpm:
 pnpm install
 pnpm build
 pnpm test
+pnpm test:browser
 ```
 
 `pnpm-workspace.yaml` uses a hoisted linker and `ignoreScripts: true`. The build invokes esbuild’s platform binary directly, so dependency postinstall scripts are unnecessary and must not be enabled just to run the build.
@@ -31,7 +32,7 @@ pnpm build -- --only=workflow
 pnpm build -- --no-minify --only=full
 ```
 
-After source changes, rebuild and run `pnpm test`. Browser visual/interaction checks are still required for RTL layout, mobile sizing, fullscreen, and iframe-parent integration; jsdom does not verify rendering.
+After source changes, rebuild and run `pnpm test`. Run `pnpm test:browser` for real Chromium checks when process permissions allow; `pnpm preview` starts the staging server manually. The Playwright suite covers screenshots, RTL/mobile layout, fullscreen, iframe-parent integration, and staging headers. Reports go to `test-results/`, which is ignored by Git. Live WordPress and real-device checks are still required.
 
 ## Module conventions
 

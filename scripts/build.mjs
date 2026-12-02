@@ -82,6 +82,29 @@ const modules = Object.fromEntries(MODULE_ORDER.map(name => {
   }];
 }));
 
+// Optional product variants reuse a base module and override only metadata/options.
+const variants = [];
+const variantsRoot = path.join(ROOT, 'variants');
+if (fs.existsSync(variantsRoot)) {
+  for (const file of fs.readdirSync(variantsRoot).filter(file => file.endsWith('.json')).sort()) {
+    const name = path.basename(file, '.json');
+    if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Invalid variant name: ${name}`);
+    const config = JSON.parse(fs.readFileSync(path.join(variantsRoot, file), 'utf8'));
+    const base = modules[config.module];
+    if (!base) throw new Error(`Variant ${name} references unknown module: ${config.module}`);
+    variants.push({
+      name,
+      baseName: config.module,
+      module: {
+        ...base,
+        title: config.title || base.title,
+        guide: { ...base.guide, ...(config.guide || {}) },
+        options: { ...(base.options || {}), ...(config.options || {}) },
+      },
+    });
+  }
+}
+
 // Hash each canonical guide image once. Duplicate source folders are never copied.
 const imageMap = new Map();
 const imageManifest = {};
@@ -140,6 +163,7 @@ function selectedMetadata(selected) {
     topbarIds: module.topbarIds,
     noTopbar: module.noTopbar,
     hasTemplate: module.hasTemplate,
+    options: module.options || {},
   }]));
 }
 
@@ -221,6 +245,20 @@ for (const name of entries) {
   writeDist(hashed, document);
   manifest.entries[name] = { stable, hashed, modules: [modules[name].id], bytes: Buffer.byteLength(document), gzip: gzipSize(document) };
   results.push([name, manifest.entries[name]]);
+}
+
+for (const variant of variants) {
+  if (only && !only.has(variant.name)) continue;
+  const document = buildEntry(variant.name, [variant.module]);
+  const stable = `peyvand-${variant.name}.html`;
+  const hashed = `assets/peyvand-${variant.name}.${hash(document)}.html`;
+  writeDist(stable, document);
+  writeDist(hashed, document);
+  manifest.entries[variant.name] = {
+    stable, hashed, modules: [variant.module.id], variantOf: variant.baseName,
+    options: variant.module.options, bytes: Buffer.byteLength(document), gzip: gzipSize(document),
+  };
+  results.push([variant.name, manifest.entries[variant.name]]);
 }
 
 fs.rmSync(path.join(DIST, '.transform'), { recursive: true, force: true });

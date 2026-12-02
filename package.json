@@ -3,13 +3,18 @@
   "version": "3.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.28.5",
   "description": "Modular Peyvand ERP demo widgets with full and standalone builds",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:debug": "node scripts/build.mjs --no-minify",
-    "test": "node scripts/test-build.mjs"
+    "preview": "node scripts/preview-server.mjs",
+    "test": "node scripts/test-build.mjs",
+    "test:browser": "playwright test",
+    "test:all": "node scripts/test-build.mjs && node node_modules/@playwright/test/cli.js test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "esbuild": "^0.27.0",
     "jsdom": "^27.0.0"
   }

@@ -5,7 +5,7 @@ function searchWorkflow(add) {
 }
 
 registerPeyvandModule('workflow-view', {
-  mount() { wfRender(); },
+  mount() { wfReset(PV_MODULE_META['workflow-view'].options?.preset || 'leave'); },
   search: searchWorkflow,
   handleClick: handleWorkflowClick
 });

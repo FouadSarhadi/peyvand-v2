@@ -141,21 +141,28 @@ See [deploy/CACHING.md](deploy/CACHING.md) for:
 - Apache/WordPress and Nginx configuration
 - Upload and duplicate-asset rules
 
+## Product variants
+
+`variants/*.json` files select a base module and optionally override its title, guide metadata, and module options. The build emits stable and hashed HTML entries with `variantOf` and `options` in the manifest.
+
+The pilot `workflow-leave` variant reuses all workflow implementation code while supplying a leave-specific guide and default preset. Workflow registration reads `PV_MODULE_META['workflow-view'].options.preset` during mount, so the full/default workflow remains unchanged.
+
+Variant output names come from their JSON filenames. Build one with `pnpm build -- --only=workflow-leave`.
+
 ## Testing
 
-`scripts/test-build.mjs` rebuilds all entries and verifies:
+`scripts/test-build.mjs` rebuilds all entries and verifies JavaScript parsing, stable/hashed identity, asset existence, initialization, every full-widget navigation path, module interactions, browser history, variant behavior, iframe fullscreen, standalone isolation, gzip budgets, and deterministic rebuilds.
 
-- Stable and hashed files exist and match byte-for-byte
-- Every inline script parses
-- Every referenced hashed asset exists
-- Full and standalone initialization
-- All ten full-widget navigation paths and view mounts
-- Feature interactions, browser back/forward/soft-refresh, notifications, and workflow popups
-- Iframe fullscreen enter/exit, transparent wrapping, parent messages, and shell restoration
-- Standalone isolation and smaller payloads
-- Exactly ten shared images and deployment config files
+`scripts/preview-server.mjs` provides production-like staging behavior:
 
-The tests use jsdom and are not visual/browser rendering tests. Browser verification remains necessary for layout, DnD feel, fullscreen scaling, mobile behavior, and the parent iframe protocol.
+- Brotli/gzip negotiation for text responses
+- ETag and `304 Not Modified` revalidation
+- Stable `no-cache` entries and immutable hashed assets
+- `/__parent__?module=workflow`, an iframe parent fixture with a visible non-black background and parent fullscreen message handling
+
+`tests/browser/widget.spec.mjs` uses Playwright Chromium for desktop screenshots of every entry, full-widget navigation, mobile popup bounds, parent-iframe fullscreen/popup behavior, and staging compression/cache headers. Reports and screenshots are written to `test-results/`.
+
+The [CI workflow](.github/workflows/ci.yml) runs structural and browser suites on Ubuntu and publishes generated widgets and QA artifacts. Live WordPress and real-device review remain necessary before production deployment.
 
 ## Deferred work
 

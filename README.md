@@ -10,6 +10,7 @@ Use Node.js 22 or newer and pnpm:
 pnpm install
 pnpm build
 pnpm test
+pnpm test:browser
 ```
 
 `pnpm install` deliberately skips dependency lifecycle scripts (`ignoreScripts: true`). The build invokes esbuild’s platform binary directly, so its postinstall script is not required. Runtime widgets have no external JavaScript dependencies.
@@ -32,7 +33,18 @@ pnpm build -- --no-minify --only=full
 
 # Rebuild all entries and run structural/runtime smoke tests
 pnpm test
+
+# Start the compression-enabled staging server on port 4173
+pnpm preview
+
+# Run real Chromium tests against the staging server
+pnpm test:browser
+
+# Run structural and browser suites together
+pnpm test:all
 ```
+
+The browser suite uses an installed Chrome/Chromium when available, or Playwright’s managed Chromium. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to override the executable. Install the managed browser with `pnpm exec playwright install chromium`.
 
 ## Build outputs
 
@@ -49,6 +61,7 @@ Generated files are written to `dist/` (ignored by Git and safe to recreate):
 - `peyvand-performance.html`
 - `peyvand-more-features.html`
 - `peyvand-modules.html`
+- `peyvand-workflow-leave.html` — first configuration-driven product variant
 
 Every stable entry also has a content-hashed copy under `dist/assets/`. `dist/manifest.json` maps entries and images to their hashed URLs.
 
@@ -122,7 +135,24 @@ Extracted CSS fragments contain `@pv-order` annotations. The build sorts them be
 
 ## Variants
 
-Prefer configuration and data changes inside a module over copying a module directory. Guide content belongs in `module.json`; templates, logic, and styles already have separate files. Additional product entry presets can be added to the build without changing the core runtime.
+Product variants live in `variants/*.json` and reuse a base module rather than copying it. [variants/workflow-leave.json](variants/workflow-leave.json) is the first pilot:
+
+```json
+{
+  "module": "workflow",
+  "title": "گردش‌کار مرخصی",
+  "options": { "preset": "leave" },
+  "guide": {
+    "title": "گردش‌کار مرخصی",
+    "text": "Product-specific guide text…",
+    "mascot": "v2-widgets-pics/workflow automation-final.webp"
+  }
+}
+```
+
+The variant receives its own stable and hashed HTML files, manifest entry, and guide metadata. Workflow’s `mount()` reads `options.preset`; other module-specific options can be added to their registration hooks in the same way. Build only a variant with `pnpm build -- --only=workflow-leave`, or include it in the normal full build.
+
+Prefer configuration and data changes over copying a module directory. Guide content belongs in the variant or module metadata; templates, logic, and styles remain shared.
 
 Runtime lazy imports are intentionally deferred until the verified modular baseline is stable. The current full build still downloads all module code but mounts heavy view DOM only on first use.
 
@@ -141,16 +171,26 @@ See [deploy/CACHING.md](deploy/CACHING.md) for gzip/Brotli, Apache/WordPress, Ng
 
 `pnpm test` rebuilds every entry and verifies:
 
-- JavaScript parsing
-- Stable/hashed identity and asset existence
-- Full and standalone initialization
-- Every full-widget navigation path and view mount
-- Feature interactions, browser back/forward/soft-refresh, notifications, and workflow popups
+- JavaScript parsing, stable/hashed identity, and asset existence
+- Full and standalone initialization, navigation, mounting, and feature interactions
+- Browser back/forward/soft-refresh and workflow popups
+- Variant metadata and preset behavior
 - Iframe fullscreen enter/exit, transparent wrapping, parent messages, and shell restoration
-- Standalone module isolation and smaller payloads
+- Standalone isolation and smaller payloads
 - Exactly ten shared images and cache configuration files
+- Gzip budgets (70 KiB full, 36 KiB standalone) and deterministic rebuilds
 
-These are jsdom structural/runtime tests, not browser screenshot or visual-regression tests. Perform browser checks for layout, fullscreen scaling, RTL, mobile behavior, and the parent-page iframe protocol before production deployment.
+`pnpm test:browser` runs real Chromium checks through [tests/browser/widget.spec.mjs](tests/browser/widget.spec.mjs):
+
+- Desktop boot screenshots for every full/standalone/variant entry
+- Every full-widget view and browser history
+- Mobile viewport and popup bounds
+- Parent-iframe transparent fullscreen, popup containment, and exit restoration
+- Brotli, gzip, immutable assets, and `304 Not Modified` revalidation
+
+Screenshots and the HTML report are written to `test-results/` (ignored by Git). The staging server serves `/__parent__?module=workflow` as an iframe integration fixture.
+
+The [CI workflow](.github/workflows/ci.yml) runs both suites on Ubuntu, installs Playwright Chromium, and uploads `dist/` plus browser artifacts on every push and pull request. Real-device and live WordPress review is still required before production deployment.
 
 ## Legacy files
 

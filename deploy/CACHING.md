@@ -84,3 +84,11 @@ Use browser DevTools Network to confirm:
 - No requests are made to `pic/New folder/` or `pic/New folder (2)/`.
 
 HTTP caching, ETag/Last-Modified revalidation, and shared content-hashed assets cover the widget’s needs without a service worker. A service worker could add offline support later, but it also adds update and scope complexity and is not required for these cache benefits.
+
+## 7. Verify locally with the staging server
+
+Run `pnpm preview` and open `http://127.0.0.1:4173/`. The server applies the same intended behavior: Brotli preferred over gzip, `Vary: Accept-Encoding`, strong ETags, conditional `304` responses, stable `no-cache` entries, and immutable `/assets/` responses.
+
+`pnpm test:browser` includes automated checks for Brotli, gzip, immutable assets, and `304 Not Modified`. The `/__parent__?module=workflow` route also provides a non-black parent background for iframe fullscreen verification.
+
+This local configuration is test tooling only; it does not change production headers. Production still requires the Apache/Nginx/CDN configuration described above.

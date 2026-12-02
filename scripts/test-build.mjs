@@ -11,6 +11,10 @@ const build = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: ROOT, st
 if (build.status !== 0) throw new Error('Build failed');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.json'), 'utf8'));
 const fullBytes = manifest.entries.full.bytes;
+assert.ok(manifest.entries.full.gzip <= 70 * 1024, 'Full widget exceeded the 70 KiB gzip budget');
+for (const [name, entry] of Object.entries(manifest.entries)) {
+  if (name !== 'full') assert.ok(entry.gzip <= 36 * 1024, `${name} exceeded the 36 KiB gzip budget`);
+}
 
 function loadDom(file, errors) {
   const virtualConsole = new VirtualConsole();
@@ -78,6 +82,11 @@ async function checkEntry(name, entry) {
   assert.equal(document.querySelector('.app-view.active')?.id, initialView, `${name}: wrong initial view`);
   assert.equal(document.querySelectorAll('.pv-nav-item').length, name === 'full' ? 10 : 1, `${name}: wrong navigation count`);
   if (name !== 'full') assert.ok(document.body.classList.contains('pv-single-module'), `${name}: single-mode class missing`);
+  if (entry.variantOf) {
+    assert.equal(entry.variantOf, 'workflow');
+    assert.equal(entry.options.preset, 'leave');
+    assert.equal(document.querySelector('#page-guide-title')?.textContent, 'گردش‌کار مرخصی', `${name}: variant guide was not applied`);
+  }
   moduleAssertions[initialView](document);
 
   if (name === 'full') {
@@ -212,4 +221,11 @@ assert.ok(fs.existsSync(path.join(DIST, 'assets', '.htaccess')));
 assert.ok(fs.existsSync(path.join(DIST, 'nginx.conf.example')));
 assert.ok(fs.existsSync(path.join(DIST, 'CACHING.md')));
 console.log(`PASS: ${Object.keys(manifest.entries).length} entries, ${imageFiles.length} shared images, cache configs, and no duplicate asset folders.`);
+
+const manifestBeforeRebuild = fs.readFileSync(path.join(DIST, 'manifest.json'), 'utf8');
+const rebuild = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: ROOT, stdio: 'ignore' });
+assert.equal(rebuild.status, 0, 'Determinism rebuild failed');
+const manifestAfterRebuild = fs.readFileSync(path.join(DIST, 'manifest.json'), 'utf8');
+assert.equal(manifestAfterRebuild, manifestBeforeRebuild, 'Build is not deterministic');
+console.log('PASS: gzip budgets and deterministic rebuild');
 process.exit(0);
