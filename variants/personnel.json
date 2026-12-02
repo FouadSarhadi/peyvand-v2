@@ -1,0 +1,27 @@
+{
+  "initialView": "form-view",
+  "modules": [
+    {
+      "module": "form",
+      "title": "درخواست‌های پرسنلی",
+      "navLabel": "درخواست‌های پرسنلی",
+      "options": { "preset": "leave" },
+      "guide": {
+        "title": "سامانه پرسنلی",
+        "text": "درخواست‌های پرسنلی را با فرم‌های قابل سفارشی‌سازی بررسی کنید.\n• فرم مرخصی را ویرایش کنید.\n• فیلدهای موردنیاز را جابجا کنید.\n• پیش‌نمایش درخواست را مشاهده کنید.",
+        "mascot": "v2-widgets-pics/form maker-final.webp"
+      }
+    },
+    {
+      "module": "performance",
+      "title": "عملکرد و کارکرد",
+      "navLabel": "عملکرد و کارکرد",
+      "options": { "period": "month" },
+      "guide": {
+        "title": "عملکرد و کارکرد",
+        "text": "عملکرد و کارکرد پرسنل را در بازه‌های مختلف بررسی کنید.\n• اهداف و وظایف را مرور کنید.\n• حضور و غیاب و مرخصی را مشاهده کنید.\n• بازخوردها و روند پیشرفت را بخوانید.",
+        "mascot": "v2-widgets-pics/performance report-final.webp"
+      }
+    }
+  ]
+}

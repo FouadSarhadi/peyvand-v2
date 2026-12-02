@@ -11,6 +11,24 @@ const CHAT_THREADS = {
   ]},
 };
 
+function configureChatVariant() {
+  const dataSet = PV_MODULE_META['messenger-view'].options?.dataSet;
+  if (dataSet !== 'crm') return;
+  CHAT_THREADS.crm = {name:'مشتری آوین',avatar:'آ',note:'در حال بررسی پیشنهاد همکاری',locked:false,step:0,messages:[
+    {type:'received',text:'سلام، برای بررسی پیشنهاد شما وقت داریم.',time:'۱۱:۱۰'},
+    {type:'sent',text:'پیشنهاد همکاری و جلسه معرفی محصول را ارسال می‌کنم.',time:'۱۱:۱۲'},
+    {type:'received',text:'لطفاً زمان جلسه را مشخص کنید.',time:'۱۱:۱۴'},
+  ]};
+  CHAT_THREADS.sales = {name:'تیم فروش',avatar:'ف',note:'پیگیری پیشنهاد قیمت',locked:false,step:0,messages:[
+    {type:'received',text:'پیگیری پیشنهاد قیمت مشتری آوین انجام شد؟',time:'۱۱:۲۰'},
+    {type:'sent',text:'بله، نسخه اصلاح‌شده ارسال شد و در مرحله مذاکره است.',time:'۱۱:۲۲'},
+  ]};
+  const sidebar = q('#chat-sidebar');
+  if (sidebar) sidebar.innerHTML = `
+    <div class="chat-contact active" data-thread="crm" role="button" tabindex="0"><div class="chat-avatar"></div><div class="chat-contact-info"><div class="chat-contact-name">مشتری آوین</div><div class="chat-contact-last">در حال بررسی پیشنهاد همکاری</div></div></div>
+    <div class="chat-contact" data-thread="sales" role="button" tabindex="0"><div class="chat-avatar"></div><div class="chat-contact-info"><div class="chat-contact-name">تیم فروش</div><div class="chat-contact-last">پیگیری پیشنهاد قیمت</div></div></div>`;
+}
+
 const CHAT_PALETTE = [
   {bg:'rgba(34,211,238,.20)',color:'var(--c-teal-deep)'},{bg:'rgba(251,146,60,.20)',color:'#b45309'},
   {bg:'rgba(96,165,250,.18)',color:'var(--c-blue)'},{bg:'rgba(52,211,153,.18)',color:'var(--c-green)'},

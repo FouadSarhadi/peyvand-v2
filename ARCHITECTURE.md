@@ -163,11 +163,34 @@ See [deploy/CACHING.md](deploy/CACHING.md) for:
 
 ## Product variants
 
-`variants/*.json` files select a base module and optionally override its title, guide metadata, and module options. The build emits stable and hashed HTML entries with `variantOf` and `options` in the manifest.
+`variants/*.json` files select one or more base modules and override title, guide, navigation label, and module options. Single-module files use `{module,title,options,guide}`. Multi-module files use `{initialView,modules:[...]}` and retain the sidebar for feature navigation.
 
-The pilot `workflow-leave` variant reuses all workflow implementation code while supplying a leave-specific guide and default preset. Workflow registration reads `PV_MODULE_META['workflow-view'].options.preset` during mount, so the full/default workflow remains unchanged.
+The manifest records `baseModules`, `moduleOptions`, and `initialView`. Each variant has stable and hashed HTML output; single-module variants hide the sidebar, while multi-module products keep it.
 
-Variant output names come from their JSON filenames. Build one with `pnpm build -- --only=workflow-leave`.
+### Catalog mapping
+
+- Full widget: office automation
+- `bpms`: form + workflow, using purchase presets
+- `crm`: customer/sales chat and a CRM-specific opportunity pipeline
+- `personnel`: leave form and monthly performance/attendance
+- `documentation-system`: archive inbox
+- `meeting-management-system`: dedicated meeting workflow and meeting action items
+- `project-managment`: full project demo with all four modes
+
+Performance evaluation and HR do not currently have dedicated pages, so no variants are generated for them.
+
+`workflow-leave` remains as a feature-level pilot.
+
+### Option-aware registration and data
+
+- Form registration reads `options.preset`.
+- Workflow registration reads `options.preset`, including the dedicated `meeting` catalog entry.
+- Project registration reads `options.mode` and `options.dataSet`; `crm` and `meeting` provide product-specific Kanban cards.
+- Inbox registration reads `options.folder`.
+- Performance registration reads `options.period`.
+- Messenger registration reads `options.dataSet` and `options.thread`; CRM adds customer and sales contacts.
+
+Default modules use their original behavior when these options are absent. Product variants are generated eagerly and do not include the full build’s lazy loader.
 
 ## Testing
 

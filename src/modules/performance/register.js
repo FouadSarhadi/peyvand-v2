@@ -4,7 +4,7 @@ function searchPerformance(add) {
 }
 
 registerPeyvandModule('performance-view', {
-  mount() { renderPerformanceView('month'); },
+  mount() { renderPerformanceView(PV_MODULE_META['performance-view'].options?.period || 'month'); },
   search: searchPerformance,
   handleClick: handlePerformanceClick
 });

@@ -1,6 +1,6 @@
 # Peyvand modular ERP demo widgets
 
-The monolithic Peyvand demo has been migrated to a modular source tree. A small Node/esbuild pipeline generates the same full ERP widget and ten standalone product widgets, all as self-contained HTML files suitable for iframe deployment.
+The monolithic Peyvand demo has been migrated to a modular source tree. A small Node/esbuild pipeline generates the full ERP widget, standalone feature widgets, and catalog-aligned multi-module product variants, all as self-contained HTML files suitable for iframe deployment.
 
 ## Quick start
 
@@ -61,7 +61,13 @@ Generated files are written to `dist/` (ignored by Git and safe to recreate):
 - `peyvand-performance.html`
 - `peyvand-more-features.html`
 - `peyvand-modules.html`
-- `peyvand-workflow-leave.html` — first configuration-driven product variant
+- `peyvand-workflow-leave.html` — first configuration-driven feature variant
+- `peyvand-bpms.html` — form builder + purchase workflow
+- `peyvand-crm.html` — customer conversation + sales-opportunity pipeline
+- `peyvand-personnel.html` — leave form + performance/attendance
+- `peyvand-documentation-system.html` — archive inbox
+- `peyvand-meeting-management-system.html` — meeting workflow + action items
+- `peyvand-project-managment.html` — full project-management demo
 
 Every stable entry also has a content-hashed copy under `dist/assets/`. `dist/manifest.json` maps entries and images to their hashed URLs. The full build additionally emits on-demand JavaScript chunks under `dist/assets/chunks/`.
 
@@ -136,24 +142,60 @@ Extracted CSS fragments contain `@pv-order` annotations. The build sorts them be
 
 ## Variants
 
-Product variants live in `variants/*.json` and reuse a base module rather than copying it. [variants/workflow-leave.json](variants/workflow-leave.json) is the first pilot:
+Product variants live in `variants/*.json` and reuse modules rather than copying them. Single-module variants use the original `{module,title,options,guide}` format. Multi-module variants use:
 
 ```json
 {
-  "module": "workflow",
-  "title": "گردش‌کار مرخصی",
-  "options": { "preset": "leave" },
-  "guide": {
-    "title": "گردش‌کار مرخصی",
-    "text": "Product-specific guide text…",
-    "mascot": "v2-widgets-pics/workflow automation-final.webp"
-  }
+  "initialView": "form-view",
+  "modules": [
+    {
+      "module": "form",
+      "navLabel": "فرم‌ساز",
+      "options": { "preset": "purchase" },
+      "guide": { "title": "…", "text": "…", "mascot": "…" }
+    },
+    {
+      "module": "workflow",
+      "navLabel": "طراحی فرآیند",
+      "options": { "preset": "purchase" },
+      "guide": { "title": "…", "text": "…", "mascot": "…" }
+    }
+  ]
 }
 ```
 
-The variant receives its own stable and hashed HTML files, manifest entry, and guide metadata. Workflow’s `mount()` reads `options.preset`; other module-specific options can be added to their registration hooks in the same way. Build only a variant with `pnpm build -- --only=workflow-leave`, or include it in the normal full build.
+Every variant receives stable and hashed HTML files plus manifest entries for `baseModules`, `moduleOptions`, and `initialView`. Multi-module variants keep the sidebar for switching features; single-module variants hide it.
 
-Prefer configuration and data changes over copying a module directory. Guide content belongs in the variant or module metadata; templates, logic, and styles remain shared.
+### Live product mapping
+
+The mapping follows the seven dedicated pages on [samatoos.ir](https://samatoos.ir/):
+
+| Product page | Widget entry | Included behavior |
+|---|---|---|
+| [اتوماسیون اداری پیوند](https://samatoos.ir/office-automation/) | `peyvand-full.html` | Complete office-automation ERP demo |
+| [سامانه مدیریت فرآیند کار (BPMS)](https://samatoos.ir/bpms/) | `peyvand-bpms.html` | Purchase form builder and purchase approval workflow |
+| [سامانه CRM](https://samatoos.ir/crm/) | `peyvand-crm.html` | Customer conversation and sales-opportunity pipeline from lead to contract |
+| [سامانه پرسنلی](https://samatoos.ir/personal-system/) | `peyvand-personnel.html` | Leave form plus performance, goals, attendance, and feedback |
+| [سامانه آرشیو اسناد](https://samatoos.ir/documentation-system/) | `peyvand-documentation-system.html` | Archive folder with document details and folder management |
+| [سامانه مدیریت جلسات](https://samatoos.ir/meeting-management-system/) | `peyvand-meeting-management-system.html` | Meeting invitation/approval workflow and action-item tracking |
+| [سامانه مدیریت پروژه](https://samatoos.ir/project-managment/) | `peyvand-project-managment.html` | Kanban, scrum, gantt, and waterfall project views |
+
+Performance evaluation and HR currently link to homepage sections rather than dedicated pages, so no separate variants are generated for them yet.
+
+`workflow-leave.json` remains as a smaller feature-level pilot. New product variants should use the catalog mapping above rather than arbitrary preset names.
+
+### Variant options
+
+- `form.options.preset`: `leave`, `purchase`, or another `FORM_CATALOG` key
+- `workflow.options.preset`: `leave`, `purchase`, `contract`, or the new `meeting` workflow
+- `project.options.mode`: `kanban`, `scrum`, `gantt`, or `waterfall`
+- `project.options.dataSet`: `crm` for sales opportunities or `meeting` for action items
+- `inbox.options.folder`: `inbox`, `sent`, `deleted`, or `archive`
+- `performance.options.period`: `month`, `quarter`, `half`, or `year`
+- `messenger.options.dataSet`: `crm` for customer/sales threads
+- `messenger.options.thread`: initial chat thread
+
+Build only a selected variant with `pnpm build -- --only=crm`, or include all variants in `pnpm build`. Prefer configuration and data changes over copying module directories.
 
 ## Runtime lazy loading
 
@@ -188,11 +230,11 @@ See [deploy/CACHING.md](deploy/CACHING.md) for gzip/Brotli, Apache/WordPress, Ng
 - JavaScript parsing, stable/hashed identity, and asset existence
 - Full and standalone initialization, navigation, mounting, and feature interactions
 - Browser back/forward/soft-refresh and workflow popups
-- Variant metadata and preset behavior
+- Variant metadata, multi-module navigation, and product-specific presets/modes/folders/threads
 - Iframe fullscreen enter/exit, transparent wrapping, parent messages, and shell restoration
 - Standalone isolation and smaller payloads
 - Exactly ten shared images and cache configuration files
-- Gzip budgets (70 KiB full, 36 KiB standalone) and deterministic rebuilds
+- Gzip budgets (70 KiB full, 36 KiB standalone, 45 KiB multi-module) and deterministic rebuilds
 
 `pnpm test:browser` runs real Chromium checks through [tests/browser/widget.spec.mjs](tests/browser/widget.spec.mjs):
 

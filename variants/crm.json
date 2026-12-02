@@ -1,0 +1,27 @@
+{
+  "initialView": "messenger-view",
+  "modules": [
+    {
+      "module": "messenger",
+      "title": "ارتباط با مشتری",
+      "navLabel": "ارتباط با مشتری",
+      "options": { "dataSet": "crm", "thread": "crm" },
+      "guide": {
+        "title": "سامانه CRM",
+        "text": "ارتباط با مشتری و همکاران فروش را در یک نمای گفتگو بررسی کنید.\n• مکالمه با مشتری آوین را بخوانید.\n• به گفتگوی تیم فروش بروید.\n• پیام جدید ثبت کنید.",
+        "mascot": "v2-widgets-pics/messenger-final.webp"
+      }
+    },
+    {
+      "module": "project",
+      "title": "مدیریت فرصت فروش",
+      "navLabel": "فرصت‌های فروش",
+      "options": { "dataSet": "crm", "mode": "kanban" },
+      "guide": {
+        "title": "مدیریت فرصت فروش",
+        "text": "فرصت‌های فروش را از سرنخ تا قرارداد دنبال کنید.\n• کارت‌های مشتری را بین ستون‌های سرنخ، مذاکره و قرارداد جابجا کنید.\n• مسئول و ارزش هر فرصت را بررسی کنید.\n• وضعیت پیگیری را مشاهده کنید.",
+        "mascot": "v2-widgets-pics/project management-final.webp"
+      }
+    }
+  ]
+}

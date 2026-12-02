@@ -47,6 +47,18 @@ contract:{
       {id:'nn1',type:'notify',   title:'ایمیل رد درخواست',    locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'کارمند درخواست‌دهنده',template:'درخواست شما رد شد'}},
       {id:'e',  type:'end',      title:'پایان فرآیند',        locked:true, branch:null,  defaults:{}}
     ]
+  },
+  meeting:{
+    title:'دعوت و برگزاری جلسه',icon:'📅',desc:'دستور جلسه، دعوت، صورتجلسه و مصوبات',
+    nodes:[
+      {id:'s',  type:'start',    title:'ثبت دستور جلسه',       locked:true, branch:null,  defaults:{assignee:'کارمند'}},
+      {id:'t1', type:'task',     title:'بررسی زمان و دستور جلسه',locked:false,branch:null,  defaults:{assignee:'مدیر مستقیم',action:'بررسی و تصمیم‌گیری',deadline:'۱ روز کاری',priority:'مهم'}},
+      {id:'d1', type:'decision', title:'جلسه برگزار می‌شود؟',   locked:true, branch:null,  defaults:{}},
+      {id:'ty1',type:'notify',   title:'ارسال دعوت‌نامه',      locked:false,branch:'yes', defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'ty2',type:'task',     title:'تدوین صورتجلسه و مصوبات',locked:false,branch:'yes', defaults:{assignee:'کارشناس منابع انسانی',action:'ثبت در سیستم',deadline:'۲ روز کاری',priority:'مهم'}},
+      {id:'nn1',type:'notify',   title:'بازبینی زمان‌بندی',     locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
+      {id:'e',  type:'end',      title:'پیگیری مصوبات',        locked:true, branch:null,  defaults:{}}
+    ]
   }
 };
 

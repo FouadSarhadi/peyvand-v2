@@ -2,12 +2,18 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
 const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
+const variantConfigs = Object.fromEntries(fs.readdirSync('variants').filter(file => file.endsWith('.json')).map(file => {
+  const name = file.replace(/\.json$/, '');
+  return [name, JSON.parse(fs.readFileSync(`variants/${file}`, 'utf8'))];
+}));
 
 function collectErrors(page) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('requestfailed', request => {
-    if (!request.url().startsWith('data:')) errors.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText}`);
+    const failure = request.failure()?.errorText || '';
+    if (failure === 'net::ERR_ABORTED') return; // Benign navigation/image cancellation.
+    if (!request.url().startsWith('data:')) errors.push(`${request.method()} ${request.url()}: ${failure}`);
   });
   return errors;
 }
@@ -17,10 +23,41 @@ for (const [name, entry] of Object.entries(manifest.entries)) {
     const errors = collectErrors(page);
     await page.goto('/' + entry.stable);
     await expect(page.locator('.window-shell')).toBeVisible();
-    const initial = name === 'full' ? 'dashboard-view' : entry.modules[0];
+    const initial = name === 'full' ? 'dashboard-view' : (entry.initialView || entry.modules[0]);
     await expect(page.locator('.app-view.active')).toHaveId(initial);
-    await expect(page.locator('.pv-nav-item')).toHaveCount(name === 'full' ? 10 : 1);
-    if (entry.variantOf) await expect(page.locator('#page-guide-title')).toHaveText('گردش‌کار مرخصی');
+    await expect(page.locator('.pv-nav-item')).toHaveCount(entry.modules.length);
+    if (entry.variantOf) {
+      const config = variantConfigs[name];
+      const configs = config.modules || [config];
+      await expect(page.locator('#page-guide-title')).toHaveText(configs[Math.max(0, entry.modules.indexOf(initial))].guide.title);
+    }
+    if (await page.locator('#page-guide-overlay.visible').isVisible()) await page.locator('#page-guide-close').click();
+    if (name === 'bpms') {
+      await expect(page.locator('#form-paper')).toContainText('فرم درخواست خرید');
+      await page.locator('.pv-nav-item[data-view="workflow-view"]').click();
+      await expect(page.locator('#wf-root')).toContainText('درخواست خرید');
+    }
+    if (name === 'crm') {
+      await expect(page.locator('.chat-header-name')).toHaveText('مشتری آوین');
+      await page.locator('.pv-nav-item[data-view="project-view"]').click();
+      await expect(page.locator('#project-board')).toContainText('سرنخ‌ها');
+      await expect(page.locator('#project-board')).toContainText('شرکت آوین');
+    }
+    if (name === 'personnel') {
+      await expect(page.locator('#form-paper')).toContainText('فرم درخواست مرخصی');
+      await page.locator('.pv-nav-item[data-view="performance-view"]').click();
+      await expect(page.locator('#performance-body')).toContainText('ماهانه');
+    }
+    if (name === 'documentation-system') await expect(page.locator('#inbox-tbody')).toContainText('مصوبه جلسه هیئت مدیره');
+    if (name === 'meeting-management-system') {
+      await expect(page.locator('#wf-root')).toContainText('دعوت و برگزاری جلسه');
+      await page.locator('.pv-nav-item[data-view="project-view"]').click();
+      await expect(page.locator('#project-board')).toContainText('مصوبات باز');
+    }
+    if (name === 'project-managment') {
+      await page.locator('#project-toolbar [data-mode="gantt"]').click();
+      await expect(page.locator('#project-board .project-gantt-row').first()).toBeVisible();
+    }
     await page.screenshot({ path: testInfo.outputPath(`${name}-desktop.png`), fullPage: true });
     expect(errors).toEqual([]);
   });

@@ -57,6 +57,14 @@ Event delegation returns `true` only when a module handles an event. Shared core
 
 Chunks are trusted same-origin build artifacts evaluated in the shared module scope. Do not fetch arbitrary URLs or move chunk evaluation outside the registry. Test both on-demand and hover/idle prefetch after changes.
 
+## Product variants
+
+`variants/*.json` may select multiple modules. Use `initialView` and per-module `module`, `navLabel`, `options`, and `guide` fields. Multi-module products keep the sidebar; single-module variants hide it.
+
+Follow the live catalog mapping in [README.md](README.md): BPMS, CRM, personnel, document archive, meetings, and project management. Do not create variants for performance evaluation or HR until dedicated pages exist.
+
+Use option hooks rather than copying modules: form/workflow presets, project mode/dataSet, inbox folder, performance period, and messenger dataSet/thread. `crm` and `meeting` have product-specific project cards; workflow also has a dedicated `meeting` preset. Preserve the default modules when options are absent, and test product-specific content—not only boot success.
+
 ## Persian RTL and coding style
 
 - The app is RTL (`dir="rtl"`); UI text is Persian.

@@ -82,7 +82,8 @@ const modules = Object.fromEntries(MODULE_ORDER.map(name => {
   }];
 }));
 
-// Optional product variants reuse a base module and override only metadata/options.
+// Optional product variants reuse one or more base modules and override only
+// metadata/options. Legacy single-module `{module,guide,options}` files work too.
 const variants = [];
 const variantsRoot = path.join(ROOT, 'variants');
 if (fs.existsSync(variantsRoot)) {
@@ -90,17 +91,30 @@ if (fs.existsSync(variantsRoot)) {
     const name = path.basename(file, '.json');
     if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Invalid variant name: ${name}`);
     const config = JSON.parse(fs.readFileSync(path.join(variantsRoot, file), 'utf8'));
-    const base = modules[config.module];
-    if (!base) throw new Error(`Variant ${name} references unknown module: ${config.module}`);
+    const moduleConfigs = config.modules || [config];
+    const variantModules = moduleConfigs.map(entry => {
+      const moduleName = entry.module || entry.name || config.module;
+      const base = modules[moduleName];
+      if (!base) throw new Error(`Variant ${name} references unknown module: ${moduleName}`);
+      let nav = base.nav;
+      if (entry.navLabel) {
+        nav = nav.replace(/(<span class="nav-label">)[\s\S]*?(<\/span>)/, `$1${entry.navLabel}$2`);
+      }
+      return {
+        ...base,
+        title: entry.title || base.title,
+        guide: { ...base.guide, ...(entry.guide || {}) },
+        options: { ...(base.options || {}), ...(entry.options || {}) },
+        nav,
+      };
+    });
     variants.push({
       name,
-      baseName: config.module,
-      module: {
-        ...base,
-        title: config.title || base.title,
-        guide: { ...base.guide, ...(config.guide || {}) },
-        options: { ...(base.options || {}), ...(config.options || {}) },
-      },
+      baseName: config.module || 'multi',
+      baseModules: moduleConfigs.map(entry => entry.module || entry.name || config.module),
+      modules: variantModules,
+      initialView: config.initialView || variantModules[0].id,
+      options: variantModules.length === 1 ? variantModules[0].options : undefined,
     });
   }
 }
@@ -195,9 +209,9 @@ function minifyScript(source) {
   return transformAsset(source, 'js');
 }
 
-function buildEntry(name, selected, lazyChunks = null) {
-  const single = name !== 'full';
-  const initialView = single ? selected[0].id : 'dashboard-view';
+function buildEntry(name, selected, lazyChunks = null, initialViewOverride = null) {
+  const single = name !== 'full' && selected.length === 1;
+  const initialView = initialViewOverride || (name === 'full' ? 'dashboard-view' : selected[0].id);
   const appScript = makeAppScript(selected, initialView, single, lazyChunks);
   const needsJdp = !lazyChunks && selected.some(module => module.name === 'form' || module.name === 'project');
   const jdpScript = needsJdp ? minifyScript(readSrc('core/js/jdp.js')) : '';
@@ -210,10 +224,10 @@ function buildEntry(name, selected, lazyChunks = null) {
   let document = readSrc('core/page.html')
     .replace('/*__PV_CSS__*/', () => collectCss(selected))
     .replace('__PV_BODY_CLASS__', single ? 'pv-single-module' : 'peyvand-full')
+    .replace('__PV_INITIAL_MASCOT__', (selected.find(module => module.id === initialView) || selected[0]).guide.mascot)
     .replace('<!--__PV_NAV_ITEMS__-->', () => nav)
     .replace('<!--__PV_TOPBAR_SLOTS__-->', () => topbar)
     .replace('<!--__PV_VIEWS__-->', () => views)
-    .replace('__PV_INITIAL_MASCOT__', selected[0].guide.mascot)
     .replace('<script>/*__PV_JDP_SCRIPT__*/</script>', () => jdpScript ? `<script>${jdpScript}</script>` : '')
     .replace('<script>/*__PV_APP_SCRIPT__*/</script>', () => `<script>${appScript}</script>`)
     .replace('<script>/*__PV_FULLSCREEN_SCRIPT__*/</script>', () => `<script>${fullscreenScript}</script>`)
@@ -283,14 +297,20 @@ for (const name of entries) {
 
 for (const variant of variants) {
   if (only && !only.has(variant.name)) continue;
-  const document = buildEntry(variant.name, [variant.module]);
+  const document = buildEntry(variant.name, variant.modules, null, variant.initialView);
   const stable = `peyvand-${variant.name}.html`;
   const hashed = `assets/peyvand-${variant.name}.${hash(document)}.html`;
   writeDist(stable, document);
   writeDist(hashed, document);
   manifest.entries[variant.name] = {
-    stable, hashed, modules: [variant.module.id], variantOf: variant.baseName,
-    options: variant.module.options, bytes: Buffer.byteLength(document), gzip: gzipSize(document),
+    stable, hashed,
+    modules: variant.modules.map(module => module.id),
+    variantOf: variant.baseName,
+    baseModules: variant.baseModules,
+    options: variant.options,
+    moduleOptions: Object.fromEntries(variant.modules.map(module => [module.id, module.options || {}])),
+    initialView: variant.initialView,
+    bytes: Buffer.byteLength(document), gzip: gzipSize(document),
   };
   results.push([variant.name, manifest.entries[variant.name]]);
 }

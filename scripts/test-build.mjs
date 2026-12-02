@@ -13,8 +13,14 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.json'), 'u
 const fullBytes = manifest.entries.full.bytes;
 assert.ok(manifest.entries.full.gzip <= 70 * 1024, 'Full widget exceeded the 70 KiB gzip budget');
 for (const [name, entry] of Object.entries(manifest.entries)) {
-  if (name !== 'full') assert.ok(entry.gzip <= 36 * 1024, `${name} exceeded the 36 KiB gzip budget`);
+  if (name === 'full') continue;
+  const budget = entry.modules.length > 1 ? 45 * 1024 : 36 * 1024;
+  assert.ok(entry.gzip <= budget, `${name} exceeded its gzip budget of ${budget} bytes`);
 }
+const variantConfigs = Object.fromEntries(fs.readdirSync(path.join(ROOT, 'variants')).filter(file => file.endsWith('.json')).map(file => {
+  const name = path.basename(file, '.json');
+  return [name, JSON.parse(fs.readFileSync(path.join(ROOT, 'variants', file), 'utf8'))];
+}));
 
 function loadDom(file, errors) {
   const virtualConsole = new VirtualConsole();
@@ -100,16 +106,56 @@ async function checkEntry(name, entry) {
   const dom = loadDom(stable, errors);
   const { document } = dom.window;
   await new Promise(resolve => setTimeout(resolve, 200));
-  const initialView = name === 'full' ? 'dashboard-view' : entry.modules[0];
+  const initialView = name === 'full' ? 'dashboard-view' : (entry.initialView || entry.modules[0]);
   assert.equal(document.querySelector('.app-view.active')?.id, initialView, `${name}: wrong initial view`);
-  assert.equal(document.querySelectorAll('.pv-nav-item').length, name === 'full' ? 10 : 1, `${name}: wrong navigation count`);
-  if (name !== 'full') assert.ok(document.body.classList.contains('pv-single-module'), `${name}: single-mode class missing`);
+  assert.equal(document.querySelectorAll('.pv-nav-item').length, entry.modules.length, `${name}: wrong navigation count`);
+  if (name !== 'full' && entry.modules.length === 1) assert.ok(document.body.classList.contains('pv-single-module'), `${name}: single-mode class missing`);
   if (entry.variantOf) {
-    assert.equal(entry.variantOf, 'workflow');
-    assert.equal(entry.options.preset, 'leave');
-    assert.equal(document.querySelector('#page-guide-title')?.textContent, 'گردش‌کار مرخصی', `${name}: variant guide was not applied`);
+    const config = variantConfigs[name];
+    assert.ok(config, `${name}: variant config missing`);
+    const configs = config.modules || [config];
+    assert.deepEqual(entry.baseModules, configs.map(item => item.module || item.name || config.module), `${name}: base modules changed`);
+    for (const [index, moduleConfig] of configs.entries()) {
+      assert.deepEqual(entry.moduleOptions[entry.modules[index]], moduleConfig.options || {}, `${name}: options changed for ${entry.modules[index]}`);
+    }
+    if (configs.length === 1) assert.deepEqual(entry.options, configs[0].options || {}, `${name}: options changed`);
+    const initialIndex = Math.max(0, entry.modules.indexOf(initialView));
+    assert.equal(document.querySelector('#page-guide-title')?.textContent, configs[initialIndex].guide.title, `${name}: variant guide was not applied`);
   }
   moduleAssertions[initialView](document);
+
+  if (name === 'bpms') {
+    assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم درخواست خرید'));
+    click(document, '.pv-nav-item[data-view="workflow-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#wf-root')?.textContent.includes('درخواست خرید'));
+  }
+  if (name === 'crm') {
+    assert.equal(document.querySelector('.chat-header-name')?.textContent, 'مشتری آوین');
+    click(document, '.pv-nav-item[data-view="project-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#project-board')?.textContent.includes('سرنخ‌ها'));
+    assert.ok(document.querySelector('#project-board')?.textContent.includes('شرکت آوین'));
+  }
+  if (name === 'personnel') {
+    assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم درخواست مرخصی'));
+    click(document, '.pv-nav-item[data-view="performance-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#performance-body')?.textContent.includes('ماهانه'));
+  }
+  if (name === 'documentation-system') {
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('مصوبه جلسه هیئت مدیره'));
+  }
+  if (name === 'meeting-management-system') {
+    assert.ok(document.querySelector('#wf-root')?.textContent.includes('دعوت و برگزاری جلسه'));
+    click(document, '.pv-nav-item[data-view="project-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#project-board')?.textContent.includes('مصوبات باز'));
+  }
+  if (name === 'project-managment') {
+    click(document, '#project-toolbar [data-mode="gantt"]');
+    assert.ok(document.querySelectorAll('#project-board .project-gantt-row').length > 0, `${name}: gantt view failed`);
+  }
 
   if (name === 'full') {
     for (const viewId of Object.keys(moduleAssertions)) {
@@ -165,8 +211,11 @@ async function checkEntry(name, entry) {
     assert.ok(!document.querySelector('#wf-pop-back.open'), `${name}: workflow popup did not close`);
   }
   if (initialView === 'messenger-view') {
-    click(document, '#chat-sidebar [data-thread="management"]');
-    assert.equal(document.querySelector('.chat-header-name')?.textContent, 'مدیریت', `${name}: chat thread did not change`);
+    const secondContact = document.querySelectorAll('#chat-sidebar .chat-contact')[1];
+    assert.ok(secondContact, `${name}: second chat contact missing`);
+    const expectedName = secondContact.querySelector('.chat-contact-name')?.textContent;
+    secondContact.click();
+    assert.equal(document.querySelector('.chat-header-name')?.textContent, expectedName, `${name}: chat thread did not change`);
     const input = document.querySelector('#chat-input');
     input.value = 'پیام آزمایشی';
     click(document, '#chat-send-btn');

@@ -1,0 +1,27 @@
+{
+  "initialView": "form-view",
+  "modules": [
+    {
+      "module": "form",
+      "title": "فرم‌ساز BPMS",
+      "navLabel": "فرم‌ساز",
+      "options": { "preset": "purchase" },
+      "guide": {
+        "title": "سامانه مدیریت فرآیند کار (BPMS)",
+        "text": "بدون کدنویسی فرم بسازید و آن را برای فرآیندهای سازمان آماده کنید.\n• فیلدها را به بوم فرم بکشید و مرتب کنید.\n• فرم درخواست خرید را بررسی و سفارشی کنید.\n• پیش‌نمایش مراحل را مشاهده کنید.",
+        "mascot": "v2-widgets-pics/form maker-final.webp"
+      }
+    },
+    {
+      "module": "workflow",
+      "title": "گردش‌کار BPMS",
+      "navLabel": "طراحی فرآیند",
+      "options": { "preset": "purchase" },
+      "guide": {
+        "title": "گردش‌کار و فرآیند",
+        "text": "مسیر یک درخواست را از ثبت تا تأیید و اطلاع‌رسانی بررسی کنید.\n• گره‌های بررسی و تصمیم را پیکربندی کنید.\n• شروط تأیید و رد را مشاهده کنید.\n• پیش‌نمایش فرآیند را مرور کنید.",
+        "mascot": "v2-widgets-pics/workflow automation-final.webp"
+      }
+    }
+  ]
+}

@@ -8,8 +8,9 @@ registerPeyvandModule('messenger-view', {
     q('#chat-input')?.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); sendChatMsg(); }
     });
+    configureChatVariant();
     initChatAvatars();
-    setActiveChat('tech');
+    setActiveChat(PV_MODULE_META['messenger-view'].options?.thread || (PV_MODULE_META['messenger-view'].options?.dataSet === 'crm' ? 'crm' : 'tech'));
   },
   onOpen: scrollChatToBottom,
   search: searchMessenger,

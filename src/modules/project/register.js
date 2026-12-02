@@ -18,7 +18,12 @@ function searchProject(add) {
 
 registerPeyvandModule('project-view', {
   mount() {
-    decorateProjectCards(q('#project-board'), 'kanban');
+    const mode = PV_MODULE_META['project-view'].options?.mode || 'kanban';
+    if (mode === 'kanban') {
+      const board = q('#project-board');
+      if (board) board.innerHTML = initialProjectKanbanHtml();
+      decorateProjectCards(board, 'kanban');
+    } else renderProjectMode(mode);
     q('#project-board')?.classList.toggle('kanban-mobile', isMobile());
   },
   init() {

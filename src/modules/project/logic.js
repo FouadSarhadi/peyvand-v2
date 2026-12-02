@@ -40,6 +40,34 @@ const PROJECT_TEMPLATES = {
 };
 
 const KANBAN_INITIAL_HTML = q('#view-tpl-project-view')?.content?.querySelector('#project-board')?.innerHTML || '';
+const PROJECT_KANBAN_VARIANTS = {
+  crm: `
+    <div class="kanban-col" data-status="todo"><div class="kanban-col-title">سرنخ‌ها</div><div class="kanban-cards">
+      <div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>شرکت آوین</b><div class="tag-row"><span class="meta-chip">مسئول: علی رضایی</span><span class="meta-chip-teal">ارزش: ۴۵۰ میلیون</span></div></div>
+      <div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>فروشگاه نگاه</b><div class="tag-row"><span class="meta-chip">مسئول: مریم حسینی</span><span class="meta-chip-teal">ارزش: ۲۸۰ میلیون</span></div></div>
+    </div></div>
+    <div class="kanban-col" data-status="doing"><div class="kanban-col-title">مذاکره و پیگیری</div><div class="kanban-cards">
+      <div class="kanban-card" draggable="true"><div class="card-label label-dev"></div><b>پروژه سازمان پاسارگاد</b><div class="tag-row"><span class="meta-chip">مسئول: سارا کریمی</span><span class="meta-chip-teal">پیگیری قرارداد</span></div></div>
+    </div></div>
+    <div class="kanban-col" data-status="done"><div class="kanban-col-title">قرارداد نهایی</div><div class="kanban-cards">
+      <div class="kanban-card" draggable="true"><div class="card-label label-qa"></div><b>شرکت پارس داده</b><div class="tag-row"><span class="meta-chip">مسئول: حسین محمدی</span><span class="meta-chip-done" data-deadline-text="قرارداد نهایی">✓ قرارداد امضا شد</span></div></div>
+    </div></div>`,
+  meeting: `
+    <div class="kanban-col" data-status="todo"><div class="kanban-col-title">مصوبات باز</div><div class="kanban-cards">
+      <div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>تعیین زمان جلسه</b><div class="tag-row"><span class="meta-chip">مسئول: علی رضایی</span><span class="meta-chip-teal">مهلت: فردا</span></div></div>
+      <div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>تهیه دستور جلسه</b><div class="tag-row"><span class="meta-chip">مسئول: مریم حسینی</span><span class="meta-chip-teal">مهلت: ۲ روز کاری</span></div></div>
+    </div></div>
+    <div class="kanban-col" data-status="doing"><div class="kanban-col-title">در حال اقدام</div><div class="kanban-cards">
+      <div class="kanban-card" draggable="true"><div class="card-label label-dev"></div><b>پیگیری حضور مدعوین</b><div class="tag-row"><span class="meta-chip">مسئول: سارا کریمی</span><span class="meta-chip-teal">اطلاع‌رسانی و یادآوری</span></div></div>
+      <div class="kanban-card" draggable="true"><div class="card-label label-dev"></div><b>تدوین صورتجلسه</b><div class="tag-row"><span class="meta-chip">مسئول: مریم حسینی</span><span class="meta-chip-teal">ثبت مصوبات</span></div></div>
+    </div></div>
+    <div class="kanban-col" data-status="done"><div class="kanban-col-title">اقدام‌شده</div><div class="kanban-cards">
+      <div class="kanban-card" draggable="true"><div class="card-label label-qa"></div><b>ارسال یادآوری جلسه</b><div class="tag-row"><span class="meta-chip">مسئول: حسین محمدی</span><span class="meta-chip-done" data-deadline-text="یادآوری جلسه">✓ انجام شد</span></div></div>
+    </div></div>`
+};
+function initialProjectKanbanHtml() {
+  return PROJECT_KANBAN_VARIANTS[PV_MODULE_META['project-view'].options?.dataSet] || KANBAN_INITIAL_HTML;
+}
 const projectBoards = {}; // هر حالت بورد؛ تغییرات (افزودن/حذف/جابجایی) تا رفرش صفحه حفظ می‌شود
 
 function renderProjectMode(mode) {
@@ -49,7 +77,7 @@ function renderProjectMode(mode) {
   if (!board) return;
   setToolbarActive('.project-toolbar [data-mode]', mode);
   if (mode === 'kanban') {
-    board.className = 'kanban-board'; board.innerHTML = projectBoards[mode] || KANBAN_INITIAL_HTML;
+    board.className = 'kanban-board'; board.innerHTML = projectBoards[mode] || initialProjectKanbanHtml();
   } else {
     board.className = ''; board.style.cssText = 'flex:1;min-height:0;overflow:auto';
     board.innerHTML = projectBoards[mode] || (PROJECT_TEMPLATES[mode] || PROJECT_TEMPLATES.scrum)();

@@ -12,7 +12,7 @@ function searchForm(add) {
 }
 
 registerPeyvandModule('form-view', {
-  mount() { renderFormToolbox(); resetFormState('leave'); renderFormPaper(); },
+  mount() { renderFormToolbox(); resetFormState(PV_MODULE_META['form-view'].options?.preset || 'leave'); renderFormPaper(); },
   renderTopbar: renderFormTopbar,
   search: searchForm,
   handleClick: handleFormClick

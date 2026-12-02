@@ -1,0 +1,27 @@
+{
+  "initialView": "workflow-view",
+  "modules": [
+    {
+      "module": "workflow",
+      "title": "دعوت و برگزاری جلسه",
+      "navLabel": "دعوت و برگزاری",
+      "options": { "preset": "meeting" },
+      "guide": {
+        "title": "سامانه مدیریت جلسات",
+        "text": "مسیر دعوت و برگزاری جلسه را بررسی کنید.\n• دستور جلسه و زمان‌بندی را پیکربندی کنید.\n• دعوت‌نامه و اطلاع‌رسانی را مشاهده کنید.\n• صورتجلسه و مصوبات را ثبت کنید.",
+        "mascot": "v2-widgets-pics/workflow automation-final.webp"
+      }
+    },
+    {
+      "module": "project",
+      "title": "پیگیری مصوبات",
+      "navLabel": "پیگیری مصوبات",
+      "options": { "dataSet": "meeting", "mode": "kanban" },
+      "guide": {
+        "title": "پیگیری مصوبات",
+        "text": "اقدام‌های ناشی از جلسه را تا نتیجه دنبال کنید.\n• مصوبات باز را بررسی کنید.\n• اقدام‌های در حال انجام را جابجا کنید.\n• موارد اقدام‌شده را مشاهده کنید.",
+        "mascot": "v2-widgets-pics/project management-final.webp"
+      }
+    }
+  ]
+}

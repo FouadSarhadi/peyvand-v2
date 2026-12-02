@@ -8,7 +8,7 @@ function searchInbox(add) {
 
 registerPeyvandModule('inbox-view', {
   mount() {
-    renderInbox('inbox');
+    renderInbox(PV_MODULE_META['inbox-view'].options?.folder || 'inbox');
     q('#inbox-letter-back')?.addEventListener('click', closeInboxLetter);
     q('#inbox-view')?.addEventListener('change', e => {
       if (e.target.closest('.inbox-select-all')) {
