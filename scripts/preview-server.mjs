@@ -27,14 +27,15 @@ export function createPreviewServer() {
   return http.createServer((request, response) => {
     const baseUrl = new URL(request.url || '/', 'http://localhost');
     if (baseUrl.pathname === '/') {
-      response.writeHead(302, { Location: '/peyvand-full.html' });
+      response.writeHead(302, { Location: '/index.html' });
       response.end();
       return;
     }
     if (baseUrl.pathname === '/__parent__') {
       const requested = baseUrl.searchParams.get('module') || 'workflow';
-      const moduleFile = /^peyvand-[a-z0-9-]+\.html$/.test(requested) ? requested : `peyvand-${requested}.html`;
-      if (!/^peyvand-[a-z0-9-]+\.html$/.test(moduleFile) || !fs.existsSync(path.join(DIST, moduleFile))) {
+      const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.json'), 'utf8'));
+      const moduleFile = manifest.entries[requested]?.stable || (/^peyvand-[a-z0-9-]+\.html$/.test(requested) ? requested : `modules/${requested}.html`);
+      if (moduleFile.includes('..') || !moduleFile.endsWith('.html') || !fs.existsSync(path.join(DIST, moduleFile))) {
         response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
         response.end('Unknown module');
         return;

@@ -19,8 +19,8 @@ Browsers advertise supported encodings with `Accept-Encoding`. The server respon
 Examples:
 
 - `peyvand-full.html`
-- `peyvand-workflow.html`
-- `peyvand-form.html`
+- `modules/workflow.html`
+- `modules/form.html`
 
 Use these when the iframe URL should remain unchanged. Their intended header is:
 

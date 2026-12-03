@@ -8,7 +8,10 @@ function searchInbox(add) {
 
 registerPeyvandModule('inbox-view', {
   mount() {
-    renderInbox(PV_MODULE_META['inbox-view'].options?.folder || 'inbox');
+    const options = PV_MODULE_META['inbox-view'].options || {};
+    const defaultFolder = options.folder || ({ crm:'customers', personnel:'employees', dms:'archive' }[options.dataSet] || 'inbox');
+    renderInbox(defaultFolder);
+    initDocumentRegistration();
     q('#inbox-letter-back')?.addEventListener('click', closeInboxLetter);
     q('#inbox-view')?.addEventListener('change', e => {
       if (e.target.closest('.inbox-select-all')) {

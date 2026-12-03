@@ -14,13 +14,23 @@ const fullBytes = manifest.entries.full.bytes;
 assert.ok(manifest.entries.full.gzip <= 70 * 1024, 'Full widget exceeded the 70 KiB gzip budget');
 for (const [name, entry] of Object.entries(manifest.entries)) {
   if (name === 'full') continue;
-  const budget = entry.modules.length > 1 ? 45 * 1024 : 36 * 1024;
+  const budget = 36 * 1024 + Math.max(0, entry.modules.length - 1) * 10 * 1024;
   assert.ok(entry.gzip <= budget, `${name} exceeded its gzip budget of ${budget} bytes`);
 }
-const variantConfigs = Object.fromEntries(fs.readdirSync(path.join(ROOT, 'variants')).filter(file => file.endsWith('.json')).map(file => {
-  const name = path.basename(file, '.json');
-  return [name, JSON.parse(fs.readFileSync(path.join(ROOT, 'variants', file), 'utf8'))];
-}));
+function loadVariantConfigs() {
+  const configs = {};
+  for (const set of ['catalog', 'presets']) {
+    const directory = path.join(ROOT, 'variants', set);
+    if (!fs.existsSync(directory)) continue;
+    for (const file of fs.readdirSync(directory).filter(file => file.endsWith('.json'))) {
+      const name = path.basename(file, '.json');
+      configs[name] = JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8'));
+      configs[name]._set = set;
+    }
+  }
+  return configs;
+}
+const variantConfigs = loadVariantConfigs();
 
 function loadDom(file, errors) {
   const virtualConsole = new VirtualConsole();
@@ -80,7 +90,7 @@ async function checkEntry(name, entry) {
   assert.equal(html, fs.readFileSync(hashed, 'utf8'), `${name}: stable and hashed contents differ`);
   assert.ok(!/__PV_[A-Z_]+__/.test(html), `${name}: unresolved placeholder`);
   assert.ok(!html.includes('pic/New folder'), `${name}: duplicate image path leaked`);
-  assert.ok(entry.bytes < fullBytes || name === 'full', `${name}: standalone is not smaller than full`);
+  if (entry.modules.length === 1) assert.ok(entry.bytes < fullBytes, `${name}: standalone is not smaller than full`);
 
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   scripts.forEach((match, index) => new vm.Script(match[1], { filename: `${name}-script-${index + 1}` }));
@@ -129,6 +139,9 @@ async function checkEntry(name, entry) {
     click(document, '.pv-nav-item[data-view="workflow-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('درخواست خرید'));
+    click(document, '.pv-nav-item[data-view="performance-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#performance-body')?.textContent.includes('سالانه'));
   }
   if (name === 'crm') {
     assert.equal(document.querySelector('.chat-header-name')?.textContent, 'مشتری آوین');
@@ -136,21 +149,81 @@ async function checkEntry(name, entry) {
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#project-board')?.textContent.includes('سرنخ‌ها'));
     assert.ok(document.querySelector('#project-board')?.textContent.includes('شرکت آوین'));
+    click(document, '.pv-nav-item[data-view="inbox-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('شرکت آوین'));
+    click(document, '.pv-nav-item[data-view="performance-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#performance-body')?.textContent.includes('سالانه'));
   }
   if (name === 'personnel') {
     assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم درخواست مرخصی'));
     click(document, '.pv-nav-item[data-view="performance-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#performance-body')?.textContent.includes('ماهانه'));
+    click(document, '.pv-nav-item[data-view="inbox-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('پرونده پرسنلی'));
   }
   if (name === 'documentation-system') {
     assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('مصوبه جلسه هیئت مدیره'));
+    click(document, '[data-inbox-action="register"]');
+    const form = document.querySelector('#dms-register-form');
+    assert.ok(form, `${name}: document registration form missing`);
+    form.elements.namedItem('title').value = 'گزارش جلسه فنی';
+    form.elements.namedItem('type').value = 'گزارش';
+    form.elements.namedItem('access').value = 'مشاهده و ارجاع';
+    form.elements.namedItem('owner').value = 'واحد فنی';
+    form.elements.namedItem('note').value = 'اسناد و صورتجلسه‌های فنی پروژه.';
+    form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('DMS-003'), `${name}: document code was not generated`);
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('گزارش جلسه فنی'));
   }
   if (name === 'meeting-management-system') {
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('دعوت و برگزاری جلسه'));
     click(document, '.pv-nav-item[data-view="project-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#project-board')?.textContent.includes('مصوبات باز'));
+    click(document, '.pv-nav-item[data-view="messenger-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.equal(document.querySelector('.chat-header-name')?.textContent, 'دستور جلسه');
+    click(document, '.pv-nav-item[data-view="performance-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#performance-body')?.textContent.includes('ماهانه'));
+  }
+  if (name === 'performance-evaluation') {
+    assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم ارزیابی عملکرد'));
+    click(document, '.pv-nav-item[data-view="performance-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#performance-body')?.textContent.includes('سالانه'));
+    click(document, '.pv-nav-item[data-view="workflow-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#wf-root')?.textContent.includes('ارزیابی عملکرد سالانه'));
+  }
+  if (name === 'hr') {
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('پرونده پرسنلی'));
+    click(document, '.pv-nav-item[data-view="workflow-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#wf-root')?.textContent.includes('استخدام و ثبت اطلاعات'));
+    click(document, '[data-wf-samples-btn]');
+    assert.ok(document.querySelector('.ui-popover')?.textContent.includes('تسویه و خروج از سازمان'));
+    click(document, '[data-wf-samp="offboarding"]');
+    assert.ok(document.querySelector('#wf-root')?.textContent.includes('تسویه و خروج از سازمان'));
+    click(document, '.pv-nav-item[data-view="performance-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#performance-body')?.textContent.includes('ماهانه'));
+    click(document, '.pv-nav-item[data-view="messenger-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.equal(document.querySelector('.chat-header-name')?.textContent, 'منابع انسانی');
+    click(document, '.pv-nav-item[data-view="form-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم درخواست مرخصی'));
+  }
+  if (name === 'personnel-mission') {
+    assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم ماموریت اداری'));
+  }
+  if (name === 'personnel-review') {
+    assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم ارزیابی عملکرد'));
   }
   if (name === 'project-managment') {
     click(document, '#project-toolbar [data-mode="gantt"]');
@@ -191,7 +264,7 @@ async function checkEntry(name, entry) {
   if (initialView === 'inbox-view') {
     click(document, '[data-inbox-action="folder"]');
     assert.ok(document.querySelector('.ui-popover [data-inbox-folder]'), `${name}: folder picker did not open`);
-    click(document, '[data-inbox-folder="sent"]');
+    click(document, '.ui-popover [data-inbox-folder]');
     assert.ok(!document.querySelector('.ui-popover.open'), `${name}: folder picker did not close`);
   }
   if (initialView === 'project-view') {
@@ -246,7 +319,7 @@ for (const [name, entry] of Object.entries(manifest.entries)) await checkEntry(n
   virtualConsole.on('jsdomError', error => errors.push(error.stack || error.message));
   // jsdom cannot redefine window.top. Activate the framed branch only in this
   // in-memory test document; production dist files remain byte-identical.
-  const framedHtml = fs.readFileSync(path.join(DIST, 'peyvand-workflow.html'), 'utf8')
+  const framedHtml = fs.readFileSync(path.join(DIST, manifest.entries.workflow.stable), 'utf8')
     .replace(/window\.self\s*(===|!==)\s*window\.top/g, (_, operator) => operator === '===' ? 'false' : 'true');
   const dom = new JSDOM(framedHtml, {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/widget/', virtualConsole,

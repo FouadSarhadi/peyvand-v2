@@ -86,11 +86,13 @@ const modules = Object.fromEntries(MODULE_ORDER.map(name => {
 // metadata/options. Legacy single-module `{module,guide,options}` files work too.
 const variants = [];
 const variantsRoot = path.join(ROOT, 'variants');
-if (fs.existsSync(variantsRoot)) {
-  for (const file of fs.readdirSync(variantsRoot).filter(file => file.endsWith('.json')).sort()) {
+for (const set of ['catalog', 'presets']) {
+  const setRoot = path.join(variantsRoot, set);
+  if (!fs.existsSync(setRoot)) continue;
+  for (const file of fs.readdirSync(setRoot).filter(file => file.endsWith('.json')).sort()) {
     const name = path.basename(file, '.json');
     if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Invalid variant name: ${name}`);
-    const config = JSON.parse(fs.readFileSync(path.join(variantsRoot, file), 'utf8'));
+    const config = JSON.parse(fs.readFileSync(path.join(setRoot, file), 'utf8'));
     const moduleConfigs = config.modules || [config];
     const variantModules = moduleConfigs.map(entry => {
       const moduleName = entry.module || entry.name || config.module;
@@ -110,6 +112,7 @@ if (fs.existsSync(variantsRoot)) {
     });
     variants.push({
       name,
+      set,
       baseName: config.module || 'multi',
       baseModules: moduleConfigs.map(entry => entry.module || entry.name || config.module),
       modules: variantModules,
@@ -266,6 +269,18 @@ function buildLazyChunks() {
   return { byModule, manifestChunks };
 }
 
+function buildCatalogIndex(results) {
+  const escape = value => String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const groups = [
+    { title:'اتوماسیون اداری پیوند', description:'دموی کامل', entries:results.filter(([name]) => name === 'full') },
+    { title:'ماژول‌های پایه', description:'هر ماژول به صورت مستقل', entries:results.filter(([name]) => MODULE_ORDER.includes(name)) },
+    { title:'دموی محصولات', description:'دموهای ترکیبی مخصوص صفحات محصولات', entries:results.filter(([, entry]) => entry.set === 'catalog') },
+    { title:'پیش‌تنظیمهای ویژه', description:'نسخه‌های کوتاه و متمرکز', entries:results.filter(([, entry]) => entry.set === 'presets') },
+  ].filter(group => group.entries.length);
+  const cards = groups.map(group => `<section><h2>${escape(group.title)}</h2><p>${escape(group.description)}</p><div class="grid">${group.entries.map(([name, entry]) => `<a class="card" href="${escape(entry.stable)}"><strong>${escape(name)}</strong><span>${(entry.gzip / 1024).toFixed(1)} KiB gzip</span></a>`).join('')}</div></section>`).join('');
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دموی محصولات پیوند</title><style>body{font-family:Tahoma,sans-serif;background:#eef5fa;color:#18324a;margin:0;padding:32px}main{max-width:1050px;margin:auto}h1{margin:0 0 8px}p{color:#5f6e84}section{margin-top:28px}h2{font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.card{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #d4e0ed;border-radius:12px;padding:16px;text-decoration:none;color:#0891b2;box-shadow:0 2px 8px #18324a0d}.card:hover{border-color:#22d3ee;box-shadow:0 4px 18px #22d3ee33}.card span{font-size:11px;color:#5f6e84;direction:ltr}</style></head><body><main><h1>دموی محصولات پیوند</h1><p>نسخه‌های تولیدشده به صورت مستقل و ترکیبی، با لینک مستقیم به هر دمو. <a href="manifest.json">manifest.json</a></p>${cards}</main></body></html>`;
+}
+
 const entries = MODULE_ORDER.filter(name => !only || only.has(name));
 if (only?.has('full')) entries.unshift('full');
 const requestedFull = !only || only.has('full');
@@ -287,7 +302,7 @@ if (requestedFull) {
 for (const name of entries) {
   if (name === 'full') continue;
   const document = buildEntry(name, [modules[name]]);
-  const stable = `peyvand-${name}.html`;
+  const stable = `modules/${name}.html`;
   const hashed = `assets/peyvand-${name}.${hash(document)}.html`;
   writeDist(stable, document);
   writeDist(hashed, document);
@@ -298,13 +313,15 @@ for (const name of entries) {
 for (const variant of variants) {
   if (only && !only.has(variant.name)) continue;
   const document = buildEntry(variant.name, variant.modules, null, variant.initialView);
-  const stable = `peyvand-${variant.name}.html`;
+  const outputSet = variant.set === 'catalog' ? 'products' : 'presets';
+  const stable = `${outputSet}/${variant.name}/index.html`;
   const hashed = `assets/peyvand-${variant.name}.${hash(document)}.html`;
   writeDist(stable, document);
   writeDist(hashed, document);
   manifest.entries[variant.name] = {
     stable, hashed,
     modules: variant.modules.map(module => module.id),
+    set: variant.set,
     variantOf: variant.baseName,
     baseModules: variant.baseModules,
     options: variant.options,
@@ -326,6 +343,7 @@ for (const file of ['nginx.conf.example', 'CACHING.md']) {
   if (fs.existsSync(source)) writeDist(file, fs.readFileSync(source));
 }
 writeDist('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+writeDist('index.html', buildCatalogIndex(results));
 
 console.log(`Built ${results.length} widget entr${results.length === 1 ? 'y' : 'ies'} (${MINIFY ? 'minified' : 'unminified'}):`);
 for (const [name, result] of results) {

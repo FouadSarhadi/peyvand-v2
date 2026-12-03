@@ -22,6 +22,28 @@
         "text": "اقدام‌های ناشی از جلسه را تا نتیجه دنبال کنید.\n• مصوبات باز را بررسی کنید.\n• اقدام‌های در حال انجام را جابجا کنید.\n• موارد اقدام‌شده را مشاهده کنید.",
         "mascot": "v2-widgets-pics/project management-final.webp"
       }
+    },
+    {
+      "module": "messenger",
+      "title": "دستور و مدعوین",
+      "navLabel": "دستور و مدعوین",
+      "options": { "dataSet": "meeting", "thread": "agenda" },
+      "guide": {
+        "title": "دستور و مدعوین",
+        "text": "دستور جلسه و ارتباط با مدعوین را بررسی کنید.\n• موضوعات و زمان جلسه را مرور کنید.\n• دعوت‌نامه و حضور افراد را پیگیری کنید.\n• اسناد مرتبط را با تیم جلسه بررسی کنید.",
+        "mascot": "v2-widgets-pics/messenger-final.webp"
+      }
+    },
+    {
+      "module": "performance",
+      "title": "گزارش جلسات",
+      "navLabel": "گزارش جلسات",
+      "options": { "period": "month" },
+      "guide": {
+        "title": "گزارش جلسات",
+        "text": "گزارش عملکرد و پیشرفت وظایف جلسات را مشاهده کنید.\n• اهداف و وظایف را مرور کنید.\n• حضور و غیاب و پیگیری‌ها را تحلیل کنید.\n• بازخورد و روند اقدام‌ها را بخوانید.",
+        "mascot": "v2-widgets-pics/performance report-final.webp"
+      }
     }
   ]
 }

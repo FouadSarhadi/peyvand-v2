@@ -35,6 +35,19 @@ For every entry, `scripts/build.mjs`:
 
 Stable filenames support revalidation. Hashed files under `assets/` support immutable caching.
 
+## Output layout
+
+Generated artifacts are compartmentalized by purpose:
+
+- `dist/index.html` — generated catalog of all builds
+- `dist/peyvand-full.html` — complete office-automation demo (unchanged stable URL)
+- `dist/modules/<module>.html` — base feature modules
+- `dist/products/<variant>/index.html` — catalog product demos
+- `dist/presets/<preset>/index.html` — focused feature presets
+- `dist/assets/` — shared hashed HTML, chunks, and guide images
+
+Source variants live in `variants/catalog/` for product demos and `variants/presets/` for focused alternatives. `dist/manifest.json` and the generated catalog are the authoritative ways to locate outputs; do not construct flat `peyvand-*.html` URLs manually.
+
 ## Core systems
 
 ### `src/core/page.html`
@@ -170,25 +183,29 @@ The manifest records `baseModules`, `moduleOptions`, and `initialView`. Each var
 ### Catalog mapping
 
 - Full widget: office automation
-- `bpms`: form + workflow, using purchase presets
-- `crm`: customer/sales chat and a CRM-specific opportunity pipeline
-- `personnel`: leave form and monthly performance/attendance
-- `documentation-system`: archive inbox
-- `meeting-management-system`: dedicated meeting workflow and meeting action items
+- `bpms`: form + workflow + annual process reporting
+- `crm`: customer/sales chat, opportunity pipeline, customer/contract/ticket records, and sales reporting
+- `personnel`: leave form, monthly performance/attendance, and employee records/contracts
+- `documentation-system`: archive records plus document registration, classification, access levels, and generated codes
+- `meeting-management-system`: dedicated meeting workflow, action items, agenda/attendee communication, and monthly reports
 - `project-managment`: full project demo with all four modes
+- `performance-evaluation`: self-review, annual KPI, evaluation workflow, and training plan
+- `hr`: employee records, requests, attendance, recruitment/onboarding, offboarding/settlement, and HR/payroll communication
 
-Performance evaluation and HR do not currently have dedicated pages, so no variants are generated for them.
+Performance evaluation and HR are included with dedicated variants even though they currently link to homepage sections. Together, these entries cover all nine products.
 
-`workflow-leave` remains as a feature-level pilot.
+`workflow-leave` remains as a feature-level pilot. `personnel-mission` and `personnel-review` provide focused mission and evaluation alternatives using the existing form catalog.
 
 ### Option-aware registration and data
 
 - Form registration reads `options.preset`.
-- Workflow registration reads `options.preset`, including the dedicated `meeting` catalog entry.
+- Workflow registration reads `options.preset`, including dedicated `meeting`, `evaluation`, `recruitment`, and `offboarding` catalog entries.
 - Project registration reads `options.mode` and `options.dataSet`; `crm` and `meeting` provide product-specific Kanban cards.
-- Inbox registration reads `options.folder`.
+- Inbox registration reads `options.folder` and `options.dataSet`. The shared store supports CRM customers/contracts/tickets, personnel employees/contracts, and DMS archives while preserving table/detail/search/selection behavior and custom folder menus.
 - Performance registration reads `options.period`.
-- Messenger registration reads `options.dataSet` and `options.thread`; CRM adds customer and sales contacts.
+- Messenger registration reads `options.dataSet` and `options.thread`; CRM adds customer and sales contacts, meetings add agenda and attendee contacts, and HR adds HR/payroll contacts.
+
+With `inbox.options.dataSet = "dms"`, `initDocumentRegistration()` adds a **ثبت سند** action. `openDocumentRegistration()` creates a form for title, document type, access level, owner, and notes. Submission prepends a new document to the archive with a sequential `DMS-###` code and a detail view. Named form elements are read through `form.elements.namedItem(...)` to avoid native `form.type`/`form.access` collisions.
 
 Default modules use their original behavior when these options are absent. Product variants are generated eagerly and do not include the full build’s lazy loader.
 
@@ -209,4 +226,4 @@ The [CI workflow](.github/workflows/ci.yml) runs structural and browser suites o
 
 ## Deferred work
 
-Runtime lazy loading is implemented for inbox, project, form, workflow, and performance. Future work includes additional product variants, optional namespace-based chunk evaluation for stricter CSP environments, broader visual-regression coverage, and production performance measurement.
+Runtime lazy loading is implemented for inbox, project, form, workflow, and performance. All nine product demos are now covered, including evaluation and HR. Future work is limited to product-specific content expansion, optional namespace-based chunk evaluation for stricter CSP environments, broader visual-regression coverage, and production performance measurement.

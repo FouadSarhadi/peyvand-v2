@@ -2,8 +2,15 @@ function searchWorkflow(add) {
   ['مرخصی', 'خرید', 'قرارداد', 'گردش کار مرخصی', 'گردش کار خرید', 'گردش کار قرارداد']
     .forEach(title => add(title, 'workflow-view', null, 'گردش‌کار'));
   ['پیکربندی', 'پیش‌نمایش', 'ذخیره گردش‌کار'].forEach(title => add(title, 'workflow-view', null, 'گردش‌کار'));
-  if (PV_MODULE_META['workflow-view'].options?.preset === 'meeting') {
+  const preset = PV_MODULE_META['workflow-view'].options?.preset;
+  if (preset === 'meeting') {
     ['جلسه', 'دعوت به جلسه', 'صورتجلسه', 'مصوبات'].forEach(title => add(title, 'workflow-view', null, 'مدیریت جلسات'));
+  } else if (preset === 'evaluation') {
+    ['ارزیابی عملکرد', 'KPI', 'خودارزیابی', 'آموزش و توسعه'].forEach(title => add(title, 'workflow-view', null, 'ارزیابی عملکرد'));
+  } else if (preset === 'recruitment') {
+    ['استخدام', 'قرارداد', 'تعهدنامه', 'پرونده استخدام'].forEach(title => add(title, 'workflow-view', null, 'منابع انسانی'));
+  } else if (preset === 'offboarding') {
+    ['استعفا', 'بازنشستگی', 'تسویه', 'خروج از سازمان'].forEach(title => add(title, 'workflow-view', null, 'منابع انسانی'));
   }
 }
 

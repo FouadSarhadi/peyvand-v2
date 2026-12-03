@@ -34,6 +34,18 @@ pnpm build -- --no-minify --only=full
 
 After source changes, rebuild and run `pnpm test`. Run `pnpm test:browser` for real Chromium checks when process permissions allow; `pnpm preview` starts the staging server manually. The Playwright suite covers screenshots, RTL/mobile layout, fullscreen, iframe-parent integration, and staging headers. Reports go to `test-results/`, which is ignored by Git. Live WordPress and real-device checks are still required.
 
+## Directory sets
+
+Keep source and generated sets separated:
+
+- `variants/catalog/` contains product-page demos and builds to `dist/products/<variant>/index.html`.
+- `variants/presets/` contains focused feature presets and builds to `dist/presets/<preset>/index.html`.
+- Base modules build to `dist/modules/<module>.html`.
+- The full build stays at `dist/peyvand-full.html` (stable URL unchanged).
+- `dist/index.html` and `dist/manifest.json` catalog the outputs; shared hashed assets stay under `dist/assets/`.
+
+Do not use or create old flat `peyvand-*.html` output paths. Use the manifest when resolving or testing URLs.
+
 ## Module conventions
 
 Each `src/modules/<name>/` owns:
@@ -61,9 +73,11 @@ Chunks are trusted same-origin build artifacts evaluated in the shared module sc
 
 `variants/*.json` may select multiple modules. Use `initialView` and per-module `module`, `navLabel`, `options`, and `guide` fields. Multi-module products keep the sidebar; single-module variants hide it.
 
-Follow the live catalog mapping in [README.md](README.md): BPMS, CRM, personnel, document archive, meetings, and project management. Do not create variants for performance evaluation or HR until dedicated pages exist.
+Follow the complete nine-product mapping in [README.md](README.md): office automation, BPMS, personnel, CRM, performance evaluation, meetings, project management, document archive, and HR. Evaluation and HR are included even though they currently link to homepage sections.
 
-Use option hooks rather than copying modules: form/workflow presets, project mode/dataSet, inbox folder, performance period, and messenger dataSet/thread. `crm` and `meeting` have product-specific project cards; workflow also has a dedicated `meeting` preset. Preserve the default modules when options are absent, and test product-specific content—not only boot success.
+Use option hooks rather than copying modules: form/workflow presets, project mode/dataSet, inbox folder/dataSet, performance period, and messenger dataSet/thread. `crm` and `meeting` have product-specific project cards; workflow also includes dedicated `meeting`, `evaluation`, `recruitment`, and `offboarding` presets. Inbox variants reuse the shared store for customers/contracts/tickets, employee records, and DMS archives. The DMS registration form generates sequential `DMS-###` codes and must read fields with `form.elements.namedItem(...)`.
+
+Preserve the default modules when options are absent, and test product-specific content—not only boot success. Test document registration, generated codes, custom folders, and every report/records tab after changes. Gzip budgets are 70 KiB full and 36 KiB for one module plus 10 KiB per additional module.
 
 ## Persian RTL and coding style
 

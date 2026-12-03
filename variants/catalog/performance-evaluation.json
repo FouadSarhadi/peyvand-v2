@@ -1,0 +1,38 @@
+{
+  "initialView": "form-view",
+  "modules": [
+    {
+      "module": "form",
+      "title": "خودارزیابی کارمند",
+      "navLabel": "خودارزیابی",
+      "options": { "preset": "review" },
+      "guide": {
+        "title": "سامانه ارزیابی عملکرد",
+        "text": "فرم خودارزیابی را با امتیاز، سطح عملکرد و گزارش ارزیابی تکمیل کنید.\n• امتیاز و سطح عملکرد را مشخص کنید.\n• بازخورد و شواهد ارزیابی را بررسی کنید.\n• ارزیابی را برای تایید نهایی آماده کنید.",
+        "mascot": "v2-widgets-pics/performance report-final.webp"
+      }
+    },
+    {
+      "module": "performance",
+      "title": "شاخص‌های KPI",
+      "navLabel": "شاخص‌های KPI",
+      "options": { "period": "year" },
+      "guide": {
+        "title": "شاخص‌های KPI",
+        "text": "شاخص‌های عملکرد سالانه را در یک نمای مدیریتی بررسی کنید.\n• اهداف و تحقق وظایف را مشاهده کنید.\n• حضور، کارکرد و روند پیشرفت را تحلیل کنید.\n• بازخورد و نیاز آموزشی را بررسی کنید.",
+        "mascot": "v2-widgets-pics/performance report-final.webp"
+      }
+    },
+    {
+      "module": "workflow",
+      "title": "فرآیند ارزیابی",
+      "navLabel": "فرآیند ارزیابی",
+      "options": { "preset": "evaluation" },
+      "guide": {
+        "title": "فرآیند ارزیابی",
+        "text": "مسیر ارزیابی سالانه را از خودارزیابی تا برنامه توسعه دنبال کنید.\n• شاخص‌های KPI را توسط مدیر ارزیابی کنید.\n• نتیجه و مسیر توسعه را مشاهده کنید.\n• برنامه آموزش و اقدام‌های بعدی را ثبت کنید.",
+        "mascot": "v2-widgets-pics/workflow automation-final.webp"
+      }
+    }
+  ]
+}

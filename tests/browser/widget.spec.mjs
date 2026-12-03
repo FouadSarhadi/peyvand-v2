@@ -2,10 +2,20 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
 const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
-const variantConfigs = Object.fromEntries(fs.readdirSync('variants').filter(file => file.endsWith('.json')).map(file => {
-  const name = file.replace(/\.json$/, '');
-  return [name, JSON.parse(fs.readFileSync(`variants/${file}`, 'utf8'))];
-}));
+function loadVariantConfigs() {
+  const configs = {};
+  for (const set of ['catalog', 'presets']) {
+    const directory = `variants/${set}`;
+    if (!fs.existsSync(directory)) continue;
+    for (const file of fs.readdirSync(directory).filter(file => file.endsWith('.json'))) {
+      const name = file.replace(/\.json$/, '');
+      configs[name] = JSON.parse(fs.readFileSync(`${directory}/${file}`, 'utf8'));
+      configs[name]._set = set;
+    }
+  }
+  return configs;
+}
+const variantConfigs = loadVariantConfigs();
 
 function collectErrors(page) {
   const errors = [];
@@ -16,6 +26,12 @@ function collectErrors(page) {
     if (!request.url().startsWith('data:')) errors.push(`${request.method()} ${request.url()}: ${failure}`);
   });
   return errors;
+}
+
+async function openNav(page, viewId) {
+  await page.locator(`.pv-nav-item[data-view="${viewId}"]`).click();
+  await expect(page.locator('.app-view.active')).toHaveId(viewId);
+  if (await page.locator('#page-guide-overlay.visible').isVisible()) await page.locator('#page-guide-close').click();
 }
 
 for (const [name, entry] of Object.entries(manifest.entries)) {
@@ -34,26 +50,73 @@ for (const [name, entry] of Object.entries(manifest.entries)) {
     if (await page.locator('#page-guide-overlay.visible').isVisible()) await page.locator('#page-guide-close').click();
     if (name === 'bpms') {
       await expect(page.locator('#form-paper')).toContainText('فرم درخواست خرید');
-      await page.locator('.pv-nav-item[data-view="workflow-view"]').click();
+      await openNav(page, 'workflow-view');
       await expect(page.locator('#wf-root')).toContainText('درخواست خرید');
+      await openNav(page, 'performance-view');
+      await expect(page.locator('#performance-body')).toContainText('سالانه');
     }
     if (name === 'crm') {
       await expect(page.locator('.chat-header-name')).toHaveText('مشتری آوین');
-      await page.locator('.pv-nav-item[data-view="project-view"]').click();
+      await openNav(page, 'project-view');
       await expect(page.locator('#project-board')).toContainText('سرنخ‌ها');
       await expect(page.locator('#project-board')).toContainText('شرکت آوین');
+      await openNav(page, 'inbox-view');
+      await expect(page.locator('#inbox-tbody')).toContainText('شرکت آوین');
+      await openNav(page, 'performance-view');
+      await expect(page.locator('#performance-body')).toContainText('سالانه');
     }
     if (name === 'personnel') {
       await expect(page.locator('#form-paper')).toContainText('فرم درخواست مرخصی');
-      await page.locator('.pv-nav-item[data-view="performance-view"]').click();
+      await openNav(page, 'performance-view');
       await expect(page.locator('#performance-body')).toContainText('ماهانه');
+      await openNav(page, 'inbox-view');
+      await expect(page.locator('#inbox-tbody')).toContainText('پرونده پرسنلی');
     }
-    if (name === 'documentation-system') await expect(page.locator('#inbox-tbody')).toContainText('مصوبه جلسه هیئت مدیره');
+    if (name === 'documentation-system') {
+      await expect(page.locator('#inbox-tbody')).toContainText('مصوبه جلسه هیئت مدیره');
+      await page.locator('[data-inbox-action="register"]').click();
+      await page.locator('#dms-register-form [name="title"]').fill('گزارش جلسه فنی');
+      await page.locator('#dms-register-form [name="type"]').selectOption({ label: 'گزارش' });
+      await page.locator('#dms-register-form [name="access"]').selectOption({ label: 'مشاهده و ارجاع' });
+      await page.locator('#dms-register-form [name="owner"]').fill('واحد فنی');
+      await page.locator('#dms-register-form [name="note"]').fill('اسناد و صورتجلسه‌های فنی پروژه.');
+      await page.locator('#dms-register-form button[type="submit"]').click();
+      await expect(page.locator('#inbox-tbody')).toContainText('DMS-003');
+      await expect(page.locator('#inbox-tbody')).toContainText('گزارش جلسه فنی');
+    }
     if (name === 'meeting-management-system') {
       await expect(page.locator('#wf-root')).toContainText('دعوت و برگزاری جلسه');
-      await page.locator('.pv-nav-item[data-view="project-view"]').click();
+      await openNav(page, 'project-view');
       await expect(page.locator('#project-board')).toContainText('مصوبات باز');
+      await openNav(page, 'messenger-view');
+      await expect(page.locator('.chat-header-name')).toHaveText('دستور جلسه');
+      await openNav(page, 'performance-view');
+      await expect(page.locator('#performance-body')).toContainText('ماهانه');
     }
+    if (name === 'performance-evaluation') {
+      await expect(page.locator('#form-paper')).toContainText('فرم ارزیابی عملکرد');
+      await openNav(page, 'performance-view');
+      await expect(page.locator('#performance-body')).toContainText('سالانه');
+      await openNav(page, 'workflow-view');
+      await expect(page.locator('#wf-root')).toContainText('ارزیابی عملکرد سالانه');
+    }
+    if (name === 'hr') {
+      await expect(page.locator('#inbox-tbody')).toContainText('پرونده پرسنلی');
+      await openNav(page, 'workflow-view');
+      await expect(page.locator('#wf-root')).toContainText('استخدام و ثبت اطلاعات');
+      await page.locator('[data-wf-samples-btn]').click();
+      await expect(page.locator('.ui-popover')).toContainText('تسویه و خروج از سازمان');
+      await page.locator('[data-wf-samp="offboarding"]').click();
+      await expect(page.locator('#wf-root')).toContainText('تسویه و خروج از سازمان');
+      await openNav(page, 'performance-view');
+      await expect(page.locator('#performance-body')).toContainText('ماهانه');
+      await openNav(page, 'messenger-view');
+      await expect(page.locator('.chat-header-name')).toHaveText('منابع انسانی');
+      await openNav(page, 'form-view');
+      await expect(page.locator('#form-paper')).toContainText('فرم درخواست مرخصی');
+    }
+    if (name === 'personnel-mission') await expect(page.locator('#form-paper')).toContainText('فرم ماموریت اداری');
+    if (name === 'personnel-review') await expect(page.locator('#form-paper')).toContainText('فرم ارزیابی عملکرد');
     if (name === 'project-managment') {
       await page.locator('#project-toolbar [data-mode="gantt"]').click();
       await expect(page.locator('#project-board .project-gantt-row').first()).toBeVisible();
@@ -89,7 +152,7 @@ test('full widget: every view opens without browser errors', async ({ page }, te
 test('standalone workflow: mobile layout and popup stay within viewport', async ({ page }, testInfo) => {
   const errors = collectErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/peyvand-workflow.html');
+  await page.goto('/' + manifest.entries.workflow.stable);
   await page.locator('#page-guide-close').click();
   await expect(page.locator('.app-view.active')).toHaveId('workflow-view');
   const shell = await page.locator('.window-shell').boundingBox();

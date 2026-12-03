@@ -1,0 +1,60 @@
+{
+  "initialView": "inbox-view",
+  "modules": [
+    {
+      "module": "inbox",
+      "title": "پرونده کارکنان",
+      "navLabel": "پرونده کارکنان",
+      "options": { "dataSet": "personnel", "folder": "employees" },
+      "guide": {
+        "title": "سامانه منابع انسانی",
+        "text": "چرخه خدمت کارکنان را از پرونده و قرارداد تا ارزیابی و تسویه بررسی کنید.\n• اطلاعات پایه و اسناد کارکنان را مشاهده کنید.\n• قراردادها و احکام را پیگیری کنید.\n• فرم‌های مرتبط با خدمت را باز کنید.",
+        "mascot": "v2-widgets-pics/document archive-final.webp"
+      }
+    },
+    {
+      "module": "form",
+      "title": "درخواست‌های کارکنان",
+      "navLabel": "درخواست‌ها",
+      "options": { "preset": "leave" },
+      "guide": {
+        "title": "درخواست‌های کارکنان",
+        "text": "فرم‌های مرخصی، ماموریت و ارزیابی را بررسی و سفارشی کنید.\n• اطلاعات درخواست را تکمیل کنید.\n• فیلدها و اسناد را جابجا کنید.\n• پیش‌نمایش فرآیند را مشاهده کنید.",
+        "mascot": "v2-widgets-pics/form maker-final.webp"
+      }
+    },
+    {
+      "module": "performance",
+      "title": "حضور و کارکرد",
+      "navLabel": "حضور و کارکرد",
+      "options": { "period": "month" },
+      "guide": {
+        "title": "حضور و کارکرد",
+        "text": "حضور، کارکرد و عملکرد کارکنان را تحلیل کنید.\n• اهداف و وظایف را مرور کنید.\n• حضور، مرخصی و کارکرد را مشاهده کنید.\n• بازخورد و روند پیشرفت را بخوانید.",
+        "mascot": "v2-widgets-pics/performance report-final.webp"
+      }
+    },
+    {
+      "module": "workflow",
+      "title": "استخدام و خروج",
+      "navLabel": "استخدام و خروج",
+      "options": { "preset": "recruitment" },
+      "guide": {
+        "title": "استخدام و خروج",
+        "text": "چرخه استخدام تا تسویه را بررسی کنید.\n• مصاحبه، قرارداد و تعهدنامه را دنبال کنید.\n• پرونده و آموزش ورودی را ثبت کنید.\n• از نمونه‌ها، فرآیند تسویه و خروج را نیز بررسی کنید.",
+        "mascot": "v2-widgets-pics/workflow automation-final.webp"
+      }
+    },
+    {
+      "module": "messenger",
+      "title": "ارتباط با کارکنان",
+      "navLabel": "ارتباط با کارکنان",
+      "options": { "dataSet": "hr", "thread": "hr" },
+      "guide": {
+        "title": "ارتباط با کارکنان",
+        "text": "ارتباط با منابع انسانی و حقوق و دستمزد را بررسی کنید.\n• مدارک استخدام و قرارداد را پیگیری کنید.\n• محاسبه کارکرد و تسویه را مشاهده کنید.\n• پیام‌ها و اقدام‌های مرتبط را دنبال کنید.",
+        "mascot": "v2-widgets-pics/messenger-final.webp"
+      }
+    }
+  ]
+}

@@ -10,7 +10,9 @@ registerPeyvandModule('messenger-view', {
     });
     configureChatVariant();
     initChatAvatars();
-    setActiveChat(PV_MODULE_META['messenger-view'].options?.thread || (PV_MODULE_META['messenger-view'].options?.dataSet === 'crm' ? 'crm' : 'tech'));
+    const options = PV_MODULE_META['messenger-view'].options || {};
+    const fallbackThread = options.dataSet === 'crm' ? 'crm' : options.dataSet === 'meeting' ? 'agenda' : options.dataSet === 'hr' ? 'hr' : 'tech';
+    setActiveChat(options.thread || fallbackThread);
   },
   onOpen: scrollChatToBottom,
   search: searchMessenger,

@@ -59,6 +59,43 @@ contract:{
       {id:'nn1',type:'notify',   title:'بازبینی زمان‌بندی',     locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
       {id:'e',  type:'end',      title:'پیگیری مصوبات',        locked:true, branch:null,  defaults:{}}
     ]
+  },
+  evaluation:{
+    title:'ارزیابی عملکرد سالانه',icon:'📊',desc:'خودارزیابی، ارزیابی مدیر، برنامه آموزشی',
+    nodes:[
+      {id:'s',  type:'start',    title:'ثبت خودارزیابی',        locked:true, branch:null,  defaults:{assignee:'کارمند'}},
+      {id:'t1', type:'task',     title:'ارزیابی شاخص‌های KPI',   locked:false,branch:null,  defaults:{assignee:'مدیر مستقیم',action:'ارزیابی و اظهارنظر',deadline:'۱ هفته',priority:'معمولی'}},
+      {id:'d1', type:'decision', title:'تعیین مسیر توسعه',       locked:true, branch:null,  defaults:{}},
+      {id:'ty1',type:'task',     title:'ثبت برنامه آموزش و توسعه',locked:false,branch:'yes', defaults:{assignee:'کارشناس منابع انسانی',action:'ثبت در سیستم',deadline:'۳ روز کاری',priority:'مهم'}},
+      {id:'ny1',type:'notify',   title:'ارسال نتیجه ارزیابی',   locked:false,branch:'yes', defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'nn1',type:'notify',   title:'درخواست اصلاح شواهد',    locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
+      {id:'e',  type:'end',      title:'ثبت نتیجه نهایی ارزیابی',locked:true, branch:null,  defaults:{}}
+    ]
+  },
+  recruitment:{
+    title:'استخدام و ثبت اطلاعات',icon:'🧑‍💼',desc:'مصاحبه، قرارداد، تعهدنامه، ثبت پرونده',
+    nodes:[
+      {id:'s',  type:'start',    title:'ثبت درخواست استخدام',   locked:true, branch:null,  defaults:{assignee:'کارشناس منابع انسانی'}},
+      {id:'t1', type:'task',     title:'مصاحبه و بررسی مدارک',   locked:false,branch:null,  defaults:{assignee:'کارشناس منابع انسانی',action:'بررسی و تصمیم‌گیری',deadline:'۵ روز کاری',priority:'مهم'}},
+      {id:'d1', type:'decision', title:'تایید استخدام؟',         locked:true, branch:null,  defaults:{}},
+      {id:'ty1',type:'task',     title:'تنظیم قرارداد و تعهدنامه',locked:false,branch:'yes', defaults:{assignee:'کارشناس حقوقی',action:'بررسی حقوقی',deadline:'۳ روز کاری',priority:'مهم'}},
+      {id:'ny1',type:'notify',   title:'ارسال قرارداد برای امضا',locked:false,branch:'yes', defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'ty2',type:'task',     title:'ثبت پرونده و آموزش ورودی',locked:false,branch:'yes', defaults:{assignee:'کارشناس منابع انسانی',action:'ثبت در سیستم',deadline:'۱ هفته',priority:'معمولی'}},
+      {id:'nn1',type:'notify',   title:'اطلاع‌رسانی عدم پذیرش',   locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست شما رد شد'}},
+      {id:'e',  type:'end',      title:'تکمیل فرآیند استخدام',   locked:true, branch:null,  defaults:{}}
+    ]
+  },
+  offboarding:{
+    title:'تسویه و خروج از سازمان',icon:'📤',desc:'استعفا، تسویه، خروج و بایگانی',
+    nodes:[
+      {id:'s',  type:'start',    title:'ثبت استعفا یا درخواست خروج',locked:true, branch:null,  defaults:{assignee:'کارمند'}},
+      {id:'t1', type:'task',     title:'بررسی تسویه مالی و تعهدات',locked:false,branch:null,  defaults:{assignee:'کارشناس مالی',action:'ارزیابی و اظهارنظر',deadline:'۵ روز کاری',priority:'مهم'}},
+      {id:'d1', type:'decision', title:'تایید تسویه نهایی؟',     locked:true, branch:null,  defaults:{}},
+      {id:'ty1',type:'task',     title:'انجام تسویه و بازپرداخت',locked:false,branch:'yes', defaults:{assignee:'مدیر مالی',action:'تایید یا رد',deadline:'۳ روز کاری',priority:'مهم'}},
+      {id:'ny1',type:'notify',   title:'بایگانی پرونده و ارسال اسناد خروج',locked:false,branch:'yes', defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'nn1',type:'notify',   title:'درخواست تکمیل تعهدات',   locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
+      {id:'e',  type:'end',      title:'بستن پرونده خدمت',       locked:true, branch:null,  defaults:{}}
+    ]
   }
 };
 

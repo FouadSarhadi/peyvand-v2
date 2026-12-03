@@ -48,26 +48,16 @@ The browser suite uses an installed Chrome/Chromium when available, or Playwrigh
 
 ## Build outputs
 
-Generated files are written to `dist/` (ignored by Git and safe to recreate):
+Generated files are written to `dist/` (ignored by Git and safe to recreate), using separated sets rather than a flat file list:
 
-- `peyvand-full.html` — complete ERP demo
-- `peyvand-dashboard.html`
-- `peyvand-create-doc.html`
-- `peyvand-inbox.html`
-- `peyvand-project.html`
-- `peyvand-form.html`
-- `peyvand-workflow.html`
-- `peyvand-messenger.html`
-- `peyvand-performance.html`
-- `peyvand-more-features.html`
-- `peyvand-modules.html`
-- `peyvand-workflow-leave.html` — first configuration-driven feature variant
-- `peyvand-bpms.html` — form builder + purchase workflow
-- `peyvand-crm.html` — customer conversation + sales-opportunity pipeline
-- `peyvand-personnel.html` — leave form + performance/attendance
-- `peyvand-documentation-system.html` — archive inbox
-- `peyvand-meeting-management-system.html` — meeting workflow + action items
-- `peyvand-project-managment.html` — full project-management demo
+- `index.html` — generated catalog of all builds
+- `peyvand-full.html` — complete office-automation demo (unchanged stable URL)
+- `modules/<module>.html` — base feature modules
+- `products/<variant>/index.html` — catalog product demos
+- `presets/<preset>/index.html` — focused feature presets
+- `assets/` — shared content-hashed HTML, JavaScript chunks, and guide images
+
+`dist/manifest.json` is the authoritative map of stable and hashed URLs. The full build additionally emits on-demand JavaScript chunks under `dist/assets/chunks/`.
 
 Every stable entry also has a content-hashed copy under `dist/assets/`. `dist/manifest.json` maps entries and images to their hashed URLs. The full build additionally emits on-demand JavaScript chunks under `dist/assets/chunks/`.
 
@@ -114,6 +104,11 @@ src/
       shared.js               # Shared dashboard/performance chart code
     more-features/
     modules/
+
+  variants/
+    catalog/                  # Product-page demos (BPMS, CRM, HR, etc.)
+    presets/                  # Focused feature presets
+    README.md                 # Set and output conventions
 ```
 
 Modules register with `registerPeyvandModule(id, hooks)`. Supported hooks include:
@@ -168,38 +163,43 @@ Every variant receives stable and hashed HTML files plus manifest entries for `b
 
 ### Live product mapping
 
-The mapping follows the seven dedicated pages on [samatoos.ir](https://samatoos.ir/):
+The complete set covers all nine products in the [samatoos.ir catalog](https://samatoos.ir/), including evaluation and HR:
 
 | Product page | Widget entry | Included behavior |
 |---|---|---|
 | [اتوماسیون اداری پیوند](https://samatoos.ir/office-automation/) | `peyvand-full.html` | Complete office-automation ERP demo |
-| [سامانه مدیریت فرآیند کار (BPMS)](https://samatoos.ir/bpms/) | `peyvand-bpms.html` | Purchase form builder and purchase approval workflow |
-| [سامانه CRM](https://samatoos.ir/crm/) | `peyvand-crm.html` | Customer conversation and sales-opportunity pipeline from lead to contract |
-| [سامانه پرسنلی](https://samatoos.ir/personal-system/) | `peyvand-personnel.html` | Leave form plus performance, goals, attendance, and feedback |
-| [سامانه آرشیو اسناد](https://samatoos.ir/documentation-system/) | `peyvand-documentation-system.html` | Archive folder with document details and folder management |
-| [سامانه مدیریت جلسات](https://samatoos.ir/meeting-management-system/) | `peyvand-meeting-management-system.html` | Meeting invitation/approval workflow and action-item tracking |
-| [سامانه مدیریت پروژه](https://samatoos.ir/project-managment/) | `peyvand-project-managment.html` | Kanban, scrum, gantt, and waterfall project views |
+| [سامانه مدیریت فرآیند کار (BPMS)](https://samatoos.ir/bpms/) | `products/bpms/index.html` | Purchase form builder, approval workflow, and annual process reporting |
+| [سامانه CRM](https://samatoos.ir/crm/) | `products/crm/index.html` | Customer conversation, opportunity pipeline, customer/contract/ticket records, and sales reporting |
+| [سامانه پرسنلی](https://samatoos.ir/personal-system/) | `products/personnel/index.html` | Leave form, performance/attendance, employee records, and contracts |
+| [سامانه آرشیو اسناد](https://samatoos.ir/documentation-system/) | `products/documentation-system/index.html` | Archive records plus document registration, classification, access levels, and generated `DMS-###` codes |
+| [سامانه مدیریت جلسات](https://samatoos.ir/meeting-management-system/) | `products/meeting-management-system/index.html` | Meeting workflow, action items, agenda/attendee communication, and monthly reports |
+| [سامانه مدیریت پروژه](https://samatoos.ir/project-managment/) | `products/project-managment/index.html` | Kanban, scrum, gantt, and waterfall project views |
+| [سامانه ارزیابی عملکرد](https://samatoos.ir/#modules) | `products/performance-evaluation/index.html` | Self-review, annual KPI, evaluation workflow, and training plan |
+| [سامانه منابع انسانی](https://samatoos.ir/#modules) | `products/hr/index.html` | Records, requests, attendance, recruitment/onboarding, offboarding/settlement, and HR/payroll communication |
 
-Performance evaluation and HR currently link to homepage sections rather than dedicated pages, so no separate variants are generated for them yet.
+Performance evaluation and HR are included with dedicated variants even though they currently link to homepage sections. No separate product page is required to use these demos.
 
-`workflow-leave.json` remains as a smaller feature-level pilot. New product variants should use the catalog mapping above rather than arbitrary preset names.
+Additional personnel-focused variants include `personnel-mission.json` for mission requests and `personnel-review.json` for evaluations. `workflow-leave.json` remains as a smaller feature-level pilot. New product variants should use the catalog mapping above rather than arbitrary preset names.
 
 ### Variant options
 
 - `form.options.preset`: `leave`, `purchase`, or another `FORM_CATALOG` key
-- `workflow.options.preset`: `leave`, `purchase`, `contract`, or the new `meeting` workflow
+- `workflow.options.preset`: `leave`, `purchase`, `contract`, `meeting`, `evaluation`, `recruitment`, or `offboarding`
 - `project.options.mode`: `kanban`, `scrum`, `gantt`, or `waterfall`
 - `project.options.dataSet`: `crm` for sales opportunities or `meeting` for action items
-- `inbox.options.folder`: `inbox`, `sent`, `deleted`, or `archive`
+- `inbox.options.folder`: `inbox`, `sent`, `deleted`, `archive`, or a dataset-specific folder such as `customers` or `employees`
+- `inbox.options.dataSet`: `crm` for customers/contracts/tickets, `personnel` for employee records/contracts, or `dms` for classified document archives
 - `performance.options.period`: `month`, `quarter`, `half`, or `year`
-- `messenger.options.dataSet`: `crm` for customer/sales threads
+- `messenger.options.dataSet`: `crm` for customer/sales threads, `meeting` for agenda/attendee threads, or `hr` for HR/payroll threads
 - `messenger.options.thread`: initial chat thread
+
+With `inbox.options.dataSet = "dms"`, a **ثبت سند** action opens the document-registration form. Title, document type, access level, owner, and notes are supported; submission prepends a new coded document to the archive with its own detail view. Field reads use `form.elements.namedItem(...)` to avoid native form-property collisions.
 
 Build only a selected variant with `pnpm build -- --only=crm`, or include all variants in `pnpm build`. Prefer configuration and data changes over copying module directories.
 
 ## Runtime lazy loading
 
-The full build now lazy-loads inbox, project, form, workflow, and performance implementations while preserving all initial HTML and CSS. Its initial gzip size is approximately **44.4KiB**, down from **64.2KiB** before runtime splitting.
+The full build now lazy-loads inbox, project, form, workflow, and performance implementations while preserving all initial HTML and CSS. Its initial gzip size is approximately **45.5KiB**, down from **64.2KiB** before runtime splitting.
 
 Chunks are content-hashed and recorded in `dist/manifest.json`:
 
@@ -234,7 +234,8 @@ See [deploy/CACHING.md](deploy/CACHING.md) for gzip/Brotli, Apache/WordPress, Ng
 - Iframe fullscreen enter/exit, transparent wrapping, parent messages, and shell restoration
 - Standalone isolation and smaller payloads
 - Exactly ten shared images and cache configuration files
-- Gzip budgets (70 KiB full, 36 KiB standalone, 45 KiB multi-module) and deterministic rebuilds
+- Gzip budgets (70 KiB full, 36 KiB for one module plus 10 KiB per additional module) and deterministic rebuilds
+- Document registration, generated codes, custom dataset folders, and product report tabs
 
 `pnpm test:browser` runs real Chromium checks through [tests/browser/widget.spec.mjs](tests/browser/widget.spec.mjs):
 

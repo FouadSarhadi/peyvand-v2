@@ -13,6 +13,36 @@ const CHAT_THREADS = {
 
 function configureChatVariant() {
   const dataSet = PV_MODULE_META['messenger-view'].options?.dataSet;
+  if (dataSet === 'hr') {
+    CHAT_THREADS.hr = {name:'منابع انسانی',avatar:'م',note:'پرونده و درخواست‌های کارکنان',locked:false,step:0,messages:[
+      {type:'received',text:'مدارک استخدام و قرارداد برای بررسی ارسال شد.',time:'۱۰:۰۵'},
+      {type:'sent',text:'پرونده کامل شد و قرارداد برای تایید نهایی ارسال می‌شود.',time:'۱۰:۰۷'},
+    ]};
+    CHAT_THREADS.payroll = {name:'حقوق و دستمزد',avatar:'ح',note:'کارکرد و تسویه',locked:false,step:0,messages:[
+      {type:'received',text:'محاسبه کارکرد و تسویه این ماه انجام شد.',time:'۱۰:۱۵'},
+      {type:'sent',text:'حقوق، مزایا و موارد مرتبط با قرارداد ثبت شد.',time:'۱۰:۱۷'},
+    ]};
+    const sidebar = q('#chat-sidebar');
+    if (sidebar) sidebar.innerHTML = `
+      <div class="chat-contact active" data-thread="hr" role="button" tabindex="0"><div class="chat-avatar"></div><div class="chat-contact-info"><div class="chat-contact-name">منابع انسانی</div><div class="chat-contact-last">پرونده و درخواست‌های کارکنان</div></div></div>
+      <div class="chat-contact" data-thread="payroll" role="button" tabindex="0"><div class="chat-avatar"></div><div class="chat-contact-info"><div class="chat-contact-name">حقوق و دستمزد</div><div class="chat-contact-last">کارکرد و تسویه</div></div></div>`;
+    return;
+  }
+  if (dataSet === 'meeting') {
+    CHAT_THREADS.agenda = {name:'دستور جلسه',avatar:'ج',note:'بررسی دستور و مدعوین',locked:false,step:0,messages:[
+      {type:'received',text:'دستور جلسه شامل بررسی عملکرد فصل و تعیین اقدام‌های بعدی است.',time:'۰۹:۱۰'},
+      {type:'sent',text:'زمان جلسه و محل برگزاری را تأیید می‌کنم و دستور را ارسال می‌کنم.',time:'۰۹:۱۲'},
+    ]};
+    CHAT_THREADS.invitees = {name:'مدعوین',avatar:'م',note:'یادآوری و حضور',locked:false,step:0,messages:[
+      {type:'received',text:'دعوت‌نامه برای همه مدعوین ارسال شد. لطفاً حضور خود را اعلام کنید.',time:'۰۹:۲۰'},
+      {type:'sent',text:'حضورم را تأیید می‌کنم و اسناد مرتبط را بررسی می‌کنم.',time:'۰۹:۲۲'},
+    ]};
+    const sidebar = q('#chat-sidebar');
+    if (sidebar) sidebar.innerHTML = `
+      <div class="chat-contact active" data-thread="agenda" role="button" tabindex="0"><div class="chat-avatar"></div><div class="chat-contact-info"><div class="chat-contact-name">دستور جلسه</div><div class="chat-contact-last">بررسی دستور و مدعوین</div></div></div>
+      <div class="chat-contact" data-thread="invitees" role="button" tabindex="0"><div class="chat-avatar"></div><div class="chat-contact-info"><div class="chat-contact-name">مدعوین</div><div class="chat-contact-last">یادآوری و حضور</div></div></div>`;
+    return;
+  }
   if (dataSet !== 'crm') return;
   CHAT_THREADS.crm = {name:'مشتری آوین',avatar:'آ',note:'در حال بررسی پیشنهاد همکاری',locked:false,step:0,messages:[
     {type:'received',text:'سلام، برای بررسی پیشنهاد شما وقت داریم.',time:'۱۱:۱۰'},

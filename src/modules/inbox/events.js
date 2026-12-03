@@ -5,9 +5,11 @@ function handleInboxClick(e) {
     const act = inboxAction.dataset.inboxAction;
     e.stopPropagation();
     if (act === 'folder') {
-      const opts = [['inbox','دریافتی','نامه‌های ورودی'],['sent','ارسالی','نامه‌های ارسالی'],['deleted','حذف شده','موارد پاک شده'],['archive','آرشیو','نامه‌های بایگانی شده']];
+      const opts = inboxFolderOptions();
       const popEl = pop.open(inboxAction, 'پوشه نامه‌ها', opts.map(([v,l,s]) => `<button class="ui-menu-row" type="button" data-inbox-folder="${v}"><span class="ui-menu-row-title">${l}</span><span class="ui-menu-row-sub">${s}</span></button>`).join(''), 150);
       popEl?.querySelectorAll('[data-inbox-folder]').forEach(btn => btn.addEventListener('click', ev => { ev.stopPropagation(); renderInbox(btn.dataset.inboxFolder); pop.close(); }));
+    } else if (act === 'register') {
+      openDocumentRegistration(inboxAction);
     } else {
       const noSel = !qq('#inbox-view .inbox-row-check:checked').length;
       if (noSel && act !== 'more') { pop.open(inboxAction, '', '<p style="font-size:12px;color:var(--c-text-2);text-align:center;padding:4px 0;margin:0">یکی از نامه‌ها را انتخاب کنید</p>', 250); return true; }
@@ -41,7 +43,7 @@ function handleInboxClick(e) {
   if (inboxRowCheck) { syncInboxToolbar(); return true; }
   const inboxRow = e.target.closest('#inbox-tbody tr, .inbox-card');
   if (inboxRow && !e.target.closest('.inbox-row-check')) {
-    const row = (INBOX_DATA[S.inboxFolder] || []).find(r => r.id === inboxRow.dataset.rowId);
+    const row = inboxRows(S.inboxFolder).find(r => r.id === inboxRow.dataset.rowId);
     if (row) { showInboxLetter(row); return true; }
   }
 return false;
