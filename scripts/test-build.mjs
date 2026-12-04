@@ -760,6 +760,8 @@ async function checkProjectManagement() {
   click(document, '.pv-nav-item[data-view="portfolio-view"]');
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.ok(document.querySelector('#portfolio-root')?.textContent.includes('اتوماسیون اداری پیوند'));
+  click(document, '[data-portfolio-burndown]');
+  assert.ok(document.querySelector('.portfolio-burndown')?.textContent.includes('باقی‌مانده'), 'project burndown chart was not rendered');
 
   click(document, '[data-portfolio-new-project]');
   let form = document.querySelector('.pv-form-dialog');
