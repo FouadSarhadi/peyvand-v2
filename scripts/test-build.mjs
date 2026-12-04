@@ -565,6 +565,7 @@ async function checkOfficeAutomation() {
   openButton.click();
   await new Promise(resolve => setTimeout(resolve, 100));
   assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('نامه برون‌سازمانی فوری'));
+  assert.ok(document.querySelector('.letter-number')?.textContent.includes('OUT-1404-'), 'correspondence indicator code missing');
   assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('فوری'));
   assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('محرمانه'));
 
@@ -584,6 +585,13 @@ async function checkOfficeAutomation() {
   form.elements.namedItem('note').value = 'بررسی و پاسخ فوری';
   submitDialogForm(form);
   assert.ok(document.querySelector('.letter-status-referred'), 'letter referral failed');
+
+  click(document, '[data-letter-action="escalate"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'پایان مهلت پاسخ نزدیک است';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('آنی'), 'letter SLA escalation failed');
+  assert.ok(document.querySelector('.letter-timeline')?.textContent.includes('تشدید SLA'), 'letter escalation history missing');
 
   click(document, '[data-letter-action="return"]');
   form = document.querySelector('.pv-form-dialog');

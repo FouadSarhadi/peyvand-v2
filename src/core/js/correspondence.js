@@ -70,6 +70,9 @@ function createCorrespondenceLetter(record, data = {}) {
     role:'مدیریت', owner:'علی احمدی', deadline:data.deadline || '—', overdue:false,
     history:[{action:'created',label:'ایجاد پیش‌نویس',actor:'علی احمدی',time:nowTime(),note:'ایجاد از سامانه مکاتبات'}]
   };
+  const sequence = String(record.number || '001').split('-').pop();
+  letter.number = `${letter.type === 'internal' ? 'IN' : 'OUT'}-1404-${sequence}`;
+  record.number = letter.number;
   S.letters.unshift(letter);
   syncLetterToInbox(letter);
   renderRoleCartable();
@@ -80,7 +83,7 @@ function letterActionButtons(letter) {
   const button = (action, label, primary = false) => `<button type="button" class="tb-btn ${primary ? 'tb-btn-primary' : 'tb-btn-ghost'}" data-letter-action="${action}" data-letter-id="${letter.id}">${label}</button>`;
   if (letter.status === 'draft') return button('register','ثبت و شماره‌گذاری',true);
   if (letter.status === 'registered') return button('refer','ارجاع نامه',true);
-  if (letter.status === 'referred') return button('return','برگشت برای اصلاح') + button('complete','تکمیل نامه',true);
+  if (letter.status === 'referred') return button('return','برگشت برای اصلاح') + button('complete','تکمیل نامه',true) + button('escalate','تشدید SLA');
   if (letter.status === 'returned') return button('resubmit','ارسال مجدد',true);
   if (letter.status === 'completed') return button('archive','بایگانی نامه',true);
   return button('export','خروجی JSON',true);
@@ -114,6 +117,13 @@ function openCorrespondenceLetter(letterId) {
 }
 
 function applyLetterAction(letter, action, data) {
+  if (action === 'escalate') {
+    letter.urgency = 'immediate';
+    letter.history.push({action:'escalate',label:'تشدید SLA و اطلاع‌رسانی',actor:'مدیر ارشد',time:nowTime(),note:data.note?.trim() || 'ارجاع فوری به مدیر ارشد'});
+    syncLetterToInbox(letter);
+    renderRoleCartable();
+    return true;
+  }
   const next = { register:'registered', refer:'referred', return:'returned', resubmit:'referred', complete:'completed', archive:'archived' }[action];
   if (!next) return false;
   if (action === 'register') {
@@ -158,10 +168,11 @@ function openLetterActionDialog(letter, action, anchor) {
     resubmit:[{name:'note',label:'شرح اصلاحات',type:'textarea',value:'اطلاعات و پیوست تکمیل شد.',rows:3,required:true}],
     complete:[{name:'note',label:'یادداشت تکمیل',type:'textarea',value:'اقدامات لازم انجام شد.',rows:2}],
     archive:[{name:'confirm',label:'بایگانی نامه؟',type:'select',value:'yes',options:[{value:'yes',label:'بایگانی شود'},{value:'no',label:'انصراف'}]}],
+    escalate:[{name:'note',label:'دلیل تشدید',type:'textarea',value:'نزدیک شدن به پایان مهلت پاسخ',rows:2,required:true}],
   };
   const fields = configs[action];
   if (!fields) return;
-  pvOpenFormDialog(anchor, {register:'ثبت و شماره‌گذاری',refer:'ارجاع نامه',return:'برگشت برای اصلاح',resubmit:'ارسال مجدد',complete:'تکمیل نامه',archive:'بایگانی نامه'}[action], fields, data => {
+  pvOpenFormDialog(anchor, {register:'ثبت و شماره‌گذاری',refer:'ارجاع نامه',return:'برگشت برای اصلاح',resubmit:'ارسال مجدد',complete:'تکمیل نامه',archive:'بایگانی نامه',escalate:'تشدید SLA'}[action], fields, data => {
     if (action === 'archive' && data.confirm !== 'yes') { pop.close(); return; }
     applyLetterAction(letter, action, data);
     openLetterWorkspace(letter.id);
