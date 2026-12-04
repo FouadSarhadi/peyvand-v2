@@ -78,6 +78,7 @@ const moduleAssertions = {
   'process-view': document => assert.ok(document.querySelector('#process-root .process-layout')),
   'customer-view': document => assert.ok(document.querySelector('#customer-root .customer-layout')),
   'employee-view': document => assert.ok(document.querySelector('#employee-root .employee-layout')),
+  'meeting-view': document => assert.ok(document.querySelector('#meeting-root .meeting-layout')),
   'messenger-view': document => assert.ok(document.querySelectorAll('#chat-sidebar .chat-contact').length >= 2),
   'performance-view': document => assert.ok(document.querySelector('#performance-body .perf-hero')),
   'more-features-view': document => assert.ok(document.querySelectorAll('#more-features-view .feature-card').length > 0),
@@ -207,6 +208,9 @@ async function checkEntry(name, entry) {
   }
   if (name === 'meeting-management-system') {
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('دعوت و برگزاری جلسه'));
+    click(document, '.pv-nav-item[data-view="meeting-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#meeting-root')?.textContent.includes('جلسه بررسی عملکرد فصل'));
     click(document, '.pv-nav-item[data-view="project-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#project-board')?.textContent.includes('مصوبات باز'));
@@ -612,6 +616,58 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkMeetings() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/meeting-management-system/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="meeting-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#meeting-root')?.textContent.includes('جلسه بررسی عملکرد فصل'));
+
+  const attendance = document.querySelector('[data-meeting-attendance="مریم حسینی"]');
+  attendance.value = 'present';
+  attendance.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.ok(document.querySelector('.meeting-metrics')?.textContent.includes('۲/۳'), 'meeting attendance count failed');
+
+  click(document, '[data-meeting-notify]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('type').value = 'یادآوری';
+  form.elements.namedItem('recipients').value = 'مدعوین';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.meeting-notifications')?.textContent.includes('یادآوری'), 'meeting notification failed');
+
+  click(document, '[data-meeting-edit-minutes]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('notes').value = 'مصوبه شد: گزارش عملکرد تا پایان هفته ارسال شود و مسئول ریسک مشخص شود.';
+  submitDialogForm(form);
+  click(document, '[data-meeting-approve]');
+  click(document, '[data-meeting-finalize]');
+  assert.ok(document.querySelector('#meeting-root')?.textContent.includes('نهایی و فقط خواندنی'), 'minutes finalization failed');
+  assert.ok(document.querySelector('[data-meeting-edit-minutes]')?.disabled, 'finalized minutes are still editable');
+
+  const firstAssignee = document.querySelector('[data-meeting-toggle-assignee="decision-1"][data-meeting-person="علی احمدی"]');
+  firstAssignee.click();
+  assert.ok(document.querySelector('.meeting-decision-progress')?.textContent.includes('۵۰٪'), 'partial decision progress failed');
+  const secondAssignee = document.querySelector('[data-meeting-toggle-assignee="decision-1"][data-meeting-person="مریم حسینی"]');
+  secondAssignee.click();
+  assert.ok(document.querySelector('.meeting-decision-progress')?.textContent.includes('۱۰۰٪'), 'decision completion failed');
+
+  click(document, '[data-meeting-add-decision]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('text').value = 'ارسال صورتجلسه به واحدهای مرتبط';
+  form.elements.namedItem('assignees').value = 'علی احمدی، مریم حسینی';
+  form.elements.namedItem('dueDate').value = '۱۴۰۴/۱۱/۲۰';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('#meeting-root')?.textContent.includes('ارسال صورتجلسه'), 'meeting decision creation failed');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-meeting-export]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('ارسال گزارش عملکرد') && exported.includes('100'), 'meeting report export failed');
+  assert.deepEqual(errors, [], `meeting errors:\n${errors.join('\n')}`);
+  console.log('PASS: meeting attendance, minutes, decisions, and reports');
+}
+
 async function checkDocumentArchive() {
   const errors = [], dom = loadDom(path.join(DIST, 'products/documentation-system/index.html'), errors);
   const { document } = dom.window;
@@ -812,6 +868,7 @@ async function checkBpms() {
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }
 
+await checkMeetings();
 await checkDocumentArchive();
 await checkPersonnel();
 await checkCrm();

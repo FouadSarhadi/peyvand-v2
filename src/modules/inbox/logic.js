@@ -50,7 +50,7 @@ const INBOX_VARIANT_DATA = {
     defaultFolder:'agenda',
     folders:[['agenda','دستور جلسه','موضوعات و زمان‌بندی'],['attendees','مدعوین','حضور و غیاب'],['minutes','صورتجلسه‌ها','مصوبات و اقدام‌ها']],
     agenda:[
-      {id:'meeting-agenda-1',sender:'مدیریت جلسات',recipient:'اعضای جلسه',subject:'جلسه بررسی عملکرد فصل',date:'۱۴۰۴/۱۰/۲۵',attach:true,body:'دستور جلسه:\n• بررسی عملکرد فصل\n• تعیین اقدام‌های بعدی\nزمان: دوشنبه ساعت ۱۰\nمدعوین: مدیران فنی و مالی'},
+      {id:'meeting-agenda-1',meetingId:'meeting-1',sender:'مدیریت جلسات',recipient:'اعضای جلسه',subject:'جلسه بررسی عملکرد فصل',date:'۱۴۰۴/۱۰/۲۵',attach:true,body:'دستور جلسه:\n• بررسی عملکرد فصل\n• تعیین اقدام‌های بعدی\nزمان: دوشنبه ساعت ۱۰\nمدعوین: مدیران فنی و مالی'},
       {id:'meeting-agenda-2',sender:'دبیر جلسه',recipient:'تیم پروژه',subject:'بررسی بودجه و منابع پروژه',date:'۱۴۰۴/۱۰/۲۸',attach:true,body:'موضوعات پیشنهادی:\n• بودجه مصرفی\n• منابع انسانی\n• ریسک‌های زمان‌بندی'}
     ],
     attendees:[
@@ -58,7 +58,7 @@ const INBOX_VARIANT_DATA = {
       {id:'meeting-attendee-2',sender:'دبیر جلسه',recipient:'مریم حسینی',subject:'دعوت به جلسه بودجه',date:'در انتظار پاسخ',attach:false,body:'دعوت ارسال شد و پاسخ حضور در انتظار تایید است.'}
     ],
     minutes:[
-      {id:'meeting-minutes-1',sender:'دبیر جلسه',recipient:'اعضای جلسه',subject:'صورتجلسه بررسی عملکرد',date:'۱۴۰۴/۱۰/۲۵',attach:true,body:'مصوبات:\n• گزارش عملکرد تا پایان هفته ارسال شود.\n• مسئول پیگیری ریسک‌ها مشخص شود.\n• جلسه بعدی در تاریخ ۱۴۰۴/۱۱/۰۵ برگزار شود.'}
+      {id:'meeting-minutes-1',meetingId:'meeting-1',sender:'دبیر جلسه',recipient:'اعضای جلسه',subject:'صورتجلسه بررسی عملکرد',date:'۱۴۰۴/۱۰/۲۵',attach:true,body:'مصوبات:\n• گزارش عملکرد تا پایان هفته ارسال شود.\n• مسئول پیگیری ریسک‌ها مشخص شود.\n• جلسه بعدی در تاریخ ۱۴۰۴/۱۱/۰۵ برگزار شود.'}
     ]
   },
   crm: {
