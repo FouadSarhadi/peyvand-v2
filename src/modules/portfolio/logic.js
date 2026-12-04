@@ -34,6 +34,13 @@ function portfolioHealth(project) {
     progress:tasks.length ? Math.round(tasks.reduce((sum, task) => sum + task.progress, 0) / tasks.length) : 0,
   };
 }
+function portfolioWorkload(project) {
+  return project.members.map(member => {
+    const openTasks = project.tasks.filter(task => task.assignee === member.name && task.progress < 100);
+    return {name:member.name,count:openTasks.length,overload:openTasks.length > 1};
+  });
+}
+
 function syncPortfolioTaskToBoard(task) {
   if (S.activeProjectId !== 'project-1') return;
   let card = qq('#project-board .kanban-card').find(item => item.dataset.taskId === task.id || item.querySelector('b')?.textContent === task.title);
@@ -116,11 +123,12 @@ function openPortfolioTaskDetail(task, anchor) {
 function renderPortfolioView() {
   const root = q('#portfolio-root');
   if (!root) return;
-  const project = activeProject(), health = portfolioHealth(project), selected = portfolioSelectedTask(project);
+  const project = activeProject(), health = portfolioHealth(project), selected = portfolioSelectedTask(project), workload = portfolioWorkload(project);
   root.innerHTML = `<div class="portfolio-layout"><aside class="portfolio-list"><div class="portfolio-list-head"><strong>پروژه‌ها</strong><button class="tb-btn tb-btn-primary" data-portfolio-new-project>پروژه جدید</button></div>${S.projects.map(item => `<button type="button" class="portfolio-list-row ${item.id === project.id ? 'active' : ''}" data-portfolio-select="${item.id}"><strong>${esc(item.name)}</strong><span>${toP(item.tasks.length)} وظیفه · ${esc(item.manager)}</span></button>`).join('')}<label class="portfolio-role-label">نقش فعال<select data-portfolio-role><option value="manager" ${S.projectRole === 'manager' ? 'selected' : ''}>مدیر پروژه</option><option value="member" ${S.projectRole === 'member' ? 'selected' : ''}>عضو تیم</option></select></label></aside>
     <section class="portfolio-detail"><div class="portfolio-detail-head"><div><h2>${esc(project.name)}</h2><p>مدیر: ${esc(project.manager)} · ${esc(project.start)} تا ${esc(project.end)}</p></div><button class="tb-btn tb-btn-ghost" data-portfolio-export>خروجی CSV</button></div>
       <div class="portfolio-metrics"><div><b>${toP(health.total)}</b><span>وظایف</span></div><div><b>${toP(health.done)}</b><span>تکمیل‌شده</span></div><div><b>${toP(health.overdue)}</b><span>فوری و باز</span></div><div><b>${toP(health.blocked)}</b><span>دارای وابستگی باز</span></div><div><b>${toP(health.progress)}٪</b><span>میانگین پیشرفت</span></div></div>
       <div class="portfolio-section"><h3>اعضا و مجوزها</h3><div class="portfolio-members">${project.members.map(member => `<div><strong>${esc(member.name)}</strong><span>${member.role === 'manager' ? 'مدیر' : member.role === 'member' ? 'عضو' : 'مشاهده‌کننده'}</span><small>${member.permissions.map(permission => ({view:'مشاهده',edit:'ویرایش',assign:'ارجاع',report:'گزارش'}[permission])).join(' · ')}</small></div>`).join('')}</div></div>
+      <div class="portfolio-workload">${workload.map(item => `<div class="${item.overload ? 'overload' : ''}"><span>${esc(item.name)}</span><div><i style="width:${Math.min(100,item.count * 40)}%"></i></div><b>${toP(item.count)} وظیفه باز</b></div>`).join('')}</div>
       <div class="portfolio-section"><div class="portfolio-section-head"><h3>وظایف و وابستگی‌ها</h3><button class="tb-btn tb-btn-primary" data-portfolio-new-task>ایجاد وظیفه</button></div><div class="portfolio-tasks">${project.tasks.map(task => { const warning = portfolioDependencyWarning(task, project); return `<button type="button" class="portfolio-task-row ${selected?.id === task.id ? 'active' : ''}" data-portfolio-task="${task.id}"><span><strong>${esc(task.title)}</strong><small>${esc(task.assignee)} · ${toP(task.progress)}٪ · ${esc(task.due)}</small></span><span class="portfolio-task-state ${task.status}">${task.status === 'done' ? 'تکمیل' : task.status === 'doing' ? 'در حال انجام' : 'برای انجام'}</span>${warning ? `<small class="portfolio-warning">${esc(warning)}</small>` : ''}</button>`; }).join('') || '<p class="portfolio-empty">هنوز وظیفه‌ای ثبت نشده است.</p>'}</div></div>
       ${selected ? `<div class="portfolio-section portfolio-task-summary"><h3>وظیفه انتخاب‌شده</h3><strong>${esc(selected.title)}</strong><p>${esc(selected.assignee)} · ${toP(selected.progress)}٪ · فوریت ${esc(selected.urgency)}</p><p>پیوست‌ها: ${selected.attachments.length ? selected.attachments.map(esc).join('، ') : '—'}</p><p>تماس‌ها: ${selected.contacts.length} · امتیاز: ${selected.feedback ? toP(selected.feedback.rating) + ' از ۵' : '—'}</p><button class="tb-btn tb-btn-ghost" data-portfolio-edit-task="${selected.id}">ویرایش جزئیات و ثبت فعالیت</button></div>` : ''}
     </section></div>`;

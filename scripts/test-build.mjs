@@ -784,6 +784,12 @@ async function checkProjectManagement() {
 
   const projectOne = document.querySelector('[data-portfolio-select="project-1"]');
   projectOne.click();
+  click(document, '[data-portfolio-new-task]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('title').value = 'وظیفه دوم علی احمدی';
+  form.elements.namedItem('assignee').value = 'علی احمدی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.portfolio-workload .overload')?.textContent.includes('۲ وظیفه باز'), 'assignee overload was not detected');
   const role = document.querySelector('[data-portfolio-role]');
   role.value = 'member';
   role.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
