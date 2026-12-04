@@ -1058,6 +1058,9 @@ async function checkBpms() {
   assert.ok(document.querySelector('#process-root .process-layout'));
   click(document, '[data-process-start]');
   assert.ok(document.querySelector('#process-root')?.textContent.includes('PI-002'), 'BPMS instance was not created');
+  click(document, '[data-process-bottlenecks]');
+  assert.ok(document.querySelector('.process-bottlenecks')?.textContent.includes('بیشترین تراکم'), 'BPMS bottleneck analysis was not shown');
+  assert.ok(document.querySelector('.process-bottlenecks')?.textContent.includes('بررسی کارشناس مالی'), 'BPMS bottleneck node is incorrect');
 
   click(document, '[data-process-action="escalate"][data-process-id="PI-002"]');
   let form = document.querySelector('.pv-form-dialog');

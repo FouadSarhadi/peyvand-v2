@@ -11,6 +11,8 @@ function handleProcessClick(e) {
   if (version) { e.stopPropagation(); createProcessVersion(); return true; }
   const publish = e.target.closest('[data-process-publish]');
   if (publish) { e.stopPropagation(); publishProcessVersion(); return true; }
+  const bottlenecks = e.target.closest('[data-process-bottlenecks]');
+  if (bottlenecks) { e.stopPropagation(); S.processShowBottlenecks = !S.processShowBottlenecks; renderProcessView(); return true; }
   const exportButton = e.target.closest('[data-process-export]');
   if (exportButton) { e.stopPropagation(); exportProcessInstances(); return true; }
   const row = e.target.closest('[data-process-instance]');

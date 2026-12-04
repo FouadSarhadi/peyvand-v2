@@ -1,10 +1,11 @@
 S.processDefinition = null;
 S.processInstances = [];
 S.processSelectedId = null;
+S.processShowBottlenecks = false;
 
 function initProcessDefinitions() {
   if (S.processDefinition) return;
-  const workflowKey = typeof wfState !== 'undefined' ? wfState.key : 'purchase';
+  const workflowKey = PV_MODULE_META['workflow-view'].options?.preset || (typeof wfState !== 'undefined' ? wfState.key : 'purchase');
   const formKey = typeof formState !== 'undefined' ? formState.key : 'purchase';
   const workflow = WF_CATALOG[workflowKey] || WF_CATALOG.purchase;
   S.processDefinition = { formKey, workflowKey, version:1, status:'published', nodes:workflow.nodes.map(node => ({...node, defaults:{...node.defaults}})) };
@@ -118,6 +119,19 @@ function processHistoryHtml(instance) {
   return `<ol class="process-history">${instance.history.map(event => `<li><strong>${esc(event.label)}</strong><small>${esc(event.actor)} · ${esc(event.time)}</small>${event.note ? `<p>${esc(event.note)}</p>` : ''}</li>`).join('')}</ol>`;
 }
 
+function processBottlenecks() {
+  const groups = {};
+  S.processInstances.filter(instance => instance.status !== 'completed').forEach(instance => {
+    const key = processNodeTitle(instance);
+    if (!groups[key]) groups[key] = {node:key,count:0,overdue:0};
+    groups[key].count++;
+    if (instance.elapsed > instance.sla) groups[key].overdue++;
+  });
+  const rows = Object.values(groups);
+  const max = Math.max(0, ...rows.map(row => row.count));
+  return rows.map(row => ({...row,percent:max ? Math.round(row.count / max * 100) : 0,bottleneck:row.count === max && max > 0}));
+}
+
 function renderProcessView() {
   initProcessDefinitions();
   const root = q('#process-root');
@@ -131,6 +145,8 @@ function renderProcessView() {
   const completed = instances.filter(instance => instance.status === 'completed').length;
   root.innerHTML = `<div class="process-definition-bar"><div><strong>تعریف فرآیند: ${esc(S.processDefinition.workflowKey)}</strong><span>نسخه ${toP(S.processDefinition.version)} · ${S.processDefinition.status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span></div><button type="button" class="tb-btn tb-btn-ghost" data-process-publish>انتشار نسخه</button></div>
     <div class="process-metrics"><div><b>${toP(instances.length)}</b><span>کل نمونه‌ها</span></div><div><b>${toP(running)}</b><span>در حال اجرا</span></div><div><b>${toP(returned)}</b><span>برگشت‌شده</span></div><div><b>${toP(overdue)}</b><span>بالاتر از SLA</span></div><div><b>${toP(completed)}</b><span>تکمیل‌شده</span></div></div>
+    <button type="button" class="tb-btn tb-btn-ghost process-bottleneck-toggle" data-process-bottlenecks>${S.processShowBottlenecks ? 'بستن تحلیل گلوگاه' : 'تحلیل گلوگاه فرآیند'}</button>
+    ${S.processShowBottlenecks ? `<div class="process-bottlenecks">${processBottlenecks().map(row => `<div class="${row.bottleneck ? 'is-bottleneck' : ''}"><span>${esc(row.node)}${row.bottleneck ? ' · بیشترین تراکم' : ''}</span><div><i style="width:${row.percent}%"></i></div><b>${toP(row.count)} نمونه${row.overdue ? ` · ${toP(row.overdue)} بالاتر از SLA` : ''}</b></div>`).join('')}</div>` : ''}
     <div class="process-layout"><div class="process-instance-list"><div class="process-list-head"><strong>نمونه‌های اجرایی</strong><span>${toP(instances.length)} مورد</span></div>${instances.map(instance => `<button type="button" class="process-instance-row ${selected?.id === instance.id ? 'active' : ''}" data-process-instance="${instance.id}"><span><strong>${esc(instance.id)} · ${esc(instance.title)}</strong><small>نسخه ${toP(instance.definitionVersion)} · ${esc(processNodeTitle(instance))}</small></span>${processStatusBadge(instance.status)}<small>${toP(instance.elapsed)}/${toP(instance.sla)} ساعت</small></button>`).join('')}</div>
     <div class="process-detail">${selected ? `<div class="process-detail-head"><div><h3>${esc(selected.title)}</h3><span>${esc(selected.id)} · نسخه تعریف ${toP(selected.definitionVersion)}</span></div>${processStatusBadge(selected.status)}</div><div class="process-current"><b>گره فعلی:</b> ${esc(processNodeTitle(selected))}<span>مسئول: ${esc(selected.assignee)}</span><span>زمان سپری‌شده: ${toP(selected.elapsed)} ساعت از ${toP(selected.sla)} ساعت</span>${selected.escalated ? '<span class="process-escalated">SLA تشدید شده</span>' : ''}</div><div class="process-actions">${selected.status === 'running' ? '<button class="tb-btn tb-btn-primary" data-process-action="approve" data-process-id="'+selected.id+'">تایید و ادامه</button><button class="tb-btn tb-btn-ghost" data-process-action="return" data-process-id="'+selected.id+'">برگشت برای اصلاح</button><button class="tb-btn tb-btn-ghost" data-process-action="escalate" data-process-id="'+selected.id+'">تشدید SLA</button>' : selected.status === 'returned' ? '<button class="tb-btn tb-btn-primary" data-process-action="resubmit" data-process-id="'+selected.id+'">ارسال مجدد</button>' : '<span class="process-readonly">این نمونه تکمیل شده و فقط قابل مشاهده است.</span><button class="tb-btn tb-btn-ghost" data-process-action="export" data-process-id="'+selected.id+'">خروجی CSV</button>'}</div><h4>سابقه اجرای فرآیند</h4>${processHistoryHtml(selected)}` : '<p class="process-empty">نمونه‌ای انتخاب نشده است.</p>'}</div></div>`;
 }
