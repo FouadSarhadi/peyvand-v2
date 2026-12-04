@@ -133,6 +133,12 @@ function initDocumentRegistration() {
   button.type = 'button'; button.className = 'tb-btn tb-btn-primary';
   button.dataset.inboxAction = 'register'; button.textContent = 'ثبت سند';
   shell.appendChild(button);
+  const batch = document.createElement('button');
+  batch.type = 'button'; batch.className = 'tb-btn tb-btn-ghost'; batch.dataset.inboxAction = 'batch-register'; batch.textContent = 'ثبت دسته‌ای';
+  shell.appendChild(batch);
+  const report = document.createElement('button');
+  report.type = 'button'; report.className = 'tb-btn tb-btn-ghost'; report.dataset.inboxAction = 'archive-report'; report.textContent = 'گزارش آرشیو';
+  shell.appendChild(report);
 }
 
 function initRecordRegistration() {
@@ -188,13 +194,13 @@ function openDocumentRegistration(anchor) {
     const type = form.elements.namedItem('type').value, access = form.elements.namedItem('access').value;
     const owner = form.elements.namedItem('owner').value.trim() || 'شما';
     const note = form.elements.namedItem('note').value.trim() || 'توضیحات تکمیلی ثبت نشده است.';
-    const next = inboxStore().archive.reduce((max, row) => Math.max(max, Number(String(row.subject || '').match(/^DMS-(\d+)/)?.[1] || 0)), 0) + 1;
-    const code = `DMS-${String(next).padStart(3,'0')}`;
+    const code = nextDocumentCode();
     inboxStore().archive.unshift({
       id:'dms-new-' + Date.now(), sender:owner, recipient:access,
       subject:`${code} · ${title}`, date:type, attach:true, version:1,
       body:`کد سند: ${code}\nطبقه‌بندی: ${type}\nسطح دسترسی: ${access}\nثبت‌کننده: ${owner}\nنسخه: ۱\n\n${note}`
     });
+    ensureDocumentVersions(inboxStore().archive[0]);
     S.inboxFolder = 'archive';
     pop.close();
     renderInbox('archive');
@@ -205,6 +211,8 @@ function openDocumentRegistration(anchor) {
 
 function openDocumentEdit(anchor, row) {
   if (!row || inboxDataSet() !== 'dms') return;
+  if (!canDocumentAction(row, 'edit')) { inboxMoreMessage(anchor, 'شما مجوز ویرایش این سند را ندارید.'); return; }
+  ensureDocumentVersions(row);
   const code = String(row.subject || '').match(/^DMS-\d+/)?.[0] || 'DMS-000';
   const title = String(row.subject || '').replace(/^DMS-\d+\s*·?\s*/, '');
   pvOpenFormDialog(anchor, 'ویرایش و نسخه جدید سند', [
@@ -221,6 +229,7 @@ function openDocumentEdit(anchor, row) {
     row.date = data.type;
     row.version = version;
     row.body = `کد سند: ${code}\nطبقه‌بندی: ${data.type}\nسطح دسترسی: ${data.access}\nثبت‌کننده: ${data.owner.trim()}\nنسخه: ${toP(version)}\n\n${data.note.trim() || 'نسخه جدید بدون توضیح تکمیلی ثبت شد.'}`;
+    recordDocumentVersion(row, data.note.trim() || 'ویرایش سند');
     renderInbox(S.inboxFolder);
     buildSearchIndex();
     pop.close();
@@ -240,6 +249,7 @@ function showInboxLetter(row) {
     lifecycleButton.hidden = !row.letterId;
     lifecycleButton.dataset.openLetter = row.letterId || '';
   }
+  qq('[data-inbox-version-current],[data-inbox-access-current],[data-inbox-loan-current]').forEach(button => { button.hidden = inboxDataSet() !== 'dms'; });
   const readButton = q('[data-inbox-read-current]');
   if (readButton) {
     readButton.dataset.inboxReadCurrent = row.id;
@@ -428,6 +438,13 @@ function syncInboxToolbar() {
   const allSelected = allBoxes.length > 0 && checkedBoxes.length === allBoxes.length;
   qq('.inbox-select-all').forEach(cb => cb.checked = allSelected);
   qq('#inbox-tbody tr, .inbox-card').forEach(row => row.classList.toggle('is-selected', !!row.querySelector('.inbox-row-check:checked')));
+  if (inboxDataSet() === 'dms') {
+    const selected = getSelectedInboxData()[0];
+    ['refer','delete','archive'].forEach(action => {
+      const button = q(`[data-inbox-action="${action}"]`);
+      if (button) button.disabled = !!selected && !canDocumentAction(selected, action === 'archive' ? 'edit' : action);
+    });
+  }
 }
 
 function initInboxResizers() {

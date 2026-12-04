@@ -13,6 +13,10 @@ function handleInboxClick(e) {
       openDocumentRegistration(inboxAction);
     } else if (act === 'new-record') {
       openInboxRecordRegistration(inboxAction);
+    } else if (act === 'batch-register') {
+      openBatchDocumentRegistration(inboxAction);
+    } else if (act === 'archive-report') {
+      exportArchiveReport();
     } else if (act === 'read') {
       toggleInboxReadAll();
     } else if (act === 'export') {
@@ -20,6 +24,9 @@ function handleInboxClick(e) {
     } else {
       const noSel = !qq('#inbox-view .inbox-row-check:checked').length;
       if (noSel && act !== 'more') { pop.open(inboxAction, '', '<p style="font-size:12px;color:var(--c-text-2);text-align:center;padding:4px 0;margin:0">یکی از نامه‌ها را انتخاب کنید</p>', 250); return true; }
+      const selectedRow = getSelectedInboxData()[0];
+      const permissionAction = { refer:'refer', delete:'delete', archive:'edit' }[act];
+      if (selectedRow && permissionAction && !canDocumentAction(selectedRow, permissionAction)) { inboxMoreMessage(inboxAction, 'شما مجوز انجام این عملیات را ندارید.'); return true; }
       if (act === 'history') showInboxHistory();
       else if (act === 'refer') showInboxRefer();
       else if (act === 'delete') moveInboxRows('deleted');
@@ -58,6 +65,31 @@ function handleInboxClick(e) {
     e.stopPropagation();
     const row = inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId);
     openDocumentEdit(editCurrent, row);
+    return true;
+  }
+  const versionCurrent = e.target.closest('[data-inbox-version-current]');
+  if (versionCurrent) {
+    e.stopPropagation();
+    openDocumentVersions(versionCurrent, inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId));
+    return true;
+  }
+  const accessCurrent = e.target.closest('[data-inbox-access-current]');
+  if (accessCurrent) {
+    e.stopPropagation();
+    openDocumentAccess(accessCurrent, inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId));
+    return true;
+  }
+  const loanCurrent = e.target.closest('[data-inbox-loan-current]');
+  if (loanCurrent) {
+    e.stopPropagation();
+    openDocumentLoan(loanCurrent, inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId));
+    return true;
+  }
+  const returnLoan = e.target.closest('[data-document-return]');
+  if (returnLoan) {
+    e.stopPropagation();
+    const row = inboxRows(S.inboxFolder).find(item => item.id === returnLoan.dataset.documentReturn);
+    if (row) { returnDocumentLoan(row); pop.close(); }
     return true;
   }
   const inboxSelectAll = e.target.closest('.inbox-select-all');

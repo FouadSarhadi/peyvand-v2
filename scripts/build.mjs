@@ -152,6 +152,10 @@ function usesCorrespondence(selected) {
   return selected.some(module => module.name === 'inbox' && !module.options?.dataSet);
 }
 
+function usesDocumentManagement(selected) {
+  return selected.some(module => module.name === 'inbox' && module.options?.dataSet === 'dms');
+}
+
 function collectCss(selected) {
   const fragments = cssFragments('core/css/core.css');
   const names = new Set(selected.map(module => module.name));
@@ -209,7 +213,11 @@ function makeAppScript(selected, initialView, single, lazyChunks = null) {
   if (lazyChunks) parts.push(readSrc('core/js/lazy.js'));
   if (names.has('dashboard') || names.has('performance')) parts.push(readSrc('modules/performance/shared.js'));
   for (const module of selected) {
-    if (!lazyNames.has(module.name)) parts.push(module.logic, module.events, module.register);
+    if (!lazyNames.has(module.name)) {
+      parts.push(module.logic);
+      if (usesDocumentManagement(selected)) parts.push(readSrc('modules/inbox/documents.js'));
+      parts.push(module.events, module.register);
+    }
   }
   if (!lazyChunks && (names.has('form') || names.has('project'))) parts.push(readSrc('core/js/dnd.js'));
   parts.push(readSrc('core/js/events.js'), readSrc('core/js/init.js'));
@@ -263,7 +271,11 @@ function buildLazyChunks() {
   for (const [key, moduleNames] of Object.entries(definitions)) {
     const parts = [];
     if (key === 'form-project') parts.push(readSrc('core/js/jdp.js'), readSrc('core/js/dnd.js'));
-    for (const name of moduleNames) parts.push(modules[name].logic, modules[name].events, modules[name].register);
+    for (const name of moduleNames) {
+      parts.push(modules[name].logic);
+      if (modules[name].options?.dataSet === 'dms') parts.push(readSrc('modules/inbox/documents.js'));
+      parts.push(modules[name].events, modules[name].register);
+    }
     const code = transformAsset(parts.join('\n\n'), 'js');
     const url = `assets/chunks/${key}.${hash(code)}.js`;
     writeDist(url, code);

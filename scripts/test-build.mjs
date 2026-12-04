@@ -612,6 +612,68 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkDocumentArchive() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/documentation-system/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '[data-inbox-action="batch-register"]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('rows').value = 'گزارش فنی اول | گزارش | مشاهده | واحد فنی | بررسی اولیه\nنقشه اجرایی | نقشه | مشاهده و ارجاع | واحد فنی | نسخه اجرایی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('DMS-003'), 'batch document registration failed');
+  assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('DMS-004'), 'batch document codes are not unique');
+
+  const row = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
+  row.click();
+  click(document, '[data-inbox-version-current]');
+  assert.ok(document.querySelector('.document-version-card'), 'document version timeline missing');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+  click(document, '[data-inbox-edit-current]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('title').value = 'گزارش فنی اول — نسخه دوم';
+  form.elements.namedItem('note').value = 'اصلاح و تایید نسخه دوم';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('#inbox-letter-body')?.textContent.includes('نسخه: ۲'), 'document version did not increment');
+  click(document, '[data-inbox-version-current]');
+  assert.ok(document.querySelector('.document-version-list')?.textContent.includes('نسخه ۲') && document.querySelector('.document-version-list')?.textContent.includes('نسخه ۱'), 'version history was not preserved');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+
+  click(document, '[data-inbox-access-current]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('activeRole').value = 'guest';
+  form.elements.namedItem('guestView').value = 'deny';
+  form.elements.namedItem('guestRefer').value = 'deny';
+  submitDialogForm(form);
+  const editedRow = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
+  editedRow.click();
+  click(document, '[data-inbox-edit-current]');
+  assert.ok(document.querySelector('.ui-popover')?.textContent.includes('مجوز ویرایش'), 'document permission denial was not enforced');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+
+  click(document, '[data-inbox-loan-current]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('borrower').value = 'علی رضایی';
+  form.elements.namedItem('dueAt').value = '۱۴۰۴/۱۱/۳۰';
+  submitDialogForm(form);
+  const loanRow = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
+  loanRow.click();
+  click(document, '[data-inbox-loan-current]');
+  assert.ok(document.querySelector('.document-loan-note')?.textContent.includes('در امانت'), 'active document loan was not recorded');
+  click(document, '[data-document-return]');
+  const returnedRow = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
+  returnedRow.click();
+  click(document, '[data-inbox-loan-current]');
+  assert.ok(document.querySelector('.pv-form-dialog'), 'document loan did not close after return');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-inbox-action="archive-report"]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('DMS-003') && exported.includes('وضعیت امانت'), 'archive report export failed');
+  assert.deepEqual(errors, [], `document archive errors:\n${errors.join('\n')}`);
+  console.log('PASS: document versions, permissions, batch registration, and loans');
+}
+
 async function checkPersonnel() {
   const errors = [], dom = loadDom(path.join(DIST, 'products/personnel/index.html'), errors);
   const { document } = dom.window;
@@ -750,6 +812,7 @@ async function checkBpms() {
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }
 
+await checkDocumentArchive();
 await checkPersonnel();
 await checkCrm();
 await checkBpms();
