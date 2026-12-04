@@ -37,9 +37,13 @@ function showDemoTip(ev) {
   let tip = q('#demo-tip');
   if (!tip) { tip = document.createElement('div'); tip.id = 'demo-tip'; tip.className = 'ui-tooltip'; }
   getOverlayRoot().appendChild(tip);
-  tip.textContent = 'در نسخه دمو غیرفعال است';
+  tip.textContent = 'در ورژن دمو غیرفعال است';
   tip.classList.add('visible');
-  positionTooltip(tip, ev.clientX, ev.clientY, 14);
+  const anchor = ev?.target?.closest?.('button,[role="button"],a') || document.activeElement;
+  const rect = anchor?.getBoundingClientRect?.();
+  const clientX = ev?.clientX ?? (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+  const clientY = ev?.clientY ?? (rect ? rect.bottom : window.innerHeight / 2);
+  positionTooltip(tip, clientX, clientY, 14);
   clearTimeout(tip._hideTimer);
   tip._hideTimer = setTimeout(() => tip.classList.remove('visible'), 1500);
 }

@@ -56,12 +56,8 @@ function pvToCsv(rows, columns) {
 }
 
 function pvDownloadText(filename, content, mime = 'text/plain;charset=utf-8') {
-  const link = document.createElement('a');
-  link.href = `data:${mime},${encodeURIComponent(content)}`;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  // Demo exports are intentionally disabled; no file is generated or downloaded.
+  showDemoTip({ target: document.activeElement });
 }
 
 function pvDownloadCsv(filename, rows, columns) {

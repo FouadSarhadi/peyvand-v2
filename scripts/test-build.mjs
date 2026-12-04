@@ -354,7 +354,7 @@ async function checkEntry(name, entry) {
     assert.ok(document.querySelector('#form-paper')?.textContent.includes('عنوان کالا'), `${name}: field settings failed`);
     const downloads = captureDownloads(dom);
     click(document, '[data-form-export]');
-    assert.ok(downloads.length && decodeURIComponent(downloads[0]).includes('عنوان کالا'), `${name}: form schema export failed`);
+    assertDemoDisabled(document, downloads);
   }
   if (initialView === 'workflow-view') {
     click(document, '[data-wf-edit]');
@@ -395,7 +395,7 @@ async function checkEntry(name, entry) {
     assert.ok(document.querySelector('#performance-body')?.textContent.includes('۸۰٪'), `${name}: goal editing failed`);
     const downloads = captureDownloads(dom);
     click(document, '[data-perf-export]');
-    assert.ok(downloads.length && decodeURIComponent(downloads[0]).includes('شاخص کلی'), `${name}: performance export failed`);
+    assertDemoDisabled(document, downloads);
   }
   if (initialView === 'more-features-view') {
     click(document, '[data-more-feature]');
@@ -425,6 +425,13 @@ function captureDownloads(dom) {
   const urls = [];
   dom.window.HTMLAnchorElement.prototype.click = function () { urls.push(this.href); };
   return urls;
+}
+
+function assertDemoDisabled(document, downloads) {
+  assert.equal(downloads.length, 0, 'demo export must not generate a download');
+  const tip = document.querySelector('#demo-tip');
+  assert.ok(tip?.classList.contains('visible'), 'demo-disabled tooltip was not shown');
+  assert.equal(tip.textContent, 'در ورژن دمو غیرفعال است');
 }
 
 async function checkExpansion() {
@@ -465,8 +472,7 @@ async function checkExpansion() {
     assert.ok(document.querySelector('#inbox-tbody tr.is-read'), 'read state did not update the row');
     const downloads = captureDownloads(dom);
     click(document, '[data-inbox-action="export"]');
-    assert.ok(downloads.length && downloads[0].startsWith('data:text/csv'), 'inbox CSV export failed');
-    assert.ok(decodeURIComponent(downloads[0]).includes('DMS-003'), 'exported CSV is missing document content');
+    assertDemoDisabled(document, downloads);
     assert.deepEqual(errors, [], `inbox expansion errors:\n${errors.join('\n')}`);
     console.log('PASS: inbox pagination, query, read state, and CSV export');
   }
@@ -499,7 +505,7 @@ async function checkExpansion() {
     assert.equal(card.style.display, '', 'priority filter hid the edited task');
     const downloads = captureDownloads(dom);
     click(document, '[data-project-export]');
-    assert.ok(downloads.length && decodeURIComponent(downloads[0]).includes('وظیفه ویرایش‌شده'), 'project CSV export failed');
+    assertDemoDisabled(document, downloads);
     assert.deepEqual(errors, [], `project expansion errors:\n${errors.join('\n')}`);
     console.log('PASS: project editing, filters, and CSV export');
   }
@@ -531,8 +537,7 @@ async function checkExpansion() {
     assert.ok(!document.querySelector('#wf-root')?.textContent.includes('گره آزمایشی'), 'workflow delete node failed');
     const downloads = captureDownloads(dom);
     click(document, '[data-wf-action="export"]');
-    const exported = decodeURIComponent(downloads[0] || '');
-    assert.ok(exported.includes('گردش‌کار آزمایشی') && exported.includes('nodes'), 'workflow JSON export failed');
+    assertDemoDisabled(document, downloads);
     assert.deepEqual(errors, [], `workflow expansion errors:\n${errors.join('\n')}`);
     console.log('PASS: workflow clone, node management, validation, and JSON export');
   }
@@ -608,8 +613,7 @@ async function checkOfficeAutomation() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-letter-action="export"]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('LET-014') && exported.includes('history'), 'letter JSON export failed');
+  assertDemoDisabled(document, downloads);
   document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
   click(document, '.pv-nav-item[data-view="dashboard-view"]');
@@ -671,8 +675,7 @@ async function checkHr() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-lifecycle-export]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('بازنشستگی و تسویه') && exported.includes('بسته‌شده'), 'HR service-history export failed');
+  assertDemoDisabled(document, downloads);
   assert.deepEqual(errors, [], `HR errors:\n${errors.join('\n')}`);
   console.log('PASS: HR lifecycle, HSE, settlement, and service history');
 }
@@ -713,8 +716,7 @@ async function checkPerformanceEvaluation() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-evaluation-export]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('92') && exported.includes('تحقق اهداف فنی'), 'evaluation export failed');
+  assertDemoDisabled(document, downloads);
   assert.deepEqual(errors, [], `performance evaluation errors:\n${errors.join('\n')}`);
   console.log('PASS: evaluation weights, approval locking, training, and export');
 }
@@ -770,8 +772,7 @@ async function checkProjectManagement() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-portfolio-export]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('وظیفه وابسته به طراحی'), 'project report export failed');
+  assertDemoDisabled(document, downloads);
 
   const projectOne = document.querySelector('[data-portfolio-select="project-1"]');
   projectOne.click();
@@ -832,8 +833,7 @@ async function checkMeetings() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-meeting-export]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('ارسال گزارش عملکرد') && exported.includes('100'), 'meeting report export failed');
+  assertDemoDisabled(document, downloads);
   assert.deepEqual(errors, [], `meeting errors:\n${errors.join('\n')}`);
   console.log('PASS: meeting attendance, minutes, decisions, and reports');
 }
@@ -894,8 +894,7 @@ async function checkDocumentArchive() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-inbox-action="archive-report"]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('DMS-003') && exported.includes('وضعیت امانت'), 'archive report export failed');
+  assertDemoDisabled(document, downloads);
   assert.deepEqual(errors, [], `document archive errors:\n${errors.join('\n')}`);
   console.log('PASS: document versions, permissions, batch registration, and loans');
 }
@@ -931,8 +930,7 @@ async function checkPersonnel() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-employee-export]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('EMP-1042') && exported.includes('85'), 'personnel payroll export failed');
+  assertDemoDisabled(document, downloads);
   assert.deepEqual(errors, [], `personnel errors:\n${errors.join('\n')}`);
   console.log('PASS: personnel worktime, payslip, and loan ledger');
 }
@@ -985,8 +983,7 @@ async function checkCrm() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-customer-export]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('avin') && exported.includes('weighted') && exported.includes('480'), 'CRM customer export failed');
+  assertDemoDisabled(document, downloads);
   assert.deepEqual(errors, [], `CRM errors:\n${errors.join('\n')}`);
   console.log('PASS: CRM Customer360, financials, payments, and tickets');
 }
@@ -1032,8 +1029,7 @@ async function checkBpms() {
 
   const downloads = captureDownloads(dom);
   click(document, '[data-process-export]');
-  const exported = decodeURIComponent(downloads[0] || '');
-  assert.ok(exported.includes('PI-002') && exported.includes('نسخه تعریف'), 'BPMS CSV export failed');
+  assertDemoDisabled(document, downloads);
   assert.deepEqual(errors, [], `BPMS errors:\n${errors.join('\n')}`);
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }

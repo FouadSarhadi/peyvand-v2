@@ -373,12 +373,8 @@ function inboxCopySelected(anchor) {
 }
 
 function inboxPrintSelected(anchor) {
-  const selected = getSelectedInboxData();
-  if (!selected.length) { inboxMoreMessage(anchor, 'یکی از نامه‌ها را انتخاب کنید'); return; }
-  const html = `<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>چاپ نامه‌ها</title><style>body{font-family:Tahoma;padding:24px}article{border-bottom:1px solid #ccc;padding:16px 0}h2{font-size:18px}p{white-space:pre-wrap;line-height:1.8}</style>${selected.map(row => `<article><h2>${esc(row.subject)}</h2><p>از: ${esc(row.sender)} · به: ${esc(row.recipient)} · ${esc(row.date)}</p><p>${esc(row.body)}</p></article>`).join('')}</html>`;
-  const printWindow = window.open('', '_blank');
-  if (printWindow) { printWindow.document.write(html); printWindow.document.close(); printWindow.print(); }
-  else pop.open(anchor, 'چاپ نامه‌ها', `<div style="max-height:300px;overflow:auto">${selected.map(row => `<article><h3>${esc(row.subject)}</h3><p>${esc(row.body)}</p></article>`).join('')}</div>`, 360);
+  if (!getSelectedInboxData().length) { inboxMoreMessage(anchor, 'یکی از نامه‌ها را انتخاب کنید'); return; }
+  showDemoTip({ target: anchor });
 }
 
 function renderInbox(folder) {
