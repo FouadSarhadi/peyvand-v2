@@ -670,6 +670,10 @@ async function checkHr() {
   submitDialogForm(form);
   assert.ok(document.querySelector('.lifecycle-job-changes')?.textContent.includes('کارشناس فنی') && document.querySelector('.lifecycle-job-changes')?.textContent.includes('سرپرست فنی'), 'HR job change was not recorded');
   assert.ok(document.querySelector('.lifecycle-job-changes')?.textContent.includes('۱۴۰۴/۱۲/۰۱'), 'HR effective date is missing');
+  click(document, '[data-lifecycle-org-chart]');
+  assert.ok(document.querySelector('.org-chart')?.textContent.includes('سرپرست فنی'), 'org chart did not update after job change');
+  assert.ok(document.querySelector('.org-chart')?.textContent.includes('مدیر فنی'), 'org chart manager relationship missing');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
 
   click(document, '[data-lifecycle-select="case-hse-1"]');
   click(document, '[data-lifecycle-hse]');

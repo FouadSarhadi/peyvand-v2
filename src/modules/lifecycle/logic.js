@@ -10,6 +10,14 @@ S.hrCases = [
   {id:'case-retire-1',type:'retirement',employeeId:'EMP-1042',employeeName:'علی رضایی',stage:'settlement',owner:'کارشناس منابع انسانی',status:'active',checklist:[{item:'بررسی سوابق',required:true,done:true,evidence:'سوابق خدمت'},{item:'صدور حکم',required:true,done:true,evidence:'حکم بازنشستگی'},{item:'تسویه مالی و اموال',required:true,done:false,evidence:''}],documents:[{type:'حکم بازنشستگی',version:1,signer:'امضا شده',status:'signed'}],settlement:{financial:false,assets:false},history:[{label:'ثبت درخواست بازنشستگی',actor:'علی رضایی',time:'۱۴۰۴/۱۱/۰۵'}]}
 ];
 S.selectedHrCaseId = 'case-recruit-1';
+S.orgNodes = [
+  {id:'ceo',name:'مدیرعامل',role:'مدیرعامل',manager:null},
+  {id:'tech-manager',name:'مدیر فنی',role:'مدیر فنی',manager:'ceo'},
+  {id:'hr-manager',name:'مدیر منابع انسانی',role:'مدیر منابع انسانی',manager:'ceo'},
+  {id:'finance-manager',name:'مدیر مالی',role:'مدیر مالی',manager:'ceo'},
+  {id:'emp-1042',name:'علی رضایی',role:'کارشناس فنی',manager:'tech-manager'},
+  {id:'emp-1043',name:'مریم حسینی',role:'کارشناس بازرگانی',manager:'tech-manager'}
+];
 
 function selectedHrCase() { return S.hrCases.find(item => item.id === S.selectedHrCaseId) || S.hrCases[0]; }
 function hrCaseTypeLabel(type) { return HR_CASE_TYPES[type]?.label || type; }
@@ -59,11 +67,14 @@ function openHrJobChange(anchor) {
     {name:'effectiveDate',label:'تاریخ اجرا',type:'text',value:'۱۴۰۴/۱۲/۰۱',required:true},
     {name:'fromJob',label:'سمت قبلی',type:'text',value:'کارشناس فنی',required:true},
     {name:'toJob',label:'سمت جدید',type:'text',value:'سرپرست فنی',required:true},
+    {name:'manager',label:'مدیر جدید',type:'select',value:'tech-manager',options:[{value:'tech-manager',label:'مدیر فنی'},{value:'hr-manager',label:'مدیر منابع انسانی'},{value:'finance-manager',label:'مدیر مالی'}]},
     {name:'note',label:'شرح تغییر',type:'textarea',value:'',rows:2},
   ], data => {
     item.jobChanges = item.jobChanges || [];
-    item.jobChanges.unshift({type:data.type,effectiveDate:data.effectiveDate,fromJob:data.fromJob.trim(),toJob:data.toJob.trim(),note:data.note.trim(),createdAt:nowTime()});
+    item.jobChanges.unshift({type:data.type,effectiveDate:data.effectiveDate,fromJob:data.fromJob.trim(),toJob:data.toJob.trim(),manager:data.manager,note:data.note.trim(),createdAt:nowTime()});
     item.jobTitle = data.toJob.trim();
+    const orgNode = S.orgNodes.find(node => node.id === item.employeeId.toLowerCase());
+    if (orgNode) { orgNode.role = data.toJob.trim(); orgNode.manager = data.manager; }
     hrCaseHistory(item, `${data.type}: ${data.fromJob.trim()} → ${data.toJob.trim()} از ${data.effectiveDate}`);
     renderLifecycleView();
     pop.close();
@@ -123,6 +134,16 @@ function toggleHrSettlement(field) {
   renderLifecycleView();
 }
 
+function openOrgChart(anchor) {
+  const depth = node => {
+    let level = 0, current = node;
+    while (current?.manager) { level++; current = S.orgNodes.find(parent => parent.id === current.manager); }
+    return level;
+  };
+  const html = `<div class="org-chart">${S.orgNodes.map(node => `<div class="org-node" style="margin-inline-start:${depth(node) * 18}px"><strong>${esc(node.role)}</strong><span>${esc(node.name)}${node.manager ? ` · مدیر: ${esc(S.orgNodes.find(parent => parent.id === node.manager)?.role || '')}` : ''}</span></div>`).join('')}</div>`;
+  pop.openCentered('چارت سازمانی', html, 420);
+}
+
 function renderLifecycleView() {
   const root = q('#lifecycle-root');
   if (!root) return;
@@ -133,7 +154,7 @@ function renderLifecycleView() {
       <div class="lifecycle-section"><div class="lifecycle-section-head"><h3>چک‌لیست و پیش‌نیازها</h3><button class="tb-btn tb-btn-primary" data-lifecycle-advance ${closed ? 'disabled' : ''}>مرحله بعد</button></div><div class="lifecycle-checklist">${item.checklist.map((check, index) => `<button type="button" class="lifecycle-check ${check.done ? 'done' : ''}" data-lifecycle-check="${index}" ${closed ? 'disabled' : ''}><span>${check.done ? '✓' : '○'}</span><strong>${esc(check.item)}${check.required ? ' *' : ''}</strong><small>${esc(check.evidence || 'بدون مدرک')}</small></button>`).join('')}</div></div>
       ${item.type === 'retirement' ? `<div class="lifecycle-section"><h3>تسویه و بستن خدمت</h3><div class="lifecycle-settlement"><button class="tb-btn ${item.settlement.financial ? 'tb-btn-primary' : 'tb-btn-ghost'}" data-lifecycle-settle="financial" ${closed ? 'disabled' : ''}>${item.settlement.financial ? '✓' : '○'} تسویه مالی</button><button class="tb-btn ${item.settlement.assets ? 'tb-btn-primary' : 'tb-btn-ghost'}" data-lifecycle-settle="assets" ${closed ? 'disabled' : ''}>${item.settlement.assets ? '✓' : '○'} تسویه اموال</button></div></div>` : ''}
       <div class="lifecycle-section"><div class="lifecycle-section-head"><h3>اسناد و اقدام‌ها</h3><div><button class="tb-btn tb-btn-ghost" data-lifecycle-document ${closed ? 'disabled' : ''}>ثبت سند</button>${['hse','warning'].includes(item.type) ? `<button class="tb-btn tb-btn-ghost" data-lifecycle-hse ${closed ? 'disabled' : ''}>اقدام اصلاحی</button>` : ''}</div></div><div class="lifecycle-documents">${item.documents.map(document => `<div><strong>${esc(document.type)}</strong><span>نسخه ${toP(document.version)} · ${esc(document.signer)}</span></div>`).join('') || '<p class="lifecycle-empty">سندی ثبت نشده است.</p>'}</div>${item.correctiveActions?.length ? `<div class="lifecycle-actions">${item.correctiveActions.map(action => `<p>${esc(action.action)} · ${esc(action.reviewer)} · ${esc(action.time)}</p>`).join('')}</div>` : ''}</div>
-      <div class="lifecycle-section"><div class="lifecycle-section-head"><h3>تغییرات شغلی با تاریخ اجرا</h3><button class="tb-btn tb-btn-ghost" data-lifecycle-job-change ${closed ? 'disabled' : ''}>ثبت تغییر شغلی</button></div><div class="lifecycle-job-changes">${(item.jobChanges || []).map(change => `<div><strong>${esc(change.fromJob)} → ${esc(change.toJob)}</strong><span>${esc(change.effectiveDate)} · ${esc(change.note || 'تغییر شغلی')}</span></div>`).join('') || '<p class="lifecycle-empty">تغییر شغلی ثبت نشده است.</p>'}</div></div>
+      <div class="lifecycle-section"><div class="lifecycle-section-head"><h3>تغییرات شغلی با تاریخ اجرا</h3><button class="tb-btn tb-btn-ghost" data-lifecycle-job-change ${closed ? 'disabled' : ''}>ثبت تغییر شغلی</button><button class="tb-btn tb-btn-ghost" data-lifecycle-org-chart>چارت سازمانی</button></div><div class="lifecycle-job-changes">${(item.jobChanges || []).map(change => `<div><strong>${esc(change.fromJob)} → ${esc(change.toJob)}</strong><span>${esc(change.effectiveDate)} · ${esc(change.note || 'تغییر شغلی')}</span></div>`).join('') || '<p class="lifecycle-empty">تغییر شغلی ثبت نشده است.</p>'}</div></div>
       <div class="lifecycle-section"><h3>سابقه خدمت</h3><ol class="lifecycle-history">${item.history.map(event => `<li><strong>${esc(event.label)}</strong><small>${esc(event.actor)} · ${esc(event.time)}</small></li>`).join('')}</ol></div>
     </section></div>`;
 }

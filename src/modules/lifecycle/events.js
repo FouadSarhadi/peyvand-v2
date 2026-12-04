@@ -15,6 +15,8 @@ function handleLifecycleClick(e) {
   if (settle && !settle.disabled) { e.stopPropagation(); toggleHrSettlement(settle.dataset.lifecycleSettle); return true; }
   const jobChange = e.target.closest('[data-lifecycle-job-change]');
   if (jobChange && !jobChange.disabled) { e.stopPropagation(); openHrJobChange(jobChange); return true; }
+  const orgChart = e.target.closest('[data-lifecycle-org-chart]');
+  if (orgChart) { e.stopPropagation(); openOrgChart(orgChart); return true; }
   const exportButton = e.target.closest('[data-lifecycle-export]');
   if (exportButton) { e.stopPropagation(); exportHrServiceHistory(); return true; }
   return false;

@@ -34,6 +34,10 @@
 .lifecycle-documents>div:last-child{border-bottom:0}
 .lifecycle-documents span{color:var(--c-text-3);font-size:9.5px}
 .lifecycle-actions{margin-top:8px;color:var(--c-text-3);font-size:10px}
+.org-chart{display:flex;flex-direction:column;gap:6px;max-height:450px;overflow:auto}
+.org-node{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--glass-tint-38);font-size:10.5px}
+.org-node strong{color:var(--c-teal-deep)}
+.org-node span{color:var(--c-text-3);font-size:9.5px}
 .lifecycle-job-changes{display:flex;flex-direction:column;gap:6px}
 .lifecycle-job-changes>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--c-border);font-size:10.5px}
 .lifecycle-job-changes>div:last-child{border-bottom:0}
