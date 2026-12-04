@@ -40,7 +40,7 @@ function searchDashboard(add) {
 }
 
 registerPeyvandModule('dashboard-view', {
-  mount: initRoleCartable,
+  mount() { if (PV_MODULE_META['inbox-view']) initRoleCartable(); },
   init() {
     initWeeklyChart();
     initSalesPie();
