@@ -1,5 +1,5 @@
 function handleDashboardClick(e) {
-  if (handleLetterWorkspaceClick(e)) return true;
+  if (S.correspondence?.handleLetterWorkspaceClick?.(e)) return true;
   // ── Notification hub (desktop) ──────────────────────────────────────────
   const desktopHubBtn = e.target.closest('#desktop-hub-btn');
   if (desktopHubBtn) {
