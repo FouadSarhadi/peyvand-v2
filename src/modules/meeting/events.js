@@ -3,6 +3,8 @@ function handleMeetingClick(e) {
   if (select) { e.stopPropagation(); S.selectedMeetingId = select.dataset.meetingSelect; renderMeetingView(); return true; }
   const notify = e.target.closest('[data-meeting-notify]');
   if (notify) { e.stopPropagation(); openMeetingNotification(notify); return true; }
+  const repeat = e.target.closest('[data-meeting-repeat]');
+  if (repeat) { e.stopPropagation(); createNextMeetingOccurrence(repeat); return true; }
   const cancel = e.target.closest('[data-meeting-cancel]');
   if (cancel && !cancel.disabled) { e.stopPropagation(); cancelSelectedMeeting(); return true; }
   const editMinutes = e.target.closest('[data-meeting-edit-minutes]');

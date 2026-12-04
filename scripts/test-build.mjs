@@ -876,6 +876,15 @@ async function checkMeetings() {
   assert.ok(finalDecision.textContent.includes('نهایی'), 'meeting decision state was not updated');
   assert.ok(finalDecision.textContent.includes('منشأ:'), 'meeting decision source agenda is missing');
 
+  click(document, '[data-meeting-repeat]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('time').value = '۱۴۰۴/۱۱/۱۹ · ۱۰:۰۰';
+  form.elements.namedItem('repeat').value = 'weekly';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.meeting-detail-head')?.textContent.includes('نوبت بعدی'), 'next meeting occurrence was not created');
+  assert.ok(document.querySelector('.meeting-metrics')?.textContent.includes('۰/۳'), 'next occurrence attendance was not reset');
+  assert.ok(document.querySelector('#meeting-root')?.textContent.includes('متن صورتجلسه هنوز ثبت نشده است'), 'next occurrence minutes were not reset');
+
   const downloads = captureDownloads(dom);
   click(document, '[data-meeting-export]');
   assertDemoDisabled(document, downloads);

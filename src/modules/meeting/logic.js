@@ -91,6 +91,30 @@ function openMeetingDecision(anchor) {
   }, 300);
 }
 
+function createNextMeetingOccurrence(anchor) {
+  const meeting = selectedMeeting();
+  pvOpenFormDialog(anchor, 'ایجاد نوبت بعدی جلسه', [
+    {name:'time',label:'زمان نوبت بعدی',type:'text',value:'۱۴۰۴/۱۱/۱۹ · ۱۰:۰۰',required:true},
+    {name:'repeat',label:'تکرار',type:'select',value:'weekly',options:[{value:'none',label:'بدون تکرار'},{value:'weekly',label:'هفتگی'},{value:'monthly',label:'ماهانه'}]},
+  ], data => {
+    const next = typeof structuredClone === 'function' ? structuredClone(meeting) : JSON.parse(JSON.stringify(meeting));
+    next.id = `meeting-${Date.now()}`;
+    next.subject = `${meeting.subject} · نوبت بعدی`;
+    next.time = data.time.trim();
+    next.repeat = data.repeat;
+    next.status = 'scheduled';
+    next.participants = next.participants.map(participant => ({...participant,attendance:participant.role === 'informed' ? 'not-required' : 'pending'}));
+    next.notifications = [];
+    next.minutes = {notes:'',finalized:false,approvals:[]};
+    next.decisions = next.decisions.map(decision => ({...decision,assignees:decision.assignees.map(assignee => ({...assignee,done:false}))}));
+    next.history = [{label:`ایجاد نوبت بعدی از ${meeting.subject}`,actor:'دبیر جلسه',time:nowTime()}];
+    S.meetings.push(next);
+    S.selectedMeetingId = next.id;
+    renderMeetingView();
+    pop.close();
+  }, 280);
+}
+
 function cancelSelectedMeeting() {
   const meeting = selectedMeeting();
   meeting.status = 'cancelled';
@@ -106,7 +130,7 @@ function renderMeetingView() {
   root.innerHTML = `<div class="meeting-layout"><aside class="meeting-list"><div class="meeting-list-title">جلسات</div>${S.meetings.map(item => `<button type="button" class="meeting-list-row ${item.id === meeting.id ? 'active' : ''}" data-meeting-select="${item.id}"><strong>${esc(item.subject)}</strong><span>${esc(item.time)}</span></button>`).join('')}</aside>
     <section class="meeting-detail"><div class="meeting-detail-head"><div><h2>${esc(meeting.subject)}</h2><p>${esc(meeting.category)} · ${esc(meeting.time)} · ${esc(meeting.location)}</p></div><span class="meeting-state meeting-state-${meeting.status}">${meeting.status === 'cancelled' ? 'لغوشده' : 'برنامه‌ریزی‌شده'}</span></div>
       <div class="meeting-metrics"><div><b>${toP(metrics.present)}/${toP(metrics.attendees)}</b><span>حاضرین</span></div><div><b>${toP(metrics.informed)}</b><span>مطلعین</span></div><div><b>${metrics.approval}</b><span>وضعیت صورتجلسه</span></div><div><b>${toP(metrics.doneAssignments)}/${toP(metrics.totalAssignments)}</b><span>اقدام‌های انجام‌شده</span></div></div>
-      <div class="meeting-section"><div class="meeting-section-head"><h3>دستور جلسه و اطلاع‌رسانی</h3><div><button class="tb-btn tb-btn-ghost" data-meeting-notify>اطلاع‌رسانی</button><button class="tb-btn tb-btn-ghost" data-meeting-cancel ${meeting.status === 'cancelled' ? 'disabled' : ''}>لغو جلسه</button></div></div><div class="meeting-agenda">${meeting.agenda.map(item => `<div><b>${toP(item.order)}. ${esc(item.topic)}</b><span>${esc(item.presenter)} · ${esc(item.duration)}</span></div>`).join('')}</div><div class="meeting-notifications">${meeting.notifications.map(notification => `<span>${esc(notification.type)} · ${esc(notification.recipients)} · ${notification.status === 'sent' ? 'ارسال‌شده' : 'در انتظار'}</span>`).join('')}</div></div>
+      <div class="meeting-section"><div class="meeting-section-head"><h3>دستور جلسه و اطلاع‌رسانی</h3><div><button class="tb-btn tb-btn-ghost" data-meeting-notify>اطلاع‌رسانی</button><button class="tb-btn tb-btn-ghost" data-meeting-repeat>نوبت بعدی</button><button class="tb-btn tb-btn-ghost" data-meeting-cancel ${meeting.status === 'cancelled' ? 'disabled' : ''}>لغو جلسه</button></div></div><div class="meeting-agenda">${meeting.agenda.map(item => `<div><b>${toP(item.order)}. ${esc(item.topic)}</b><span>${esc(item.presenter)} · ${esc(item.duration)}</span></div>`).join('')}</div><div class="meeting-notifications">${meeting.notifications.map(notification => `<span>${esc(notification.type)} · ${esc(notification.recipients)} · ${notification.status === 'sent' ? 'ارسال‌شده' : 'در انتظار'}</span>`).join('')}</div></div>
       <div class="meeting-section"><h3>مدعوین و مطلعین</h3><div class="meeting-participants">${meeting.participants.map(participant => `<div><strong>${esc(participant.name)}</strong><span>${participant.role === 'informed' ? 'مطلع' : 'مدعو'} · ${participant.response === 'accepted' ? 'پذیرفته' : 'در انتظار پاسخ'}</span>${participant.role === 'attendee' ? `<select data-meeting-attendance="${esc(participant.name)}" aria-label="حضور ${esc(participant.name)}"><option value="pending" ${participant.attendance === 'pending' ? 'selected' : ''}>نامشخص</option><option value="present" ${participant.attendance === 'present' ? 'selected' : ''}>حاضر</option><option value="absent" ${participant.attendance === 'absent' ? 'selected' : ''}>غایب</option></select>` : '<small>بدون نیاز به حضور</small>'}</div>`).join('')}</div></div>
       <div class="meeting-section"><div class="meeting-section-head"><h3>صورتجلسه و تاییدیه‌ها</h3><span>${meeting.minutes.finalized ? 'نهایی و فقط خواندنی' : `${toP(meeting.minutes.approvals.length)} تاییدیه`}</span></div><p class="meeting-minutes-preview">${esc(meeting.minutes.notes || 'متن صورتجلسه هنوز ثبت نشده است.')}</p><div class="meeting-actions"><button class="tb-btn tb-btn-ghost" data-meeting-edit-minutes ${meeting.minutes.finalized ? 'disabled' : ''}>ویرایش صورتجلسه</button><button class="tb-btn tb-btn-ghost" data-meeting-approve ${meeting.minutes.finalized ? 'disabled' : ''}>تایید من</button><button class="tb-btn tb-btn-primary" data-meeting-finalize ${meeting.minutes.finalized ? 'disabled' : ''}>نهایی کردن</button></div></div>
       <div class="meeting-section"><div class="meeting-section-head"><h3>مصوبات و مجریان</h3><button class="tb-btn tb-btn-primary" data-meeting-add-decision>ثبت مصوبه</button></div>${meeting.decisions.map(decision => { const progress = meetingDecisionProgress(decision); return `<article class="meeting-decision"><div><strong>${esc(decision.text)}</strong><span>مهلت: ${esc(decision.dueDate)}</span></div><div class="meeting-decision-log"><span>منشأ: ${esc(decision.agendaItem || 'دستور جلسه')}</span><select data-meeting-decision-state="${decision.id}" aria-label="وضعیت تصمیم"><option value="proposed" ${decision.state === 'proposed' ? 'selected' : ''}>پیشنهادی</option><option value="final" ${decision.state === 'final' ? 'selected' : ''}>نهایی</option><option value="rejected" ${decision.state === 'rejected' ? 'selected' : ''}>رد‌شده</option></select></div><div class="meeting-decision-progress"><span>${toP(progress)}٪</span><div><i style="width:${progress}%"></i></div></div><div class="meeting-assignees">${decision.assignees.map(assignee => `<button type="button" class="meeting-assignee ${assignee.done ? 'done' : ''}" data-meeting-toggle-assignee="${decision.id}" data-meeting-person="${esc(assignee.name)}">${assignee.done ? '✓' : '○'} ${esc(assignee.name)}<small>${esc(assignee.due)}</small></button>`).join('')}</div></article>`; }).join('')}</div>
