@@ -13,6 +13,22 @@ function evaluationWeightedTotal() { return S.evaluationCycle.kpis.reduce((sum, 
 function evaluationContribution(kpi) { return Number(kpi.managerScore || 0) * Number(kpi.weight || 0) / 100; }
 function evaluationGrade(total = evaluationWeightedTotal()) { return total >= 90 ? 'عالی' : total >= 80 ? 'خوب' : total >= 70 ? 'متوسط' : 'نیازمند بهبود'; }
 function evaluationHistory(label) { S.evaluationCycle.history.unshift({label,actor:'علی احمدی',time:nowTime()}); }
+function evaluationLargestGap() {
+  return S.evaluationCycle.kpis.map(kpi => ({kpi,gap:Math.abs(Number(kpi.selfScore) - Number(kpi.managerScore))})).sort((a, b) => b.gap - a.gap)[0];
+}
+
+function openEvaluationGapComment(anchor) {
+  const gap = evaluationLargestGap();
+  if (!gap) return;
+  pvOpenFormDialog(anchor, 'ثبت شواهد برای اختلاف امتیاز', [
+    {name:'evidence',label:'شواهد و توضیح مدیر',type:'textarea',value:gap.kpi.evidence,rows:3,required:true},
+  ], data => {
+    gap.kpi.evidence = data.evidence.trim();
+    evaluationHistory(`ثبت شواهد برای اختلاف امتیاز ${gap.kpi.title}`);
+    renderEvaluationView();
+    pop.close();
+  }, 300);
+}
 
 function openEvaluationKpiEditor(kpi, anchor) {
   if (S.evaluationCycle.status === 'approved') return;
@@ -79,9 +95,10 @@ function openTrainingPlan(anchor) {
 function renderEvaluationView() {
   const root = q('#evaluation-root');
   if (!root) return;
-  const cycle = S.evaluationCycle, total = evaluationWeightedTotal(), editable = cycle.status !== 'approved';
+  const cycle = S.evaluationCycle, total = evaluationWeightedTotal(), editable = cycle.status !== 'approved', gap = evaluationLargestGap();
   root.innerHTML = `<div class="evaluation-head"><div><h2>کارت ارزیابی عملکرد</h2><p>${esc(cycle.employeeName)} · ${esc(cycle.employeeId)} · ${esc(cycle.period)}</p></div><span class="evaluation-state ${editable ? 'draft' : 'approved'}">${editable ? 'در حال ارزیابی' : 'تایید و قفل‌شده'}</span></div>
     <div class="evaluation-summary"><div><b>${toP(total).replace('.', '٫')}</b><span>نتیجه وزنی</span></div><div><b>${evaluationGrade(total)}</b><span>درجه عملکرد</span></div><div><b>${toP(evaluationWeightsTotal())}٪</b><span>مجموع وزن‌ها</span></div><div><b>${toP(cycle.training.length)}</b><span>اقدام توسعه</span></div></div>
+    <div class="evaluation-gap"><div><strong>بیشترین اختلاف خودارزیابی و مدیر: ${esc(gap.kpi.title)}</strong><span>خودارزیابی ${toP(gap.kpi.selfScore)} · مدیر ${toP(gap.kpi.managerScore)} · اختلاف ${toP(gap.gap)}</span></div><button class="tb-btn tb-btn-ghost" data-evaluation-gap-comment>ثبت شواهد</button></div>
     <section class="evaluation-section"><div class="evaluation-section-head"><h3>شاخص‌ها و شواهد</h3><div><button class="tb-btn tb-btn-ghost" data-evaluation-add-kpi ${!editable ? 'disabled' : ''}>افزودن شاخص</button><button class="tb-btn tb-btn-primary" data-evaluation-approve ${!editable ? 'disabled' : ''}>تایید نتیجه</button><button class="tb-btn tb-btn-ghost" data-evaluation-export>خروجی CSV</button></div></div><div class="evaluation-scorecard"><div class="evaluation-row evaluation-row-head"><span>شاخص</span><span>وزن</span><span>هدف/تحقق</span><span>خودارزیابی</span><span>مدیر</span><span>سهم</span><span>شواهد</span><span></span></div>${cycle.kpis.map(kpi => `<div class="evaluation-row"><strong>${esc(kpi.title)}</strong><span>${toP(kpi.weight)}٪</span><span>${toP(kpi.actual)} / ${toP(kpi.target)}</span><span>${toP(kpi.selfScore)}</span><span>${toP(kpi.managerScore)}</span><b>${toP(evaluationContribution(kpi)).replace('.', '٫')}</b><small>${esc(kpi.evidence || '—')}</small><button class="tb-btn tb-btn-ghost" data-evaluation-edit-kpi="${kpi.id}" ${!editable ? 'disabled' : ''}>ویرایش</button></div>`).join('')}</div></section>
     <section class="evaluation-section"><div class="evaluation-section-head"><h3>برنامه آموزش و توسعه</h3><button class="tb-btn tb-btn-primary" data-evaluation-training>ثبت اقدام توسعه</button></div>${cycle.training.length ? cycle.training.map(item => `<div class="evaluation-training"><strong>${esc(item.course)}</strong><span>شاخص: ${esc(item.title)} · مسئول: ${esc(item.owner)} · مهلت: ${esc(item.dueDate)}</span></div>`).join('') : '<p class="evaluation-empty">اقدامی برای توسعه ثبت نشده است.</p>'}</section>
     <section class="evaluation-section"><h3>سابقه ارزیابی</h3><ol class="evaluation-history">${cycle.history.map(event => `<li><strong>${esc(event.label)}</strong><small>${esc(event.actor)} · ${esc(event.time)}</small></li>`).join('')}</ol></section>`;

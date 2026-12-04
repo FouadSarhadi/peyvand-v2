@@ -695,9 +695,15 @@ async function checkPerformanceEvaluation() {
   click(document, '.pv-nav-item[data-view="evaluation-view"]');
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.ok(document.querySelector('#evaluation-root .evaluation-scorecard'));
+  assert.ok(document.querySelector('.evaluation-gap')?.textContent.includes('کیفیت مستندسازی'), 'largest evaluation gap was not identified');
+  click(document, '[data-evaluation-gap-comment]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('evidence').value = 'بازخورد مدیر درباره کیفیت مستندسازی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.evaluation-scorecard')?.textContent.includes('بازخورد مدیر درباره کیفیت مستندسازی'), 'evaluation evidence comment was not saved');
 
   click(document, '[data-evaluation-edit-kpi="kpi-1"]');
-  let form = document.querySelector('.pv-form-dialog');
+  form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('weight').value = '40';
   form.elements.namedItem('managerScore').value = '95';
   submitDialogForm(form);

@@ -1,4 +1,6 @@
 function handleEvaluationClick(e) {
+  const gapComment = e.target.closest('[data-evaluation-gap-comment]');
+  if (gapComment) { e.stopPropagation(); openEvaluationGapComment(gapComment); return true; }
   const edit = e.target.closest('[data-evaluation-edit-kpi]');
   if (edit && !edit.disabled) { e.stopPropagation(); const kpi = S.evaluationCycle.kpis.find(item => item.id === edit.dataset.evaluationEditKpi); if (kpi) openEvaluationKpiEditor(kpi, edit); return true; }
   const add = e.target.closest('[data-evaluation-add-kpi]');

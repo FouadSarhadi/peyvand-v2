@@ -9,6 +9,10 @@
 .evaluation-summary>div{padding:10px 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--glass-tint-38);text-align:center}
 .evaluation-summary b{display:block;color:var(--c-teal-deep);font-size:18px}
 .evaluation-summary span{display:block;color:var(--c-text-3);font-size:9px;margin-top:4px}
+.evaluation-gap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1px solid rgba(251,146,60,.3);border-radius:var(--r-md);background:rgba(251,146,60,.08);font-size:10.5px}
+.evaluation-gap>div{display:flex;flex-direction:column;gap:4px}
+.evaluation-gap strong{color:var(--c-warm)}
+.evaluation-gap span{color:var(--c-text-3)}
 .evaluation-section{border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--glass-tint-52);padding:11px}
 .evaluation-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .evaluation-section-head>div{display:flex;gap:6px;flex-wrap:wrap}
