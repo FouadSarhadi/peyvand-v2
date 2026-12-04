@@ -1,4 +1,8 @@
 function handleCustomerClick(e) {
+  const create = e.target.closest('[data-customer-new]');
+  if (create) { e.stopPropagation(); openCustomerCreate(create); return true; }
+  const merge = e.target.closest('[data-customer-merge]');
+  if (merge) { e.stopPropagation(); mergeCustomerDuplicate(); return true; }
   const select = e.target.closest('[data-customer-select]');
   if (select) { e.stopPropagation(); S.crmSelectedCustomerId = select.dataset.customerSelect; S.crmSelectedOpportunityId = crmSelectedOpportunity()?.id; renderCustomerView(); return true; }
   const followUp = e.target.closest('[data-customer-follow-up]');

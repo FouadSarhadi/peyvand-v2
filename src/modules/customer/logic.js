@@ -15,6 +15,7 @@ S.crmCustomers = [
 ];
 S.crmSelectedCustomerId = 'avin';
 S.crmSelectedOpportunityId = 'opp-avin-1';
+S.crmPendingDuplicate = null;
 
 function crmSelectedCustomer() { return S.crmCustomers.find(customer => customer.id === S.crmSelectedCustomerId) || S.crmCustomers[0]; }
 function crmSelectedOpportunity(customer = crmSelectedCustomer()) { return customer.opportunities.find(opportunity => opportunity.id === S.crmSelectedOpportunityId) || customer.opportunities[0]; }
@@ -42,6 +43,43 @@ function crmMetrics(customer = crmSelectedCustomer()) {
   };
 }
 function crmAddActivity(customer, label) { customer.activities.unshift({label,actor:'علی احمدی',time:nowTime()}); }
+
+function openCustomerCreate(anchor) {
+  pvOpenFormDialog(anchor, 'ثبت مشتری جدید', [
+    {name:'name',label:'نام مشتری یا سازمان',type:'text',required:true},
+    {name:'representative',label:'نماینده',type:'text',required:true},
+    {name:'contact',label:'شماره تماس',type:'text',required:true},
+    {name:'owner',label:'مسئول مشتری',type:'select',value:'علی رضایی',options:['علی رضایی','مریم حسینی','حسین محمدی']},
+  ], data => {
+    const name = normSearch(data.name), contact = normSearch(data.contact);
+    const duplicate = S.crmCustomers.find(customer => normSearch(customer.name) === name || normSearch(customer.contact) === contact);
+    if (duplicate) {
+      S.crmPendingDuplicate = {data,duplicateId:duplicate.id};
+      pop.open(anchor, 'مشتری تکراری', `<p class="customer-duplicate">مشتری «${esc(duplicate.name)}» با همین نام یا شماره تماس قبلاً ثبت شده است. برای حفظ یکپارچگی، رکورد را با مشتری موجود ادغام کنید.</p><button type="button" class="tb-btn tb-btn-primary" data-customer-merge="${duplicate.id}">ادغام با مشتری موجود</button>`, 300);
+      return;
+    }
+    const id = `customer-${Date.now()}`;
+    S.crmCustomers.push({id,name:data.name.trim(),type:'سازمانی',representative:data.representative.trim(),contact:data.contact.trim(),owner:data.owner,opportunities:[],contracts:[],tickets:[],activities:[{label:'ثبت مشتری جدید',actor:data.owner,time:nowTime()}]});
+    S.crmSelectedCustomerId = id;
+    S.crmSelectedOpportunityId = null;
+    renderCustomerView();
+    pop.close();
+  }, 300);
+}
+
+function mergeCustomerDuplicate() {
+  const pending = S.crmPendingDuplicate;
+  if (!pending) return;
+  const customer = S.crmCustomers.find(item => item.id === pending.duplicateId);
+  if (customer) {
+    crmAddActivity(customer, 'ادغام رکورد تکراری و به‌روزرسانی اطلاعات');
+    S.crmSelectedCustomerId = customer.id;
+    S.crmSelectedOpportunityId = customer.opportunities[0]?.id || null;
+    S.crmPendingDuplicate = null;
+    renderCustomerView();
+    pop.close();
+  }
+}
 
 function openCustomerFollowUp(anchor) {
   const customer = crmSelectedCustomer(), opportunity = crmSelectedOpportunity(customer);
@@ -126,7 +164,7 @@ function renderCustomerView() {
   if (!root) return;
   const customer = crmSelectedCustomer(), opportunity = crmSelectedOpportunity(customer), contract = crmContract(customer), metrics = crmMetrics(customer);
   root.innerHTML = `<div class="customer-layout"><aside class="customer-list"><div class="customer-list-title">مشتریان</div>${S.crmCustomers.map(item => `<button type="button" class="customer-list-row ${item.id === customer.id ? 'active' : ''}" data-customer-select="${item.id}"><strong>${esc(item.name)}</strong><span>${esc(item.representative)}</span></button>`).join('')}</aside>
-    <section class="customer-detail"><div class="customer-detail-head"><div><h2>${esc(customer.name)}</h2><p>${esc(customer.type)} · نماینده: ${esc(customer.representative)} · مالک: ${esc(customer.owner)}</p></div><button class="tb-btn tb-btn-ghost" data-customer-export>خروجی JSON</button></div>
+    <section class="customer-detail"><div class="customer-detail-head"><div><h2>${esc(customer.name)}</h2><p>${esc(customer.type)} · نماینده: ${esc(customer.representative)} · مالک: ${esc(customer.owner)}</p></div><div><button class="tb-btn tb-btn-ghost" data-customer-new>ثبت مشتری</button><button class="tb-btn tb-btn-ghost" data-customer-export>خروجی JSON</button></div></div>
       <div class="customer-metrics"><div><b>${toP(metrics.weighted)}</b><span>ارزش وزنی فرصت‌ها</span></div><div><b>${toP(metrics.signed)}</b><span>ارزش قراردادها</span></div><div><b>${toP(metrics.remaining)}</b><span>مانده پرداخت</span></div><div><b>${toP(metrics.tickets)}</b><span>تیکت باز</span></div></div>
       <div class="customer-follow-up"><div><strong>پیگیری بعدی</strong><span>${esc(opportunity.followUp?.date || '—')} · ${esc(opportunity.followUp?.owner || customer.owner)} · ${esc(opportunity.followUp?.note || 'بدون یادداشت')}</span></div><span class="customer-follow-up-state ${opportunity.followUp?.overdue ? 'overdue' : ''}">${opportunity.followUp?.overdue ? 'عقب‌افتاده' : 'برنامه‌ریزی‌شده'}</span><button class="tb-btn tb-btn-ghost" data-customer-follow-up>ویرایش پیگیری</button></div>
       <div class="customer-section"><div class="customer-section-head"><h3>فرصت فروش و اقلام</h3><button class="tb-btn tb-btn-primary" data-customer-add-line>افزودن قلم</button></div>
