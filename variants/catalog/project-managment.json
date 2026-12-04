@@ -1,11 +1,27 @@
 {
-  "module": "project",
-  "title": "سامانه مدیریت پروژه",
-  "options": { "mode": "kanban", "features": { "edit": true, "search": true, "priority": true, "assignee": true, "export": true } },
-  "navLabel": "مدیریت پروژه",
-  "guide": {
-    "title": "سامانه مدیریت پروژه",
-    "text": "پروژه‌ها، وظایف و مسئولیت‌ها را مدیریت کنید.\n• وظایف را بین ستون‌ها جابجا و ویرایش کنید.\n• بر اساس مسئول و اولویت فیلتر کنید.\n• نماهای کانبان، اسکرام، گانت و آبشاری را مقایسه کنید.",
-    "mascot": "v2-widgets-pics/project management-final.webp"
-  }
+  "initialView": "project-view",
+  "modules": [
+    {
+      "module": "project",
+      "title": "سامانه مدیریت پروژه",
+      "navLabel": "مدیریت پروژه",
+      "options": { "mode": "kanban", "features": { "edit": true, "search": true, "priority": true, "assignee": true, "export": true } },
+      "guide": {
+        "title": "سامانه مدیریت پروژه",
+        "text": "پروژه‌ها، وظایف و مسئولیت‌ها را مدیریت کنید.\n• وظایف را بین ستون‌ها جابجا و ویرایش کنید.\n• بر اساس مسئول و اولویت فیلتر کنید.\n• نماهای کانبان، اسکرام، گانت و آبشاری را مقایسه کنید.",
+        "mascot": "v2-widgets-pics/project management-final.webp"
+      }
+    },
+    {
+      "module": "portfolio",
+      "title": "فضای پروژه",
+      "navLabel": "فضای پروژه",
+      "options": {},
+      "guide": {
+        "title": "فضای پروژه",
+        "text": "پروژه‌های مستقل، اعضا، وظایف و وابستگی‌ها را مدیریت کنید.\n• مجوزهای اعضا را بررسی کنید.\n• وظایف و پیوست‌ها را ویرایش کنید.\n• سلامت و گزارش پروژه را مشاهده کنید.",
+        "mascot": "v2-widgets-pics/project management-final.webp"
+      }
+    }
+  ]
 }

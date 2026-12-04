@@ -79,6 +79,7 @@ const moduleAssertions = {
   'customer-view': document => assert.ok(document.querySelector('#customer-root .customer-layout')),
   'employee-view': document => assert.ok(document.querySelector('#employee-root .employee-layout')),
   'meeting-view': document => assert.ok(document.querySelector('#meeting-root .meeting-layout')),
+  'portfolio-view': document => assert.ok(document.querySelector('#portfolio-root .portfolio-layout')),
   'messenger-view': document => assert.ok(document.querySelectorAll('#chat-sidebar .chat-contact').length >= 2),
   'performance-view': document => assert.ok(document.querySelector('#performance-body .perf-hero')),
   'more-features-view': document => assert.ok(document.querySelectorAll('#more-features-view .feature-card').length > 0),
@@ -269,6 +270,9 @@ async function checkEntry(name, entry) {
   if (name === 'project-managment') {
     click(document, '#project-toolbar [data-mode="gantt"]');
     assert.ok(document.querySelectorAll('#project-board .project-gantt-row').length > 0, `${name}: gantt view failed`);
+    click(document, '.pv-nav-item[data-view="portfolio-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#portfolio-root')?.textContent.includes('اتوماسیون اداری پیوند'));
   }
 
   if (name === 'full') {
@@ -616,6 +620,73 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkProjectManagement() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/project-managment/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="portfolio-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#portfolio-root')?.textContent.includes('اتوماسیون اداری پیوند'));
+
+  click(document, '[data-portfolio-new-project]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('name').value = 'پروژه آزمایشی مستقل';
+  form.elements.namedItem('manager').value = 'علی احمدی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.portfolio-detail-head')?.textContent.includes('پروژه آزمایشی مستقل'));
+
+  click(document, '[data-portfolio-new-task]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('title').value = 'پیش‌نیاز طراحی';
+  submitDialogForm(form);
+  click(document, '[data-portfolio-new-task]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('title').value = 'وظیفه وابسته به طراحی';
+  form.elements.namedItem('dependency').value = [...form.elements.namedItem('dependency').options].find(option => option.textContent.includes('پیش‌نیاز طراحی'))?.value;
+  submitDialogForm(form);
+  click(document, '[data-portfolio-edit-task]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('progress').value = '100';
+  submitDialogForm(form);
+  assert.ok(form.querySelector('.pv-form-error')?.textContent.includes('باید تکمیل شود'), 'dependency completion warning missing');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+
+  const predecessor = [...document.querySelectorAll('[data-portfolio-task]')].find(button => button.textContent.includes('پیش‌نیاز طراحی'));
+  predecessor.click();
+  click(document, '[data-portfolio-edit-task]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('progress').value = '100';
+  submitDialogForm(form);
+  const dependent = [...document.querySelectorAll('[data-portfolio-task]')].find(button => button.textContent.includes('وظیفه وابسته به طراحی'));
+  dependent.click();
+  click(document, '[data-portfolio-edit-task]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('progress').value = '100';
+  form.elements.namedItem('attachment').value = 'design-final.pdf';
+  form.elements.namedItem('contact').value = 'تماس با تیم فنی و تایید طراحی';
+  form.elements.namedItem('rating').value = '4';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.portfolio-task-summary')?.textContent.includes('design-final.pdf'), 'task attachment was not saved');
+  assert.ok(document.querySelector('.portfolio-task-summary')?.textContent.includes('۴ از ۵'), 'task rating was not saved');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-portfolio-export]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('وظیفه وابسته به طراحی'), 'project report export failed');
+
+  const projectOne = document.querySelector('[data-portfolio-select="project-1"]');
+  projectOne.click();
+  const role = document.querySelector('[data-portfolio-role]');
+  role.value = 'member';
+  role.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  const restrictedTask = document.querySelector('[data-portfolio-task="task-2"]');
+  restrictedTask.click();
+  click(document, '[data-portfolio-edit-task]');
+  assert.ok(document.querySelector('.ui-popover')?.textContent.includes('فقط امکان مشاهده'), 'project member permission was not enforced');
+  assert.deepEqual(errors, [], `project management errors:\n${errors.join('\n')}`);
+  console.log('PASS: project workspaces, dependencies, permissions, and reports');
+}
+
 async function checkMeetings() {
   const errors = [], dom = loadDom(path.join(DIST, 'products/meeting-management-system/index.html'), errors);
   const { document } = dom.window;
@@ -868,6 +939,7 @@ async function checkBpms() {
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }
 
+await checkProjectManagement();
 await checkMeetings();
 await checkDocumentArchive();
 await checkPersonnel();
