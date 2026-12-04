@@ -58,7 +58,23 @@ function toggleDocumentLock(anchor, row) {
   renderInbox(S.inboxFolder);
 }
 
+function openDocumentRetention(anchor, row) {
+  if (!row) return;
+  pvOpenFormDialog(anchor, 'نگهداری و توقف قانونی', [
+    {name:'retentionUntil',label:'تاریخ پایان نگهداری',type:'text',value:row.retentionUntil || '۱۴۱۰/۰۱/۰۱',required:true},
+    {name:'legalHold',label:'توقف قانونی',type:'select',value:String(!!row.legalHold),options:[{value:'false',label:'خیر'},{value:'true',label:'بله'}]},
+    {name:'note',label:'دلیل یا یادداشت',type:'textarea',value:row.retentionNote || '',rows:2},
+  ], data => {
+    row.retentionUntil = data.retentionUntil.trim();
+    row.legalHold = data.legalHold === 'true';
+    row.retentionNote = data.note.trim();
+    renderInbox(S.inboxFolder);
+    pop.close();
+  }, 280);
+}
+
 function canDocumentAction(row, action) {
+  if (action === 'delete' && row.legalHold) return false;
   if (action === 'edit' && S.documentLocks[row.id] && S.documentLocks[row.id].ownerRole !== S.documentRole) return false;
   if (!row?.accessMatrix) return true;
   return row.accessMatrix[S.documentRole || 'manager']?.[action] !== false;

@@ -91,6 +91,12 @@ function handleInboxClick(e) {
     toggleDocumentLock(lockCurrent, inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId));
     return true;
   }
+  const retentionCurrent = e.target.closest('[data-inbox-retention-current]');
+  if (retentionCurrent) {
+    e.stopPropagation();
+    openDocumentRetention(retentionCurrent, inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId));
+    return true;
+  }
   const returnLoan = e.target.closest('[data-document-return]');
   if (returnLoan) {
     e.stopPropagation();

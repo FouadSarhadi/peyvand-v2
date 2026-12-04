@@ -943,6 +943,19 @@ async function checkDocumentArchive() {
   assert.ok(document.querySelector('.pv-form-dialog'), 'document loan did not close after return');
   document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
 
+  returnedRow.click();
+  click(document, '[data-inbox-retention-current]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('legalHold').value = 'true';
+  form.elements.namedItem('note').value = 'نگهداری برای بررسی حقوقی';
+  submitDialogForm(form);
+  const holdRow = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
+  assert.ok(holdRow.querySelector('.document-retention-badge'), 'legal hold badge missing');
+  holdRow.querySelector('.inbox-row-check').checked = true;
+  click(document, '[data-inbox-action="delete"]');
+  assert.ok(document.querySelector('.ui-popover')?.textContent.includes('مجوز'), 'legal hold did not block deletion');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+
   const downloads = captureDownloads(dom);
   click(document, '[data-inbox-action="archive-report"]');
   assertDemoDisabled(document, downloads);
