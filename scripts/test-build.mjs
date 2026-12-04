@@ -76,6 +76,7 @@ const moduleAssertions = {
   },
   'workflow-view': document => assert.ok(document.querySelector('#wf-root .wf-canvas-wrap')),
   'process-view': document => assert.ok(document.querySelector('#process-root .process-layout')),
+  'customer-view': document => assert.ok(document.querySelector('#customer-root .customer-layout')),
   'messenger-view': document => assert.ok(document.querySelectorAll('#chat-sidebar .chat-contact').length >= 2),
   'performance-view': document => assert.ok(document.querySelector('#performance-body .perf-hero')),
   'more-features-view': document => assert.ok(document.querySelectorAll('#more-features-view .feature-card').length > 0),
@@ -153,6 +154,9 @@ async function checkEntry(name, entry) {
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#project-board')?.textContent.includes('سرنخ‌ها'));
     assert.ok(document.querySelector('#project-board')?.textContent.includes('شرکت آوین'));
+    click(document, '.pv-nav-item[data-view="customer-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#customer-root')?.textContent.includes('شرکت آوین'));
     click(document, '.pv-nav-item[data-view="inbox-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('شرکت آوین'));
@@ -604,6 +608,60 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkCrm() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/crm/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="customer-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#customer-root')?.textContent.includes('شرکت آوین'));
+  click(document, '[data-customer-add-line]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('product').value = 'سرویس ابری';
+  form.elements.namedItem('quantity').value = '2';
+  form.elements.namedItem('unitPrice').value = '100';
+  form.elements.namedItem('discount').value = '20';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.customer-lines')?.textContent.includes('۱۸۰'), 'CRM line-total calculation failed');
+  assert.ok(document.querySelector('.customer-totals')?.textContent.includes('۴۸۰'), 'CRM opportunity total did not update');
+
+  const stage = document.querySelector('[data-customer-stage]');
+  stage.value = 'contract';
+  stage.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.ok(document.querySelector('.customer-totals')?.textContent.includes('۴۸۰'), 'CRM weighted contract value failed');
+  assert.ok(document.querySelector('.customer-contract-note')?.textContent.includes('مانده'), 'CRM contract was not created');
+
+  click(document, '[data-customer-payment]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('amount').value = '50';
+  form.elements.namedItem('method').value = 'واریز نقدی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.customer-contract-note')?.textContent.includes('۳۳۰'), 'CRM remaining balance calculation failed');
+
+  click(document, '[data-customer-ticket]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('subject').value = 'درخواست آموزش تیم فروش';
+  form.elements.namedItem('priority').value = 'مهم';
+  form.elements.namedItem('description').value = 'نیاز به جلسه آموزش برای کاربران جدید';
+  submitDialogForm(form);
+  const newTicket = [...document.querySelectorAll('.customer-ticket')].find(ticket => ticket.textContent.includes('درخواست آموزش تیم فروش'));
+  assert.ok(newTicket, 'CRM ticket creation failed');
+  newTicket.querySelector('[data-customer-respond-ticket]').click();
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'جلسه آموزش برای فردا تنظیم شد.';
+  submitDialogForm(form);
+  const answeredTicket = [...document.querySelectorAll('.customer-ticket')].find(ticket => ticket.textContent.includes('درخواست آموزش تیم فروش'));
+  answeredTicket.querySelector('[data-customer-close-ticket]').click();
+  assert.ok([...document.querySelectorAll('.customer-ticket')].some(ticket => ticket.textContent.includes('درخواست آموزش تیم فروش') && ticket.textContent.includes('بسته')), 'CRM ticket close failed');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-customer-export]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('avin') && exported.includes('weighted') && exported.includes('480'), 'CRM customer export failed');
+  assert.deepEqual(errors, [], `CRM errors:\n${errors.join('\n')}`);
+  console.log('PASS: CRM Customer360, financials, payments, and tickets');
+}
+
 async function checkBpms() {
   const errors = [], dom = loadDom(path.join(DIST, 'products/bpms/index.html'), errors);
   const { document } = dom.window;
@@ -651,6 +709,7 @@ async function checkBpms() {
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }
 
+await checkCrm();
 await checkBpms();
 await checkOfficeAutomation();
 await checkExpansion();

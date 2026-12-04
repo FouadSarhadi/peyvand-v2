@@ -43,7 +43,7 @@ const KANBAN_INITIAL_HTML = q('#view-tpl-project-view')?.content?.querySelector(
 const PROJECT_KANBAN_VARIANTS = {
   crm: `
     <div class="kanban-col" data-status="todo"><div class="kanban-col-title">سرنخ‌ها</div><div class="kanban-cards">
-      <div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>شرکت آوین</b><div class="tag-row"><span class="meta-chip">مسئول: علی رضایی</span><span class="meta-chip-teal">ارزش: ۴۵۰ میلیون</span></div></div>
+      <div class="kanban-card" draggable="true" data-customer-id="avin"><div class="card-label label-design"></div><b>شرکت آوین</b><div class="tag-row"><span class="meta-chip">مسئول: علی رضایی</span><span class="meta-chip-teal">ارزش: ۴۵۰ میلیون</span></div></div>
       <div class="kanban-card" draggable="true"><div class="card-label label-design"></div><b>فروشگاه نگاه</b><div class="tag-row"><span class="meta-chip">مسئول: مریم حسینی</span><span class="meta-chip-teal">ارزش: ۲۸۰ میلیون</span></div></div>
     </div></div>
     <div class="kanban-col" data-status="doing"><div class="kanban-col-title">مذاکره و پیگیری</div><div class="kanban-cards">
