@@ -950,8 +950,16 @@ async function checkCrm() {
   click(document, '.pv-nav-item[data-view="customer-view"]');
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.ok(document.querySelector('#customer-root')?.textContent.includes('شرکت آوین'));
-  click(document, '[data-customer-add-line]');
+  click(document, '[data-customer-follow-up]');
   let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('date').value = '۱۴۰۴/۱۰/۰۱';
+  form.elements.namedItem('note').value = 'تماس برای تایید جلسه';
+  form.elements.namedItem('overdue').value = 'true';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.customer-follow-up')?.textContent.includes('عقب‌افتاده'), 'CRM follow-up overdue state failed');
+  assert.ok(document.querySelector('.customer-follow-up')?.textContent.includes('تماس برای تایید جلسه'), 'CRM follow-up activity was not saved');
+  click(document, '[data-customer-add-line]');
+  form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('product').value = 'سرویس ابری';
   form.elements.namedItem('quantity').value = '2';
   form.elements.namedItem('unitPrice').value = '100';

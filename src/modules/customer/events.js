@@ -1,6 +1,8 @@
 function handleCustomerClick(e) {
   const select = e.target.closest('[data-customer-select]');
   if (select) { e.stopPropagation(); S.crmSelectedCustomerId = select.dataset.customerSelect; S.crmSelectedOpportunityId = crmSelectedOpportunity()?.id; renderCustomerView(); return true; }
+  const followUp = e.target.closest('[data-customer-follow-up]');
+  if (followUp) { e.stopPropagation(); openCustomerFollowUp(followUp); return true; }
   const addLine = e.target.closest('[data-customer-add-line]');
   if (addLine) { e.stopPropagation(); openCustomerLine(addLine); return true; }
   const payment = e.target.closest('[data-customer-payment]');
