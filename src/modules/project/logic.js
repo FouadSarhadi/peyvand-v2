@@ -68,7 +68,97 @@ const PROJECT_KANBAN_VARIANTS = {
 function initialProjectKanbanHtml() {
   return PROJECT_KANBAN_VARIANTS[PV_MODULE_META['project-view'].options?.dataSet] || KANBAN_INITIAL_HTML;
 }
+S.projectQuery = '';
+S.projectPriority = '';
+S.projectAssignee = '';
 const projectBoards = {}; // هر حالت بورد؛ تغییرات (افزودن/حذف/جابجایی) تا رفرش صفحه حفظ می‌شود
+
+function initProjectFilters() {
+  const board = q('#project-board');
+  if (!board || q('#project-filter-bar')) return;
+  const features = pvFeatures('project-view', { search:true, priority:true, assignee:true, edit:true, export:true });
+  const bar = document.createElement('div');
+  bar.id = 'project-filter-bar';
+  bar.className = 'project-filter-bar';
+  bar.innerHTML = `
+    <label class="project-filter-search"><svg class="icon"><use href="#icon-search"/></svg><input type="search" data-project-query placeholder="جستجو در وظایف…" aria-label="جستجو در وظایف"></label>
+    <label class="project-filter-label">اولویت<select data-project-priority aria-label="فیلتر اولویت"><option value="">همه</option><option>کم</option><option>معمولی</option><option>مهم</option><option>فوری</option></select></label>
+    <label class="project-filter-label">مسئول<select data-project-assignee aria-label="فیلتر مسئول"><option value="">همه</option>${STAFF_CONTACTS.map(([name]) => `<option value="${esc(name)}">${esc(name)}</option>`).join('')}</select></label>
+    <button type="button" class="tb-btn tb-btn-ghost" data-project-filter-reset>پاک کردن فیلتر</button>
+    <button type="button" class="tb-btn tb-btn-ghost" data-project-export>خروجی CSV</button>`;
+  bar.querySelector('.project-filter-search').style.display = features.search === false ? 'none' : '';
+  bar.querySelector('[data-project-priority]').parentElement.style.display = features.priority === false ? 'none' : '';
+  bar.querySelector('[data-project-assignee]').parentElement.style.display = features.assignee === false ? 'none' : '';
+  bar.querySelector('[data-project-export]').style.display = features.export === false ? 'none' : '';
+  board.parentNode.insertBefore(bar, board);
+}
+
+function applyProjectFilters() {
+  const query = normSearch(S.projectQuery);
+  qq('#project-board .kanban-card, #project-board .project-scrum-card, #project-board .project-gantt-row, #project-board .project-waterfall-step').forEach(card => {
+    const text = normSearch(card.textContent);
+    const priority = card.dataset.priority || '';
+    const assignee = card.dataset.assignee || '';
+    const matchesQuery = !query || text.includes(query);
+    const matchesPriority = !S.projectPriority || priority === S.projectPriority;
+    const matchesAssignee = !S.projectAssignee || assignee === S.projectAssignee;
+    card.style.display = matchesQuery && matchesPriority && matchesAssignee ? '' : 'none';
+  });
+  if (S.projectMode === 'waterfall') layoutWaterfall();
+}
+
+function openProjectTaskEditor(card) {
+  if (pvFeatures('project-view', { edit:true }).edit === false) return;
+  const title = card.querySelector('b')?.textContent?.trim() || '';
+  const meta = card.querySelector('.meta-chip')?.textContent || '';
+  const assignee = card.dataset.assignee || meta.replace(/^مسئول:\s*/, '').trim();
+  const deadline = card.dataset.deadline || card.querySelector('.meta-chip-teal')?.textContent?.replace(/^تحویل:\s*/, '').trim() || '';
+  const priority = card.dataset.priority || 'معمولی';
+  pvOpenFormDialog(card, 'ویرایش وظیفه', [
+    { name:'title', label:'عنوان وظیفه', type:'text', value:title, required:true },
+    { name:'assignee', label:'مسئول', type:'select', value:assignee, options:STAFF_CONTACTS.map(([name]) => name), required:true },
+    { name:'deadline', label:'مهلت', type:'text', value:deadline, datepicker:true, placeholder:'مثلاً ۱۴۰۵/۰۴/۱۵' },
+    { name:'priority', label:'اولویت', type:'select', value:priority, options:['کم','معمولی','مهم','فوری'] },
+  ], data => {
+    card.querySelector('b').textContent = data.title;
+    card.dataset.assignee = data.assignee;
+    card.dataset.deadline = data.deadline;
+    card.dataset.priority = data.priority;
+    const chip = card.querySelector('.meta-chip');
+    if (chip) chip.textContent = `مسئول: ${data.assignee}`;
+    const deadlineChip = card.querySelector('.meta-chip-teal');
+    if (deadlineChip && data.deadline) deadlineChip.textContent = `تحویل: ${data.deadline}`;
+    applyProjectFilters();
+    buildSearchIndex();
+    pop.close();
+  }, 270);
+}
+
+function selectProjectMethod(method, anchor) {
+  const descriptions = {
+    PRINCE2:'کنترل مرحله‌ای، مستندسازی و تاییدیه‌های مدیریتی برای پروژه‌های رسمی.',
+    XP:'توسعه تکراری، بازخورد سریع و بهبود مستمر برای تیم‌های فنی.',
+    Lean:'کاهش اتلاف و تمرکز بر ارزش، جریان کار و بهبود مستمر.',
+    SAFe:'هماهنگی تیم‌های بزرگ و برنامه‌ریزی چندسطحی در سازمان.',
+    'Critical Path':'تحلیل مسیر بحرانی و مدیریت وابستگی‌های زمان‌بندی.',
+  };
+  pop.open(anchor, method, `<p style="font-size:12px;line-height:1.8;color:var(--c-text-2)">${descriptions[method] || 'روش مدیریت پروژه برای برنامه‌ریزی و پیگیری تیم.'}</p><p style="font-size:11px;color:var(--c-text-3)">این روش در دمو به عنوان نمای مکمل کنار کانبان، اسکرام، گانت و آبشاری ارائه می‌شود.</p>`, 280);
+}
+
+function exportProjectTasks() {
+  if (pvFeatures('project-view', { export:true }).export === false) return;
+  const rows = qq('#project-board .kanban-card, #project-board .project-scrum-card').filter(card => card.style.display !== 'none').map(card => ({
+    title: card.querySelector('b')?.textContent?.trim() || '',
+    assignee: card.dataset.assignee || card.querySelector('.meta-chip')?.textContent || '',
+    deadline: card.dataset.deadline || card.querySelector('.meta-chip-teal')?.textContent || '',
+    priority: card.dataset.priority || 'معمولی',
+  }));
+  pvDownloadCsv(`project-${S.projectMode}.csv`, rows, [
+    { key:'title', label:'وظیفه' }, { key:'assignee', label:'مسئول' },
+    { key:'deadline', label:'مهلت' }, { key:'priority', label:'اولویت' },
+  ]);
+}
+
 
 function renderProjectMode(mode) {
   const board = q('#project-board');
@@ -99,6 +189,18 @@ function addCloseBtn(el, onRemove) {
   const old = el.querySelector('.project-card-close'); if (old) old.remove();
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'project-card-close'; btn.setAttribute('aria-label','حذف'); btn.textContent = '×';
   btn.addEventListener('click', e => { e.stopPropagation(); onRemove(); });
+  el.appendChild(btn);
+}
+
+function addEditBtn(el) {
+  if (!el || el.querySelector('.project-card-edit')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'project-card-edit';
+  btn.setAttribute('aria-label', 'ویرایش'); btn.textContent = '✎';
+  btn.addEventListener('click', event => {
+    event.stopPropagation();
+    openProjectTaskEditor(el);
+  });
   el.appendChild(btn);
 }
 
@@ -156,12 +258,14 @@ function decorateProjectCards(board, mode) {
     qq('.kanban-card', board).forEach(card => {
       if (!card.id) card.id = 'kb-' + Math.random().toString(36).slice(2);
       addCloseBtn(card, () => card.remove());
+      if (pvFeatures('project-view', { edit:true }).edit !== false) addEditBtn(card);
       addMoveControls(card);
     });
   } else if (mode === 'scrum') {
     qq('.project-scrum-card', board).forEach(card => {
       if (!card.id) card.id = 'sc-' + Math.random().toString(36).slice(2);
       addCloseBtn(card, () => card.remove());
+      if (pvFeatures('project-view', { edit:true }).edit !== false) addEditBtn(card);
       addMoveControls(card);
     });
   } else if (mode === 'gantt') {
@@ -169,6 +273,7 @@ function decorateProjectCards(board, mode) {
   } else if (mode === 'waterfall') {
     qq('.project-waterfall-step', board).forEach(step => addCloseBtn(step, () => { step.remove(); layoutWaterfall(); }));
   }
+  applyProjectFilters();
 }
 
 function attachGanttInteractions(board) {

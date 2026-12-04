@@ -87,3 +87,11 @@
 
 /* @pv-order: 470 */
 .chat-send-btn svg.icon{width:16px;height:16px}
+
+/* @pv-order: 900 */
+.chat-search-result{padding:8px 0;border-bottom:1px solid var(--c-border);font-size:11px}
+.chat-search-result:last-child{border-bottom:none}
+.chat-search-result strong{display:block;color:var(--c-teal-deep);margin-bottom:4px}
+.chat-search-result p{margin:0;color:var(--c-text-2);white-space:pre-wrap}
+.chat-search-result small{display:block;color:var(--c-text-3);margin-top:4px;font-size:10px}
+.chat-search-empty{text-align:center;color:var(--c-text-3);font-size:11px;padding:12px}

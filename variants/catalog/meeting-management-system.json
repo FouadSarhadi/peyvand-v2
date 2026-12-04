@@ -24,6 +24,17 @@
       }
     },
     {
+      "module": "inbox",
+      "title": "دستور و صورتجلسه‌ها",
+      "navLabel": "دستور و صورتجلسه‌ها",
+      "options": { "dataSet": "meeting", "folder": "agenda", "features": { "create": true, "search": true, "sort": true, "pagination": true, "readUnread": true, "export": true } },
+      "guide": {
+        "title": "دستور و صورتجلسه‌ها",
+        "text": "دستور جلسه، مدعوین و صورتجلسه‌ها را در یک پرونده مدیریت کنید.\n• موضوع و زمان‌بندی جلسه را بررسی کنید.\n• حضور مدعوین را پیگیری کنید.\n• صورتجلسه و مصوبات را ثبت و جستجو کنید.",
+        "mascot": "v2-widgets-pics/document archive-final.webp"
+      }
+    },
+    {
       "module": "messenger",
       "title": "دستور و مدعوین",
       "navLabel": "دستور و مدعوین",

@@ -3,6 +3,7 @@ function searchMoreFeatures(add) {
 }
 
 registerPeyvandModule('more-features-view', {
+  mount: initMoreFeatures,
   search: searchMoreFeatures,
   handleClick: handleMoreFeaturesClick
 });

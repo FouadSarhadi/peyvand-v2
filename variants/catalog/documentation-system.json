@@ -1,11 +1,11 @@
 {
   "module": "inbox",
   "title": "سامانه آرشیو اسناد",
-  "options": { "dataSet": "dms", "folder": "archive" },
+  "options": { "dataSet": "dms", "folder": "archive", "display": { "pageSize": 6 }, "features": { "search": true, "sort": true, "pagination": true, "readUnread": true, "export": true, "create": true } },
   "navLabel": "آرشیو اسناد",
   "guide": {
     "title": "سامانه آرشیو اسناد",
-    "text": "اسناد و نامه‌های بایگانی‌شده را در یک ساختار طبقه‌بندی‌شده بررسی کنید.\n• جزئیات و کد هر سند را باز کنید.\n• سند جدید را با طبقه‌بندی و سطح دسترسی ثبت کنید.\n• بین پوشه‌های دریافتی، ارسالی، حذف‌شده و آرشیو جابجا شوید.",
+    "text": "اسناد و نامه‌های بایگانی‌شده را در یک ساختار طبقه‌بندی‌شده بررسی کنید.\n• جزئیات و کد هر سند را باز کنید.\n• سند جدید را با طبقه‌بندی و سطح دسترسی ثبت کنید.\n• جستجو، مرتب‌سازی، صفحه‌بندی و خروجی CSV را بررسی کنید.",
     "mascot": "v2-widgets-pics/document archive-final.webp"
   }
 }

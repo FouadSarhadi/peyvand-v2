@@ -11,11 +11,17 @@ function searchWorkflow(add) {
     ['استخدام', 'قرارداد', 'تعهدنامه', 'پرونده استخدام'].forEach(title => add(title, 'workflow-view', null, 'منابع انسانی'));
   } else if (preset === 'offboarding') {
     ['استعفا', 'بازنشستگی', 'تسویه', 'خروج از سازمان'].forEach(title => add(title, 'workflow-view', null, 'منابع انسانی'));
+  } else if (preset === 'warning') {
+    ['اخطار', 'تذکر', 'اقدام اصلاحی'].forEach(title => add(title, 'workflow-view', null, 'منابع انسانی'));
+  } else if (preset === 'retirement') {
+    ['بازنشستگی', 'پایان خدمت', 'تسویه'].forEach(title => add(title, 'workflow-view', null, 'منابع انسانی'));
+  } else if (preset === 'hse') {
+    ['HSE', 'بهداشت', 'ایمنی', 'ریسک'].forEach(title => add(title, 'workflow-view', null, 'منابع انسانی'));
   }
 }
 
 registerPeyvandModule('workflow-view', {
-  mount() { wfReset(PV_MODULE_META['workflow-view'].options?.preset || 'leave'); },
+  mount() { wfReset(PV_MODULE_META['workflow-view'].options?.preset || 'leave'); initWorkflowFeatures(); },
   search: searchWorkflow,
   handleClick: handleWorkflowClick
 });

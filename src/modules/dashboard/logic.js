@@ -182,4 +182,29 @@ function syncDashPerfHeight() {
   card.style.height = (!mobile && vis) ? (vis.offsetHeight + 'px') : '';
 }
 
+function openProfileAction(row) {
+  const text = row.textContent.trim();
+  if (text.includes('پروفایل')) {
+    pop.open(row, 'پروفایل من', '<div class="profile-detail"><strong>علی احمدی</strong><p>مدیر فنی · تیم توسعه</p><p>ali.ahmadi@example.test</p><p>دسترسی: مدیر محتوا و گردش‌کار</p></div>', 280);
+  } else if (text.includes('تنظیمات')) {
+    pvOpenFormDialog(row, 'تنظیمات پروفایل', [
+      { name:'name', label:'نام نمایشی', type:'text', value:'علی احمدی', required:true },
+      { name:'email', label:'ایمیل', type:'email', value:'ali.ahmadi@example.test', required:true },
+      { name:'notifications', label:'اعلان‌ها', type:'select', value:'true', options:[{value:'true',label:'فعال'},{value:'false',label:'غیرفعال'}] },
+    ], data => { S.profileSettings = data; pop.close(); }, 280);
+  } else if (text.includes('رمز')) {
+    pvOpenFormDialog(row, 'تغییر رمز عبور', [
+      { name:'password', label:'رمز جدید', type:'password', required:true },
+      { name:'confirm', label:'تکرار رمز', type:'password', required:true },
+    ], (data, form) => {
+      if (data.password !== data.confirm) { form.querySelector('.pv-form-error').textContent = 'رمزهای واردشده یکسان نیستند.'; return; }
+      pop.close();
+    }, 260);
+  } else if (text.includes('راهنما')) {
+    pop.open(row, 'راهنما و پشتیبانی', '<p style="font-size:12px;line-height:1.8">برای راهنمای محصولات و درخواست دمو با تیم پیوند تماس بگیرید.</p><a class="tb-btn tb-btn-primary" href="https://samatoos.ir/demo-request" target="_blank" rel="noopener">درخواست دمو</a>', 280);
+  } else if (text.includes('خروج')) {
+    pop.open(row, 'خروج از حساب', '<p style="font-size:12px;text-align:center">این یک دمو است؛ وضعیت خروج بدون تغییر در حساب واقعی نمایش داده می‌شود.</p>', 260);
+  }
+}
+
 // ─── FORM BUILDER ─────────────────────────────────────────────────────────────

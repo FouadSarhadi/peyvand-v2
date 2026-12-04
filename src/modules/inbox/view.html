@@ -10,6 +10,12 @@
             <button class="tb-btn tb-btn-ghost" data-inbox-action="more">+</button>
           </div>
         </div>
+        <div class="inbox-filter-bar">
+          <label class="inbox-search-label"><svg class="icon"><use href="#icon-search"/></svg><input type="search" data-inbox-query placeholder="جستجو در نامه‌ها و اسناد…" aria-label="جستجو"></label>
+          <label class="inbox-sort-label">مرتب‌سازی<select data-inbox-sort aria-label="مرتب‌سازی"><option value="date-desc">جدیدترین</option><option value="date-asc">قدیمی‌ترین</option><option value="sender">فرستنده</option><option value="subject">موضوع</option></select></label>
+          <button type="button" class="tb-btn tb-btn-ghost" data-inbox-action="read">خوانده‌نشده / خوانده</button>
+          <button type="button" class="tb-btn tb-btn-ghost" data-inbox-action="export">خروجی CSV</button>
+        </div>
         <div class="inbox-table-wrapper">
           <table class="inbox-table" id="inbox-table">
             <colgroup><col style="width:40px"><col style="width:42px"><col style="width:18%"><col style="width:18%"><col><col style="width:92px"><col style="width:50px"></colgroup>
@@ -24,12 +30,15 @@
           </label>
           <div class="inbox-mobile-cards" id="inbox-mobile-cards"></div>
         </div>
+        <div class="inbox-pagination" id="inbox-pagination" aria-label="صفحه‌بندی"></div>
         <div class="inbox-letter-view" id="inbox-letter-view">
           <div class="inbox-letter-topbar">
             <button class="inbox-letter-back-btn" id="inbox-letter-back">
               <svg class="icon"><use href="#icon-browser-back"></use></svg>
               برگشت
             </button>
+            <button type="button" class="tb-btn tb-btn-ghost" data-inbox-read-current aria-label="تغییر وضعیت خوانده">تغییر وضعیت خوانده</button>
+            <button type="button" class="tb-btn tb-btn-ghost" data-inbox-edit-current>ویرایش و نسخه جدید</button>
           </div>
           <div class="inbox-letter-scroll">
             <div class="inbox-letter-subject" id="inbox-letter-subject"></div>

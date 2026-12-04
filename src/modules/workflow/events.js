@@ -8,7 +8,18 @@ function handleWorkflowClick(e) {
   const wfStep=e.target.closest('[data-wf-step]');
   if(wfStep){const n=Number(wfStep.dataset.wfStep);if(wfStep.dataset.wfReset){wfReset(wfState.key);}else{wfState.step=n;wfRender();}return true;}
   const wfAction=e.target.closest('[data-wf-action]');
-  if(wfAction){wfReset(wfState.key);return true;}
+  if(wfAction){
+    e.stopPropagation();
+    const action=wfAction.dataset.wfAction;
+    if(action==='clone')wfCloneWorkflow(wfAction);
+    else if(action==='add-node')wfAddNode(wfAction);
+    else if(action==='validate')wfValidateWorkflow(wfAction);
+    else if(action==='export')wfExportWorkflow();
+    else wfReset(wfState.key);
+    return true;
+  }
+  const wfDelete=e.target.closest('[data-wf-delete-node]');
+  if(wfDelete){e.stopPropagation();wfDeleteNode(wfDelete.dataset.wfDeleteNode,wfDelete);return true;}
   const wfSamplesBtn=e.target.closest('[data-wf-samples-btn]');
   if(wfSamplesBtn){
     e.stopPropagation();

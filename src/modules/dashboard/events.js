@@ -33,7 +33,7 @@ function handleDashboardClick(e) {
   const profileRow = e.target.closest('.profile-popup-row');
   if (profileRow) {
     e.stopPropagation();
-    showDemoTip(e);
+    openProfileAction(profileRow);
     return true;
   }
   const desktopDismiss = e.target.closest('#desktop-hub-panel .notif-hub-item-dismiss');

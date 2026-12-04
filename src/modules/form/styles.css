@@ -123,3 +123,10 @@
 
 /* @pv-order: 426 */
 .window-shell.is-fs .form-field-card .field-input{width:80%;margin-inline-end:auto}
+
+/* @pv-order: 900 */
+.form-field-card{position:relative}
+.field-settings-btn{position:absolute;left:27px;top:4px;width:18px;height:18px;border:none;background:transparent;color:var(--c-text-3);cursor:pointer;font-size:12px;z-index:2}
+.field-settings-btn:hover{color:var(--c-teal-deep)}
+.form-validation-list{margin:0;padding:0 18px 0 0;font-size:11px;color:var(--c-urgent);line-height:1.8}
+.form-validation-message{margin:0 0 6px;font-size:11px;color:var(--c-text-2)}

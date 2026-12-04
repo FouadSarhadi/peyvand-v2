@@ -14,7 +14,7 @@ Current development is in `src/` and `scripts/build.mjs`.
 - `dist/` is generated output and must not be edited.
 - `scripts/migrate_from_monolith.py` is the one-time migration utility, not a normal build step.
 
-See [README.md](README.md) for commands and [AGENTS.md](AGENTS.md) for editing constraints.
+See [README.md](README.md) for commands, [AGENTS.md](AGENTS.md) for editing constraints, and [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md) for the chronological separation summary and important file map.
 
 ## Build pipeline
 
@@ -55,6 +55,10 @@ Source variants live in `variants/catalog/` for product demos and `variants/pres
 Contains the document, SVG sprite, window/browser chrome, sidebar frame, topbar frame, guide overlay, badges, and placeholders for selected module markup.
 
 Placeholders are replaced only at build time. The build fails if any `__PV_...__` placeholder remains.
+
+### `src/core/js/feature-utils.js`
+
+Shared expansion helpers: `pvFeatures()` merges variant feature flags with defaults, `pvListState()` handles query/filter/sort/pagination, `pvPaginationHtml()` renders page controls, `pvOpenFormDialog()` builds validated forms, and `pvDownloadCsv()` / `pvDownloadText()` create client-side exports. Modules must read form fields through `form.elements.namedItem(...)`.
 
 ### `src/core/js/runtime.js`
 

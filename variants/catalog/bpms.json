@@ -16,10 +16,10 @@
       "module": "workflow",
       "title": "گردش‌کار BPMS",
       "navLabel": "طراحی فرآیند",
-      "options": { "preset": "purchase" },
+      "options": { "preset": "purchase", "features": { "clone": true, "addNode": true, "validate": true, "export": true } },
       "guide": {
         "title": "گردش‌کار و فرآیند",
-        "text": "مسیر یک درخواست را از ثبت تا تأیید و اطلاع‌رسانی بررسی کنید.\n• گره‌های بررسی و تصمیم را پیکربندی کنید.\n• شروط تأیید و رد را مشاهده کنید.\n• پیش‌نمایش فرآیند را مرور کنید.",
+        "text": "مسیر یک درخواست را از ثبت تا تأیید و اطلاع‌رسانی بررسی کنید.\n• گره‌های بررسی و تصمیم را پیکربندی کنید.\n• گره اضافه یا حذف کنید و فرآیند را اعتبارسنجی کنید.\n• کپی و خروجی JSON را بررسی کنید.",
         "mascot": "v2-widgets-pics/workflow automation-final.webp"
       }
     },

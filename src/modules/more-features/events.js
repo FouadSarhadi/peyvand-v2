@@ -1,9 +1,9 @@
 function handleMoreFeaturesClick(e) {
-  // ── More features connect buttons (demo only) ────────────────────────────
+  // ── More features connection and settings buttons ─────────────────────────
   const moreFeature = e.target.closest('[data-more-feature]');
   if (moreFeature) {
     e.stopPropagation();
-    showDemoTip(e);
+    openIntegrationSettings(moreFeature);
     return true;
   }
 return false;

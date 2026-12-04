@@ -4,6 +4,11 @@ const FORM_CATALOG = {
   mission:  {title:'فرم ماموریت اداری',   subtitle:'مقصد، زمان و هزینه ماموریت را مشخص کنید.',    slots:[{slot:'text',label:'مقصد'},{slot:'number',label:'مبلغ علی‌الحساب'},{slot:'date',label:'تاریخ رفت و برگشت'},{slot:'dropdown',label:'نوع ماموریت',options:['اداری','علمی','آموزشی','فروش و بازاریابی','پژوهشی']},{slot:'file',label:'ضمائم ماموریت',attach:'ضمائم_ماموریت_اداری.zip'}]},
   review:   {title:'فرم ارزیابی عملکرد', subtitle:'امتیاز، بازخورد و تأیید نهایی را ثبت کنید.',    slots:[{slot:'text',label:'نام کارمند'},{slot:'number',label:'امتیاز نهایی'},{slot:'date',label:'بازه ارزیابی'},{slot:'dropdown',label:'سطح عملکرد',options:['عالی','خوب','متوسط','ضعیف','نیازمند بهبود']},{slot:'file',label:'گزارش عملکرد',attach:'گزارش_ارزیابی_عملکرد.pdf'}]},
 support:  {title:'فرم درخواست پشتیبانی',subtitle:'مشکل فنی، اولویت و پیوست را ثبت کنید.',        slots:[{slot:'text',label:'موضوع مشکل'},{slot:'number',label:'شناسه کاربری'},{slot:'dropdown',label:'اولویت',options:['کم','متوسط','زیاد','بحرانی']},{slot:'date',label:'تاریخ بروز مشکل',single:true},{slot:'file',label:'اسکرین‌شات خطا',attach:'اسکرین‌شات_خطا.png'}]},
+  overtime: {title:'فرم اضافه‌کار',subtitle:'ساعت، تاریخ و علت اضافه‌کار را ثبت کنید.',slots:[{slot:'text',label:'نام کارمند',required:true},{slot:'number',label:'ساعت اضافه‌کار',required:true},{slot:'date',label:'تاریخ اضافه‌کار',single:true},{slot:'dropdown',label:'نوع اضافه‌کار',options:['عادی','تعطیل','اضطراری']},{slot:'file',label:'تاییدیه مدیر',attach:'تاییدیه_اضافه_کار.pdf'}]},
+  payroll: {title:'درخواست حقوق و مزایا',subtitle:'اطلاعات حقوق، مزایا و پیوست‌ها را بررسی کنید.',slots:[{slot:'text',label:'نام کارمند',required:true},{slot:'number',label:'مبلغ مورد نظر'},{slot:'date',label:'دوره حقوق',single:true},{slot:'dropdown',label:'نوع درخواست',options:['حقوق','پاداش','وام','مساعده','بیمه']},{slot:'file',label:'اسناد حقوق و مزایا',attach:'اسناد_حقوق_و_مزایا.pdf'}]},
+  warning: {title:'فرم اخطار و تذکر',subtitle:'شرح اخطار، سطح و اقدام اصلاحی را ثبت کنید.',slots:[{slot:'text',label:'نام کارمند',required:true},{slot:'number',label:'تعداد تکرار'},{slot:'date',label:'تاریخ اخطار',single:true},{slot:'dropdown',label:'سطح اخطار',options:['تذکر شفاهی','اخطار کتبی','اخطار جدی','تعلیق موقت']},{slot:'file',label:'مستندات اخطار',attach:'مستندات_اخطار.pdf'}]},
+  hse: {title:'فرم HSE و بهداشت',subtitle:'ریسک، محل و اقدام بهداشتی را ثبت کنید.',slots:[{slot:'text',label:'محل یا واحد',required:true},{slot:'number',label:'درجه ریسک'},{slot:'date',label:'تاریخ بررسی',single:true},{slot:'dropdown',label:'نوع مورد',options:['بهداشت','ایمنی','محیط زیست','آموزش HSE']},{slot:'file',label:'گزارش و تصاویر',attach:'گزارش_hse.pdf'}]},
+  training: {title:'برنامه آموزش و توسعه',subtitle:'دوره، ساعت و اقدام توسعه‌ای را ثبت کنید.',slots:[{slot:'text',label:'عنوان دوره',required:true},{slot:'number',label:'ساعت آموزش',required:true},{slot:'date',label:'بازه آموزش',single:true},{slot:'dropdown',label:'نوع دوره',options:['فنی','مدیریتی','ایمنی','رفتاری','آنلاین']},{slot:'file',label:'برنامه و گواهی',attach:'برنامه_آموزش.pdf'}]},
 };
 const TOOL_DEFS = [
   {type:'text',label:'فیلد متنی',icon:'icon-tool-text'},
@@ -58,7 +63,7 @@ function renderFormPaper() {
   const slotsHTML = tpl.slots.map(s => {
     const val = formState.slots[s.slot];
     const hint = SLOT_HINTS[s.slot] || 'برای ساخت فرم، از ابزارهای چپ موارد مورد نیاز را به فرم سمت راست بکشید';
-    const inner = val ? renderEditCard(s, val) : `<div class="form-slot" data-slot="${s.slot}" data-accept="${s.slot}" style="border-radius:14px"><div class="form-slot-label">${esc(s.label)}</div><div class="form-slot-placeholder">${hint}</div></div>`;
+    const inner = val ? renderEditCard(s, val) : `<div class="form-slot" data-slot="${s.slot}" data-accept="${s.slot}" style="border-radius:14px"><div class="form-slot-label">${esc(s.label)}${s.required?' *':''}</div><div class="form-slot-placeholder">${hint}</div></div>`;
     return `<div style="grid-column:span ${SPAN[s.slot]||2};display:grid">${inner}</div>`;
   }).join('');
   const guideBoxHTML = `<div class="form-guide-box" style="padding:12px 14px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2);border-radius:10px;text-align:center;font-size:11.5px;color:var(--c-teal-deep);font-weight:600">برای ساخت فرم، از ابزارهای چپ موارد مورد نیاز را به فرم سمت راست بکشید</div>`;
@@ -71,6 +76,7 @@ function renderEditCard(slotDef, current) {
   const type = current.type || slotDef.slot;
   const icon = `<svg class="icon" style="width:13px;height:13px"><use href="#${FIELD_ICONS[type]||'icon-tool-text'}"/></svg>`;
   const removeBtn = `<button type="button" class="remove-card-btn" data-form-remove="${slotDef.slot}">×</button>`;
+  const settingsBtn = `<button type="button" class="field-settings-btn" data-form-field-settings="${slotDef.slot}" title="تنظیمات فیلد">⚙</button>`;
   let body = '';
   if (type === 'dropdown') {
     const opts = current.options || slotDef.options || [];
@@ -85,9 +91,12 @@ function renderEditCard(slotDef, current) {
       ? `<input class="field-input" type="text" data-slot-val="${slotDef.slot}" data-jdp placeholder="${esc(slotDef.label)}" value="${esc(current.value||'')}" style="cursor:pointer">`
       : `<div class="field-date-range"><input class="field-input" type="text" data-slot-val="${slotDef.slot}" data-jdp placeholder="از تاریخ" value="${esc(current.value||'')}" style="cursor:pointer"><input class="field-input" type="text" data-slot-val2="${slotDef.slot}" data-jdp placeholder="تا تاریخ" value="${esc(current.value2||'')}" style="cursor:pointer"></div>`;
   } else {
-    body = `<input class="field-input" type="${type==='number'?'number':'text'}" data-slot-val="${slotDef.slot}" value="${esc(String(current.value||''))}" placeholder="${esc(slotDef.label)}">`;
+    const limits = type === 'number'
+      ? `${slotDef.min != null ? ` min="${esc(slotDef.min)}"` : ''}${slotDef.max != null ? ` max="${esc(slotDef.max)}"` : ''}`
+      : `${slotDef.min != null ? ` minlength="${esc(slotDef.min)}"` : ''}${slotDef.max != null ? ` maxlength="${esc(slotDef.max)}"` : ''}`;
+    body = `<input class="field-input" type="${type==='number'?'number':'text'}" data-slot-val="${slotDef.slot}" value="${esc(String(current.value||''))}" placeholder="${esc(slotDef.label)}"${limits}>`;
   }
-  return `<div class="form-slot has-card" data-slot="${slotDef.slot}" data-accept="${slotDef.slot}" style="border-radius:14px"><div class="form-field-card" draggable="true" data-tool="${type}" data-card-slot="${slotDef.slot}"><span class="chip-icon">${icon}</span><div class="field-editor">${body}</div>${removeBtn}</div></div>`;
+  return `<div class="form-slot has-card" data-slot="${slotDef.slot}" data-accept="${slotDef.slot}" style="border-radius:14px"><div class="form-field-card" draggable="true" data-tool="${type}" data-card-slot="${slotDef.slot}"><span class="chip-icon">${icon}</span><div class="field-editor">${body}</div>${settingsBtn}${removeBtn}</div></div>`;
 }
 
 function renderFormPreview(paper, tpl, stepper) {
@@ -120,7 +129,15 @@ function renderFormSuccess(paper) {
 }
 
 function handleFormAction(action) {
-  if (action === 'preview') { syncFormValues(); formState.step = 2; renderFormPaper(); }
+  if (action === 'preview') {
+    syncFormValues();
+    const missing = validateFormBuilder();
+    if (missing.length) {
+      pop.open(q('[data-form-action="preview"]'), 'فیلدهای الزامی', `<p class="form-validation-message">لطفاً این موارد را تکمیل کنید:</p><ul class="form-validation-list">${missing.map(label => `<li>${esc(label)}</li>`).join('')}</ul>`, 260);
+      return;
+    }
+    formState.step = 2; renderFormPaper();
+  }
   else if (action === 'edit') { formState.step = 1; renderFormPaper(); }
   else if (action === 'finish') {
     if (!isFormConfirmed()) { showFormConfirmTip(); return; }
@@ -169,6 +186,12 @@ function attachFormPaperEvents(paper) {
   paper.addEventListener('click', e => {
     const action = e.target.closest('[data-form-action]');
     if (action) { handleFormAction(action.dataset.formAction); return; }
+    const settings = e.target.closest('[data-form-field-settings]');
+    if (settings) {
+      const slot = FORM_CATALOG[formState.key]?.slots.find(item => item.slot === settings.dataset.formFieldSettings);
+      if (slot) openFormFieldSettings(slot);
+      return;
+    }
     const rm = e.target.closest('[data-form-remove]');
     if (rm) { syncFormValues(); formState.slots[rm.dataset.formRemove] = null; renderFormPaper(); }
   });
@@ -201,5 +224,46 @@ function initJDP() {
 }
 
 function loadFormTemplate(key) { resetFormState(key); renderFormPaper(); }
+
+function validateFormBuilder() {
+  const tpl = FORM_CATALOG[formState.key];
+  if (!tpl) return [];
+  return tpl.slots.filter(slot => {
+    if (!slot.required) return false;
+    const value = formState.slots[slot.slot];
+    return !value || !String(value.value || value.value2 || '').trim();
+  }).map(slot => slot.label);
+}
+
+function openFormFieldSettings(slotDef) {
+  pvOpenFormDialog(q(`[data-form-field-settings="${slotDef.slot}"]`), 'تنظیمات فیلد', [
+    { name:'label', label:'عنوان فیلد', type:'text', value:slotDef.label, required:true },
+    { name:'required', label:'الزامی باشد؟', type:'select', value:String(!!slotDef.required), options:[{value:'true',label:'بله'},{value:'false',label:'خیر'}] },
+    { name:'min', label:'حداقل (عدد یا طول متن)', type:'number', value:slotDef.min ?? '' },
+    { name:'max', label:'حداکثر (عدد یا طول متن)', type:'number', value:slotDef.max ?? '' },
+    { name:'options', label:'گزینه‌های فهرست (هر خط یک گزینه)', type:'textarea', value:(slotDef.options || []).join('\n'), rows:3 },
+  ], data => {
+    slotDef.label = data.label.trim();
+    slotDef.required = data.required === 'true';
+    slotDef.min = data.min === '' ? null : Number(data.min);
+    slotDef.max = data.max === '' ? null : Number(data.max);
+    slotDef.options = data.options.split(/\r?\n/).map(option => option.trim()).filter(Boolean);
+    renderFormPaper();
+    buildSearchIndex();
+    pop.close();
+  }, 280);
+}
+
+function exportFormSchema() {
+  syncFormValues();
+  const tpl = FORM_CATALOG[formState.key];
+  if (!tpl) return;
+  const schema = {
+    key: formState.key,
+    title: tpl.title,
+    slots: tpl.slots.map(slot => ({ ...slot, value:formState.slots[slot.slot]?.value || '' })),
+  };
+  pvDownloadText(`${formState.key}-form.json`, JSON.stringify(schema, null, 2), 'application/json;charset=utf-8');
+}
 
 // ─── WORKFLOW ─────────────────────────────────────────────────────────────────

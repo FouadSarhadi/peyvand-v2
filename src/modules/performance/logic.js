@@ -65,3 +65,39 @@ function renderPerformanceView(period) {
   const body = q('#performance-body'), d = PERF_DATA[period];
   if (body && d) body.innerHTML = buildPerformanceHTML(d);
 }
+
+function openPerformanceGoalEditor(anchor) {
+  const d = PERF_DATA[S.perfPeriod];
+  if (!d) return;
+  pvOpenFormDialog(anchor, 'ویرایش اهداف و شاخص', [
+    { name:'total', label:'تعداد اهداف', type:'number', value:d.goals.total, required:true },
+    { name:'done', label:'اهداف محقق‌شده', type:'number', value:d.goals.done, required:true },
+    { name:'composite', label:'امتیاز شاخص کلی', type:'number', value:d.composite, required:true },
+  ], data => {
+    const total = Math.max(1, Number(data.total) || d.goals.total);
+    const done = Math.min(total, Math.max(0, Number(data.done) || 0));
+    d.goals.total = total;
+    d.goals.done = done;
+    d.goals.pct = Math.round(done / total * 100);
+    d.composite = Math.min(100, Math.max(0, Number(data.composite) || 0));
+    renderPerformanceView(S.perfPeriod);
+    buildSearchIndex();
+    pop.close();
+  }, 260);
+}
+
+function exportPerformanceReport() {
+  const d = PERF_DATA[S.perfPeriod];
+  if (!d) return;
+  pvDownloadCsv(`performance-${S.perfPeriod}.csv`, [{
+    period:d.label, composite:d.composite, goals:d.goals.done, total:d.goals.total,
+    goalPct:d.goals.pct, taskPct:d.tasks.pct, feedback:d.feedback.avg,
+    present:d.attendance.present, absent:d.attendance.absent, leave:d.attendance.leave,
+  }], [
+    { key:'period', label:'دوره' }, { key:'composite', label:'شاخص کلی' },
+    { key:'goals', label:'اهداف محقق‌شده' }, { key:'total', label:'کل اهداف' },
+    { key:'goalPct', label:'درصد تحقق' }, { key:'taskPct', label:'درصد وظایف' },
+    { key:'feedback', label:'میانگین بازخورد' }, { key:'present', label:'حضور' },
+    { key:'absent', label:'غیبت' }, { key:'leave', label:'مرخصی' },
+  ]);
+}

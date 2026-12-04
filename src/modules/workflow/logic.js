@@ -96,10 +96,53 @@ contract:{
       {id:'nn1',type:'notify',   title:'درخواست تکمیل تعهدات',   locked:false,branch:'no',  defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
       {id:'e',  type:'end',      title:'بستن پرونده خدمت',       locked:true, branch:null,  defaults:{}}
     ]
+  },
+  warning:{
+    title:'اخطار و اقدام اصلاحی',icon:'⚠️',desc:'مستندات، اخطار کتبی، پیگیری اصلاح',
+    nodes:[
+      {id:'s',type:'start',title:'ثبت اخطار و مستندات',locked:true,branch:null,defaults:{assignee:'مدیر مستقیم'}},
+      {id:'t1',type:'task',title:'بررسی مستندات و شرح مورد',locked:false,branch:null,defaults:{assignee:'کارشناس منابع انسانی',action:'بررسی و تصمیم‌گیری',deadline:'۲ روز کاری',priority:'مهم'}},
+      {id:'d1',type:'decision',title:'تایید سطح اخطار؟',locked:true,branch:null,defaults:{}},
+      {id:'ty1',type:'task',title:'صدور اخطار و ثبت اقدام اصلاحی',locked:false,branch:'yes',defaults:{assignee:'مدیر منابع انسانی',action:'تایید یا رد',deadline:'۳ روز کاری',priority:'مهم'}},
+      {id:'ny1',type:'notify',title:'ثبت در پرونده و یادآوری پیگیری',locked:false,branch:'yes',defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'nn1',type:'notify',title:'تذکر و درخواست توضیح',locked:false,branch:'no',defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
+      {id:'e',type:'end',title:'بستن مورد پس از اصلاح',locked:true,branch:null,defaults:{}}
+    ]
+  },
+  retirement:{
+    title:'بازنشستگی و پایان خدمت',icon:'🏁',desc:'سوابق، حکم، تسویه و بایگانی',
+    nodes:[
+      {id:'s',type:'start',title:'ثبت درخواست بازنشستگی',locked:true,branch:null,defaults:{assignee:'کارمند'}},
+      {id:'t1',type:'task',title:'بررسی شرایط و سوابق خدمت',locked:false,branch:null,defaults:{assignee:'کارشناس منابع انسانی',action:'ارزیابی و اظهارنظر',deadline:'۱ هفته',priority:'مهم'}},
+      {id:'d1',type:'decision',title:'تایید شرایط بازنشستگی؟',locked:true,branch:null,defaults:{}},
+      {id:'ty1',type:'task',title:'صدور حکم و تسویه مالی',locked:false,branch:'yes',defaults:{assignee:'مدیر مالی',action:'تایید یا رد',deadline:'۵ روز کاری',priority:'مهم'}},
+      {id:'ny1',type:'notify',title:'بایگانی و ارسال اسناد پایان خدمت',locked:false,branch:'yes',defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'nn1',type:'notify',title:'درخواست تکمیل سوابق',locked:false,branch:'no',defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
+      {id:'e',type:'end',title:'پایان خدمت و بستن پرونده',locked:true,branch:null,defaults:{}}
+    ]
+  },
+  hse:{
+    title:'بهداشت و HSE',icon:'🛡️',desc:'ریسک، بازدید، اقدام اصلاحی و آموزش',
+    nodes:[
+      {id:'s',type:'start',title:'ثبت گزارش بهداشت یا ریسک',locked:true,branch:null,defaults:{assignee:'کارشناس HSE'}},
+      {id:'t1',type:'task',title:'ارزیابی ریسک و بازدید محل',locked:false,branch:null,defaults:{assignee:'کارشناس HSE',action:'بررسی و تصمیم‌گیری',deadline:'۳ روز کاری',priority:'مهم'}},
+      {id:'d1',type:'decision',title:'تایید اقدام اصلاحی؟',locked:true,branch:null,defaults:{}},
+      {id:'ty1',type:'task',title:'اجرای اقدام و آموزش ایمنی',locked:false,branch:'yes',defaults:{assignee:'مدیر مستقیم',action:'ثبت در سیستم',deadline:'۱ هفته',priority:'مهم'}},
+      {id:'ny1',type:'notify',title:'ثبت گزارش و اطلاع‌رسانی',locked:false,branch:'yes',defaults:{method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'}},
+      {id:'nn1',type:'notify',title:'بررسی مجدد و تکمیل شواهد',locked:false,branch:'no',defaults:{method:'ایمیل سازمانی',recipient:'تیم پروژه',template:'درخواست نیاز به اصلاح دارد'}},
+      {id:'e',type:'end',title:'بستن مورد HSE',locked:true,branch:null,defaults:{}}
+    ]
   }
 };
 
 let wfState={step:1,key:'leave',cfg:{}};
+
+function initWorkflowFeatures() {
+  const features = pvFeatures('workflow-view', { clone:true, addNode:true, validate:true, export:true });
+  qq('[data-wf-action]').forEach(button => {
+    if (features[button.dataset.wfAction] === false) button.style.display = 'none';
+  });
+}
 
 function wfCfgOf(nodeId){
   const node=WF_CATALOG[wfState.key]?.nodes.find(n=>n.id===nodeId);
@@ -152,7 +195,8 @@ function wfNdHtml(node){
   const tag=isNotify?'اطلاع‌رسانی':'وظیفه';
   const marker=isNotify?`<span style="font-size:13px;color:#a78bfa;flex-shrink:0">✉</span>`:`<span style="font-size:12px;color:var(--c-blue);flex-shrink:0">♟</span>`;
   const cfgBtn=editable?`<button class="wf-nd-cfg" data-wf-edit="${node.id}" title="تنظیم"><svg class="icon" style="width:20px;height:20px;stroke-width:2.5"><use href="#icon-settings"/></svg></button>`:'';
-  return`<div class="wf-nd" style="border-color:${border}">${marker}<div class="wf-nd-body"><div class="wf-nd-tag" style="color:${border}">${tag}</div><div class="wf-nd-title">${esc(node.title)}</div>${sub?`<div class="wf-nd-sub">${esc(sub)}</div>`:''}</div>${cfgBtn}</div>`;
+  const deleteBtn=editable?`<button class="wf-nd-delete" data-wf-delete-node="${node.id}" title="حذف گره">×</button>`:'';
+  return`<div class="wf-nd" style="border-color:${border}">${marker}<div class="wf-nd-body"><div class="wf-nd-tag" style="color:${border}">${tag}</div><div class="wf-nd-title">${esc(node.title)}</div>${sub?`<div class="wf-nd-sub">${esc(sub)}</div>`:''}</div>${cfgBtn}${deleteBtn}</div>`;
 }
 
 function wfArrHtml(){return`<div class="wf-arr"><div class="wf-arr-line"></div><div class="wf-arr-head"></div></div>`;}
@@ -266,5 +310,91 @@ function wfOpenPopup(nodeId){
 }
 
 function wfClosePopup(){const b=q('#wf-pop-back');if(b){b.classList.remove('open');}const p=q('#wf-pop-active');if(p)p.remove();}
+
+function wfCloneWorkflow(anchor) {
+  const current = WF_CATALOG[wfState.key];
+  if (!current) return;
+  pvOpenFormDialog(anchor, 'کپی گردش‌کار', [
+    { name:'title', label:'عنوان کپی', type:'text', value:current.title + ' — کپی', required:true },
+    { name:'key', label:'شناسه انگلیسی', type:'text', value:`${wfState.key}-copy-${Date.now().toString(36)}`, required:true },
+  ], (data, form) => {
+    if (!/^[a-z][a-z0-9-]*$/.test(data.key) || WF_CATALOG[data.key]) {
+      const error = form.querySelector('.pv-form-error');
+      if (error) error.textContent = 'شناسه باید انگلیسی، یکتا و شامل حروف، عدد و خط تیره باشد.';
+      return;
+    }
+    WF_CATALOG[data.key] = {
+      ...current,
+      title:data.title,
+      nodes: current.nodes.map(node => ({
+        ...node,
+        defaults: { ...node.defaults }
+      }))
+    };
+    wfReset(data.key);
+    pop.close();
+  }, 280);
+}
+
+function wfAddNode(anchor) {
+  pvOpenFormDialog(anchor, 'افزودن گره', [
+    { name:'title', label:'عنوان گره', type:'text', required:true },
+    { name:'type', label:'نوع گره', type:'select', value:'task', options:[{value:'task',label:'وظیفه'},{value:'notify',label:'اطلاع‌رسانی'}] },
+    { name:'assignee', label:'مسئول', type:'select', value:'مدیر مستقیم', options:WF_OPTS.roles, required:true },
+  ], data => {
+    const id = 'custom-' + Date.now().toString(36);
+    const node = {
+      id, type:data.type, title:data.title, locked:false, branch:null,
+      defaults:data.type === 'task'
+        ? {assignee:data.assignee,action:'بررسی و تصمیم‌گیری',deadline:'۲ روز کاری',priority:'معمولی'}
+        : {method:'ایمیل سازمانی',recipient:'همه ذینفعان',template:'فرآیند با موفقیت کامل شد'},
+    };
+    const nodes = WF_CATALOG[wfState.key].nodes;
+    const endIndex = nodes.findIndex(item => item.type === 'end');
+    nodes.splice(endIndex < 0 ? nodes.length : endIndex, 0, node);
+    wfState.cfg[id] = {...node.defaults};
+    wfRender();
+    pop.close();
+  }, 280);
+}
+
+function wfDeleteNode(nodeId, anchor) {
+  const node = WF_CATALOG[wfState.key]?.nodes.find(item => item.id === nodeId);
+  if (!node || node.locked) return;
+  pvOpenFormDialog(anchor, 'حذف گره', [
+    { name:'confirm', label:'تایید حذف', type:'select', value:'yes', options:[{value:'yes',label:'حذف شود'},{value:'no',label:'انصراف'}] },
+  ], data => {
+    if (data.confirm !== 'yes') { pop.close(); return; }
+    const nodes = WF_CATALOG[wfState.key].nodes;
+    const index = nodes.findIndex(item => item.id === nodeId);
+    if (index >= 0) nodes.splice(index, 1);
+    delete wfState.cfg[nodeId];
+    wfRender();
+    pop.close();
+  }, 240);
+}
+
+function wfValidateWorkflow(anchor) {
+  const nodes = WF_CATALOG[wfState.key]?.nodes || [];
+  const issues = [], ids = new Set();
+  if (!nodes.some(node => node.type === 'start')) issues.push('گره آغاز وجود ندارد.');
+  if (!nodes.some(node => node.type === 'end')) issues.push('گره پایان وجود ندارد.');
+  nodes.forEach(node => {
+    if (ids.has(node.id)) issues.push(`شناسه تکراری: ${node.id}`);
+    ids.add(node.id);
+    if (!node.title) issues.push(`گره ${node.id} عنوان ندارد.`);
+    if (node.branch && !['yes','no'].includes(node.branch)) issues.push(`شاخه نامعتبر در ${node.title}.`);
+  });
+  const html = issues.length
+    ? `<ul class="wf-validation-list">${issues.map(issue => `<li>${esc(issue)}</li>`).join('')}</ul>`
+    : '<p class="wf-validation-ok">ساختار گردش‌کار معتبر است و خطایی یافت نشد.</p>';
+  pop.open(anchor, 'اعتبارسنجی گردش‌کار', html, 300);
+}
+
+function wfExportWorkflow() {
+  const tpl = WF_CATALOG[wfState.key];
+  if (!tpl) return;
+  pvDownloadText(`${wfState.key}-workflow.json`, JSON.stringify({ title:tpl.title, nodes:tpl.nodes, cfg:wfState.cfg }, null, 2), 'application/json;charset=utf-8');
+}
 
 // ─── MESSENGER ────────────────────────────────────────────────────────────────

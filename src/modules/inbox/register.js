@@ -10,10 +10,24 @@ registerPeyvandModule('inbox-view', {
   mount() {
     const options = PV_MODULE_META['inbox-view'].options || {};
     const defaultFolder = options.folder || ({ crm:'customers', personnel:'employees', dms:'archive' }[options.dataSet] || 'inbox');
+    initInboxFeatures();
     renderInbox(defaultFolder);
     initDocumentRegistration();
+    initRecordRegistration();
     q('#inbox-letter-back')?.addEventListener('click', closeInboxLetter);
+    q('#inbox-view')?.addEventListener('input', e => {
+      if (!e.target.matches('[data-inbox-query]')) return;
+      S.inboxQuery = e.target.value;
+      S.inboxPage = 1;
+      renderInbox(S.inboxFolder);
+    });
     q('#inbox-view')?.addEventListener('change', e => {
+      if (e.target.matches('[data-inbox-sort]')) {
+        S.inboxSort = e.target.value;
+        S.inboxPage = 1;
+        renderInbox(S.inboxFolder);
+        return;
+      }
       if (e.target.closest('.inbox-select-all')) {
         qq('#inbox-view .inbox-row-check').forEach(cb => cb.checked = e.target.checked);
         syncInboxToolbar();

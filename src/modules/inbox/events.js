@@ -6,10 +6,16 @@ function handleInboxClick(e) {
     e.stopPropagation();
     if (act === 'folder') {
       const opts = inboxFolderOptions();
-      const popEl = pop.open(inboxAction, 'پوشه نامه‌ها', opts.map(([v,l,s]) => `<button class="ui-menu-row" type="button" data-inbox-folder="${v}"><span class="ui-menu-row-title">${l}</span><span class="ui-menu-row-sub">${s}</span></button>`).join(''), 150);
+      const popEl = pop.open(inboxAction, 'پوشه نامه‌ها', opts.map(([v,l,s]) => `<button class="ui-menu-row" type="button" data-inbox-folder="${v}"><span class="ui-menu-row-title">${l}</span><span class="ui-menu-row-sub">${s} · ${toP(inboxFolderCount(v))} مورد</span></button>`).join(''), 170);
       popEl?.querySelectorAll('[data-inbox-folder]').forEach(btn => btn.addEventListener('click', ev => { ev.stopPropagation(); renderInbox(btn.dataset.inboxFolder); pop.close(); }));
     } else if (act === 'register') {
       openDocumentRegistration(inboxAction);
+    } else if (act === 'new-record') {
+      openInboxRecordRegistration(inboxAction);
+    } else if (act === 'read') {
+      toggleInboxReadAll();
+    } else if (act === 'export') {
+      exportInbox();
     } else {
       const noSel = !qq('#inbox-view .inbox-row-check:checked').length;
       if (noSel && act !== 'more') { pop.open(inboxAction, '', '<p style="font-size:12px;color:var(--c-text-2);text-align:center;padding:4px 0;margin:0">یکی از نامه‌ها را انتخاب کنید</p>', 250); return true; }
@@ -21,20 +27,36 @@ function handleInboxClick(e) {
         const moreEl = pop.open(inboxAction, 'گزینه‌های بیشتر', `<button class="ui-menu-row" type="button" data-more-act="mark-read"><span class="ui-menu-row-title">علامت‌گذاری خوانده‌شده</span><span class="ui-menu-row-sub">عملیات تکمیلی</span></button><button class="ui-menu-row" type="button" data-more-act="copy"><span class="ui-menu-row-title">ارسال رونوشت</span></button><button class="ui-menu-row" type="button" data-more-act="print"><span class="ui-menu-row-title">چاپ</span></button>`, 200);
         moreEl?.querySelectorAll('[data-more-act]').forEach(btn => btn.addEventListener('click', ev => {
           ev.stopPropagation();
-          const body = moreEl.querySelector('.ui-popover-body');
-          if (!body) return true;
-          const existing = body.querySelector('.more-inline-msg');
-          if (existing) existing.remove();
-          const msg = document.createElement('p');
-          msg.className = 'more-inline-msg';
-          msg.style.cssText = 'font-size:11px;color:var(--c-text-3);text-align:center;padding:6px 0 2px;margin:0';
-          msg.textContent = qq('#inbox-view .inbox-row-check:checked').length
-            ? 'در ورژن دمو غیرفعال است'
-            : 'یکی از نامه‌ها را انتخاب کنید';
-          body.appendChild(msg);
+          const action = btn.dataset.moreAct;
+          if (action === 'mark-read') {
+            const selected = getSelectedInboxData();
+            if (!selected.length) inboxMoreMessage(btn, 'یکی از نامه‌ها را انتخاب کنید');
+            else { selected.forEach(row => S.inboxRead.add(row.id)); pop.close(); renderInbox(S.inboxFolder); }
+          } else if (action === 'copy') inboxCopySelected(btn);
+          else if (action === 'print') inboxPrintSelected(btn);
         }));
       }
     }
+    return true;
+  }
+  const inboxPage = e.target.closest('[data-inbox-page]');
+  if (inboxPage) {
+    e.stopPropagation();
+    S.inboxPage = Number(inboxPage.dataset.inboxPage) || 1;
+    renderInbox(S.inboxFolder);
+    return true;
+  }
+  const readCurrent = e.target.closest('[data-inbox-read-current]');
+  if (readCurrent) {
+    e.stopPropagation();
+    toggleInboxRead(readCurrent.dataset.inboxReadCurrent);
+    return true;
+  }
+  const editCurrent = e.target.closest('[data-inbox-edit-current]');
+  if (editCurrent) {
+    e.stopPropagation();
+    const row = inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId);
+    openDocumentEdit(editCurrent, row);
     return true;
   }
   const inboxSelectAll = e.target.closest('.inbox-select-all');

@@ -2,6 +2,8 @@
 
 The monolithic Peyvand demo has been migrated to a modular source tree. A small Node/esbuild pipeline generates the full ERP widget, standalone feature widgets, and catalog-aligned multi-module product variants, all as self-contained HTML files suitable for iframe deployment.
 
+For the chronological implementation summary and important file map, see [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md). For the next phase of feature expansion, see [MODULE_EXPANSION_PLAN.md](MODULE_EXPANSION_PLAN.md).
+
 ## Quick start
 
 Use Node.js 22 or newer and pnpm:
@@ -189,6 +191,10 @@ Additional personnel-focused variants include `personnel-mission.json` for missi
 - `project.options.dataSet`: `crm` for sales opportunities or `meeting` for action items
 - `inbox.options.folder`: `inbox`, `sent`, `deleted`, `archive`, or a dataset-specific folder such as `customers` or `employees`
 - `inbox.options.dataSet`: `crm` for customers/contracts/tickets, `personnel` for employee records/contracts, or `dms` for classified document archives
+- `inbox.options.display.pageSize`: number of rows per page; disable pagination to show all filtered rows
+- `inbox.options.features`: `search`, `sort`, `pagination`, `readUnread`, `export`, and `create` flags
+- `project.options.features`: `edit`, `search`, `priority`, `assignee`, and `export` flags
+- `workflow.options.features`: `clone`, `addNode`, `validate`, and `export` flags
 - `performance.options.period`: `month`, `quarter`, `half`, or `year`
 - `messenger.options.dataSet`: `crm` for customer/sales threads, `meeting` for agenda/attendee threads, or `hr` for HR/payroll threads
 - `messenger.options.thread`: initial chat thread
@@ -234,7 +240,7 @@ See [deploy/CACHING.md](deploy/CACHING.md) for gzip/Brotli, Apache/WordPress, Ng
 - Iframe fullscreen enter/exit, transparent wrapping, parent messages, and shell restoration
 - Standalone isolation and smaller payloads
 - Exactly ten shared images and cache configuration files
-- Gzip budgets (70 KiB full, 36 KiB for one module plus 10 KiB per additional module) and deterministic rebuilds
+- Gzip budgets (70 KiB full, 38 KiB for one module plus 10 KiB per additional module) and deterministic rebuilds
 - Document registration, generated codes, custom dataset folders, and product report tabs
 
 `pnpm test:browser` runs real Chromium checks through [tests/browser/widget.spec.mjs](tests/browser/widget.spec.mjs):

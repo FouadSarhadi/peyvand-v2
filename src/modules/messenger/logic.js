@@ -127,3 +127,36 @@ function addNewChatThread(name, email) {
   buildSearchIndex();
   setActiveChat(key);
 }
+
+function openGroupChatDialog(anchor) {
+  pvOpenFormDialog(anchor, 'ایجاد گروه جدید', [
+    { name:'name', label:'نام گروه', type:'text', required:true },
+    { name:'members', label:'اعضای گروه', type:'text', value:'علی احمدی، مریم حسینی', required:true },
+    { name:'note', label:'موضوع گروه', type:'text', value:'هماهنگی تیمی' },
+  ], data => {
+    addNewChatThread(data.name.trim(), data.members.trim());
+    const thread = CHAT_THREADS[S.activeChat];
+    if (thread) {
+      thread.note = `گروه · ${data.members.trim()}`;
+      thread.messages.push({type:'received',text:`موضوع گروه: ${data.note.trim() || 'هماهنگی تیمی'}`,time:nowTime()});
+      setActiveChat(S.activeChat);
+    }
+    pop.close();
+  }, 280);
+}
+
+function openChatSearch(anchor) {
+  const options = Object.entries(CHAT_THREADS).map(([key, thread]) => ({value:key,label:thread.name}));
+  pvOpenFormDialog(anchor, 'جستجوی پیام‌ها', [
+    { name:'query', label:'متن جستجو', type:'text', required:true },
+    { name:'thread', label:'گفتگو', type:'select', value:S.activeChat, options },
+  ], data => {
+    const thread = CHAT_THREADS[data.thread];
+    const query = normSearch(data.query);
+    const matches = (thread?.messages || []).filter(message => normSearch(message.text).includes(query));
+    const html = matches.length
+      ? matches.map(message => `<article class="chat-search-result"><strong>${esc(thread.name)}</strong><p>${message.text}</p><small>${esc(message.time)}</small></article>`).join('')
+      : '<p class="chat-search-empty">پیامی با این متن پیدا نشد.</p>';
+    pop.open(anchor, 'نتایج جستجو', html, 340);
+  }, 280);
+}

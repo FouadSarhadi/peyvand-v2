@@ -90,3 +90,30 @@ _Summary of the final color palette after the 2026-06-29 redesign cycles._
 
 ## Current state
 _Session 2026-07-21: File was broken during popup positioning fix attempts. User will restore to working version. Updated .md files with critical lessons about popup system architecture to prevent future mistakes. Key lesson: DO NOT change `position:fixed` to `position:absolute`, DO NOT add `getShellMetrics()`, DO NOT change `getOverlayRoot()` from `document.fullscreenElement || document.body`._
+
+## 2026-12-03 — Modular migration and separation
+_Updated after completion of the enriched, compartmentalized product demos._
+
+The monolithic architecture described in older sections is historical. Current source of truth is `src/` and `variants/`, not `peyvand_clean_v3.0.html` or the v3.1 reference files.
+
+- Core/shared systems: `src/core/`
+- Reusable feature modules: `src/modules/`
+- Product-page configurations: `variants/catalog/`
+- Focused feature presets: `variants/presets/`
+- Build pipeline: `scripts/build.mjs`
+- Structural verification: `scripts/test-build.mjs`
+- Output catalog: `dist/index.html`
+- Stable full widget: `dist/peyvand-full.html`
+- Base modules: `dist/modules/`
+- Catalog demos: `dist/products/`
+- Focused presets: `dist/presets/`
+- Shared hashed assets: `dist/assets/`
+- Authoritative URL map: `dist/manifest.json`
+
+All nine product demos are implemented. The full widget remains the office-automation demo. Other catalog variants cover BPMS, personnel, CRM, performance evaluation, meetings, project management, document archive, and HR. Multi-module products keep the sidebar; single-module variants hide it.
+
+The current milestone is commit `b53a0bd` (`Enrich product demos and organize variant sets`), with a successful GitHub Actions run. No structural work remains for these demos. Final-stage work is image optimization, production performance measurement, and live product-page review.
+
+For the chronological implementation guide and file map, see `IMPLEMENTATION_LOG.md`.
+
+The first expansion sprint adds `src/core/js/feature-utils.js` plus inbox query/read/pagination/export, project task editing/filter/export, and workflow clone/node-management/validation/export. BPMS, documentation-system, and project-managment now explicitly enable these options. All 22 entries and the dedicated expansion tests pass. The next expansion phase is form/performance/messenger/dashboard enrichment. The expanded product workflows are committed locally as `da7e252`; nothing has been pushed.

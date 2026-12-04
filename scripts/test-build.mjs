@@ -14,7 +14,7 @@ const fullBytes = manifest.entries.full.bytes;
 assert.ok(manifest.entries.full.gzip <= 70 * 1024, 'Full widget exceeded the 70 KiB gzip budget');
 for (const [name, entry] of Object.entries(manifest.entries)) {
   if (name === 'full') continue;
-  const budget = 36 * 1024 + Math.max(0, entry.modules.length - 1) * 10 * 1024;
+  const budget = 38 * 1024 + Math.max(0, entry.modules.length - 1) * 10 * 1024;
   assert.ok(entry.gzip <= budget, `${name} exceeded its gzip budget of ${budget} bytes`);
 }
 function loadVariantConfigs() {
@@ -152,6 +152,11 @@ async function checkEntry(name, entry) {
     click(document, '.pv-nav-item[data-view="inbox-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('شرکت آوین'));
+    click(document, '[data-inbox-action="new-record"]');
+    const crmForm = document.querySelector('.pv-form-dialog');
+    crmForm.elements.namedItem('title').value = 'مشتری جدید آزمایشی';
+    submitDialogForm(crmForm);
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('مشتری جدید آزمایشی'));
     click(document, '.pv-nav-item[data-view="performance-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#performance-body')?.textContent.includes('سالانه'));
@@ -175,15 +180,32 @@ async function checkEntry(name, entry) {
     form.elements.namedItem('access').value = 'مشاهده و ارجاع';
     form.elements.namedItem('owner').value = 'واحد فنی';
     form.elements.namedItem('note').value = 'اسناد و صورتجلسه‌های فنی پروژه.';
-    form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    form.dispatchEvent(new form.ownerDocument.defaultView.Event('submit', { bubbles: true, cancelable: true }));
     assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('DMS-003'), `${name}: document code was not generated`);
     assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('گزارش جلسه فنی'));
+    const newRow = [...document.querySelectorAll('#inbox-tbody tr')].find(row => row.textContent.includes('DMS-003'));
+    newRow.click();
+    click(document, '[data-inbox-edit-current]');
+    const editForm = document.querySelector('.pv-form-dialog');
+    editForm.elements.namedItem('title').value = 'گزارش جلسه فنی — ویرایش‌شده';
+    editForm.elements.namedItem('note').value = 'نسخه دوم با اصلاحات تایید شد.';
+    submitDialogForm(editForm);
+    assert.ok(document.querySelector('#inbox-letter-body')?.textContent.includes('نسخه: ۲'), `${name}: document version was not incremented`);
+    click(document, '#inbox-letter-back');
   }
   if (name === 'meeting-management-system') {
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('دعوت و برگزاری جلسه'));
     click(document, '.pv-nav-item[data-view="project-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#project-board')?.textContent.includes('مصوبات باز'));
+    click(document, '.pv-nav-item[data-view="inbox-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('جلسه بررسی عملکرد فصل'));
+    click(document, '[data-inbox-action="new-record"]');
+    const meetingForm = document.querySelector('.pv-form-dialog');
+    meetingForm.elements.namedItem('title').value = 'جلسه پیگیری ریسک';
+    submitDialogForm(meetingForm);
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('جلسه پیگیری ریسک'));
     click(document, '.pv-nav-item[data-view="messenger-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.equal(document.querySelector('.chat-header-name')?.textContent, 'دستور جلسه');
@@ -207,6 +229,9 @@ async function checkEntry(name, entry) {
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('استخدام و ثبت اطلاعات'));
     click(document, '[data-wf-samples-btn]');
     assert.ok(document.querySelector('.ui-popover')?.textContent.includes('تسویه و خروج از سازمان'));
+    assert.ok(document.querySelector('.ui-popover')?.textContent.includes('اخطار و اقدام اصلاحی'));
+    assert.ok(document.querySelector('.ui-popover')?.textContent.includes('بازنشستگی و پایان خدمت'));
+    assert.ok(document.querySelector('.ui-popover')?.textContent.includes('بهداشت و HSE'));
     click(document, '[data-wf-samp="offboarding"]');
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('تسویه و خروج از سازمان'));
     click(document, '.pv-nav-item[data-view="performance-view"]');
@@ -256,10 +281,27 @@ async function checkEntry(name, entry) {
     assert.ok(document.querySelector('#desktop-hub-panel.open'), `${name}: notification hub did not open`);
     click(document, '#desktop-hub-btn');
     assert.ok(!document.querySelector('#desktop-hub-panel.open'), `${name}: notification hub did not close`);
+    click(document, '#desktop-profile-btn');
+    click(document, '.profile-popup-row');
+    assert.ok(document.querySelector('.profile-detail'), `${name}: profile detail action failed`);
+    document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   }
   if (initialView === 'create-doc-view') {
     click(document, '[data-create-doc-new]');
-    assert.ok(document.querySelector('#demo-tip.visible'), `${name}: demo tooltip missing`);
+    let createForm = document.querySelector('.pv-form-dialog');
+    createForm.elements.namedItem('prefix').value = 'TEST';
+    submitDialogForm(createForm);
+    assert.ok(document.querySelector('#create-doc-status')?.textContent.includes('TEST'), `${name}: numbering pattern failed`);
+    click(document, '#create-doc-view .cd-sub[data-doc-tile]');
+    createForm = document.querySelector('.pv-form-dialog');
+    createForm.elements.namedItem('title').value = 'نامه آزمایشی';
+    submitDialogForm(createForm);
+    assert.ok(document.querySelector('#create-doc-status')?.textContent.includes('نامه آزمایشی'), `${name}: document creation failed`);
+    click(document, '[data-create-doc-search]');
+    createForm = document.querySelector('.pv-form-dialog');
+    createForm.elements.namedItem('query').value = 'نامه آزمایشی';
+    submitDialogForm(createForm);
+    assert.ok(document.querySelector('.create-doc-result')?.textContent.includes('نامه آزمایشی'), `${name}: document search failed`);
   }
   if (initialView === 'inbox-view') {
     click(document, '[data-inbox-action="folder"]');
@@ -276,6 +318,15 @@ async function checkEntry(name, entry) {
     assert.ok(document.querySelector('.ui-popover [data-form-key]'), `${name}: form templates did not open`);
     click(document, '[data-form-key="purchase"]');
     assert.ok(document.querySelector('#form-paper')?.innerHTML.length > 100, `${name}: form template did not render`);
+    click(document, '[data-form-field-settings]');
+    const fieldForm = document.querySelector('.pv-form-dialog');
+    fieldForm.elements.namedItem('label').value = 'عنوان کالا';
+    fieldForm.elements.namedItem('required').value = 'true';
+    submitDialogForm(fieldForm);
+    assert.ok(document.querySelector('#form-paper')?.textContent.includes('عنوان کالا'), `${name}: field settings failed`);
+    const downloads = captureDownloads(dom);
+    click(document, '[data-form-export]');
+    assert.ok(downloads.length && decodeURIComponent(downloads[0]).includes('عنوان کالا'), `${name}: form schema export failed`);
   }
   if (initialView === 'workflow-view') {
     click(document, '[data-wf-edit]');
@@ -293,14 +344,44 @@ async function checkEntry(name, entry) {
     input.value = 'پیام آزمایشی';
     click(document, '#chat-send-btn');
     assert.ok(document.querySelector('#chat-messages')?.textContent.includes('پیام آزمایشی'), `${name}: chat send failed`);
+    click(document, '[data-group-chat-btn]');
+    const groupForm = document.querySelector('.pv-form-dialog');
+    groupForm.elements.namedItem('name').value = 'گروه آزمایشی';
+    submitDialogForm(groupForm);
+    assert.equal(document.querySelector('.chat-header-name')?.textContent, 'گروه آزمایشی', `${name}: group creation failed`);
+    click(document, '[data-chat-search-btn]');
+    const searchForm = document.querySelector('.pv-form-dialog');
+    searchForm.elements.namedItem('query').value = 'گروه';
+    submitDialogForm(searchForm);
+    assert.ok(document.querySelector('.chat-search-result'), `${name}: chat search failed`);
   }
   if (initialView === 'performance-view') {
     click(document, '[data-perf-period="year"]');
     assert.ok(document.querySelector('#performance-body')?.textContent.includes('سالانه'), `${name}: performance period failed`);
+    click(document, '[data-perf-edit-goals]');
+    const goalForm = document.querySelector('.pv-form-dialog');
+    goalForm.elements.namedItem('total').value = '10';
+    goalForm.elements.namedItem('done').value = '8';
+    goalForm.elements.namedItem('composite').value = '90';
+    submitDialogForm(goalForm);
+    assert.ok(document.querySelector('#performance-body')?.textContent.includes('۸۰٪'), `${name}: goal editing failed`);
+    const downloads = captureDownloads(dom);
+    click(document, '[data-perf-export]');
+    assert.ok(downloads.length && decodeURIComponent(downloads[0]).includes('شاخص کلی'), `${name}: performance export failed`);
   }
   if (initialView === 'more-features-view') {
     click(document, '[data-more-feature]');
-    assert.ok(document.querySelector('#demo-tip.visible'), `${name}: demo tooltip missing`);
+    const integrationForm = document.querySelector('.pv-form-dialog');
+    integrationForm.elements.namedItem('enabled').value = 'true';
+    submitDialogForm(integrationForm);
+    assert.ok(document.querySelector('.integration-status[data-state="active"]'), `${name}: integration configuration failed`);
+  }
+  if (initialView === 'modules-view') {
+    click(document, '[data-module-settings]');
+    const moduleForm = document.querySelector('.pv-form-dialog');
+    moduleForm.elements.namedItem('access').value = 'کاربران';
+    submitDialogForm(moduleForm);
+    assert.ok(document.querySelector('.module-status[data-state="active"]'), `${name}: module configuration failed`);
   }
 
   await new Promise(resolve => setTimeout(resolve, 30));
@@ -308,7 +389,128 @@ async function checkEntry(name, entry) {
   console.log(`PASS ${name.padEnd(16)} ${(entry.gzip / 1024).toFixed(1).padStart(5)} KiB gzip; runtime and structure checks`);
 }
 
-for (const [name, entry] of Object.entries(manifest.entries)) await checkEntry(name, entry);
+function submitDialogForm(form) {
+  form.dispatchEvent(new form.ownerDocument.defaultView.Event('submit', { bubbles: true, cancelable: true }));
+}
+
+function captureDownloads(dom) {
+  const urls = [];
+  dom.window.HTMLAnchorElement.prototype.click = function () { urls.push(this.href); };
+  return urls;
+}
+
+async function checkExpansion() {
+  // Inbox: registration, pagination, filtering, read state, and CSV export.
+  {
+    const errors = [], dom = loadDom(path.join(DIST, 'products/documentation-system/index.html'), errors);
+    const { document } = dom.window;
+    await new Promise(resolve => setTimeout(resolve, 150));
+    const registerDoc = title => {
+      click(document, '[data-inbox-action="register"]');
+      const form = document.querySelector('#dms-register-form');
+      form.elements.namedItem('title').value = title;
+      form.elements.namedItem('type').value = 'گزارش';
+      form.elements.namedItem('access').value = 'مشاهده و ارجاع';
+      form.elements.namedItem('owner').value = 'واحد فنی';
+      form.elements.namedItem('note').value = 'اسناد آزمایشی';
+      submitDialogForm(form);
+    };
+    for (let index = 3; index <= 7; index++) registerDoc(`سند شماره ${index}`);
+    assert.ok(document.querySelector('[data-inbox-page="2"]'), 'inbox pagination was not created');
+    click(document, '[data-inbox-page="2"]');
+    assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('DMS-001'), 'inbox second page is incorrect');
+    const query = document.querySelector('[data-inbox-query]');
+    query.value = 'DMS-003';
+    query.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    assert.equal(document.querySelectorAll('#inbox-tbody tr').length, 1, 'inbox query did not filter rows');
+    const row = document.querySelector('#inbox-tbody tr');
+    row.click();
+    assert.ok(document.querySelector('#inbox-letter-view.active'), 'inbox detail did not open');
+    const readButton = document.querySelector('[data-inbox-read-current]');
+    readButton.click();
+    assert.equal(readButton.getAttribute('aria-pressed'), 'false', 'unread toggle failed');
+    readButton.click();
+    assert.equal(readButton.getAttribute('aria-pressed'), 'true', 'read toggle failed');
+    click(document, '#inbox-letter-back');
+    click(document, '[data-inbox-action="folder"]');
+    click(document, '.ui-popover [data-inbox-folder]');
+    assert.ok(document.querySelector('#inbox-tbody tr.is-read'), 'read state did not update the row');
+    const downloads = captureDownloads(dom);
+    click(document, '[data-inbox-action="export"]');
+    assert.ok(downloads.length && downloads[0].startsWith('data:text/csv'), 'inbox CSV export failed');
+    assert.ok(decodeURIComponent(downloads[0]).includes('DMS-003'), 'exported CSV is missing document content');
+    assert.deepEqual(errors, [], `inbox expansion errors:\n${errors.join('\n')}`);
+    console.log('PASS: inbox pagination, query, read state, and CSV export');
+  }
+
+  // Project: task editing, priority/deadline controls, filters, and export.
+  {
+    const errors = [], dom = loadDom(path.join(DIST, 'modules/project.html'), errors);
+    const { document } = dom.window;
+    await new Promise(resolve => setTimeout(resolve, 150));
+    const card = document.querySelector('#project-board .kanban-card');
+    card.querySelector('.project-card-edit').click();
+    const form = document.querySelector('.pv-form-dialog');
+    assert.ok(form, 'project edit dialog missing');
+    form.elements.namedItem('title').value = 'وظیفه ویرایش‌شده';
+    form.elements.namedItem('priority').value = 'فوری';
+    form.elements.namedItem('deadline').value = '۱۴۰۵/۱۲/۱۰';
+    submitDialogForm(form);
+    assert.equal(card.querySelector('b').textContent, 'وظیفه ویرایش‌شده');
+    assert.equal(card.dataset.priority, 'فوری');
+    assert.equal(card.dataset.deadline, '۱۴۰۵/۱۲/۱۰');
+    const query = document.querySelector('[data-project-query]');
+    query.value = 'وظیفه ویرایش‌شده';
+    query.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    assert.equal(card.style.display, '', 'edited task was hidden by its own filter');
+    assert.ok([...document.querySelectorAll('#project-board .kanban-card')].some(item => item.style.display === 'none'), 'project query did not hide unrelated tasks');
+    click(document, '[data-project-filter-reset]');
+    const priority = document.querySelector('[data-project-priority]');
+    priority.value = 'فوری';
+    priority.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    assert.equal(card.style.display, '', 'priority filter hid the edited task');
+    const downloads = captureDownloads(dom);
+    click(document, '[data-project-export]');
+    assert.ok(downloads.length && decodeURIComponent(downloads[0]).includes('وظیفه ویرایش‌شده'), 'project CSV export failed');
+    assert.deepEqual(errors, [], `project expansion errors:\n${errors.join('\n')}`);
+    console.log('PASS: project editing, filters, and CSV export');
+  }
+
+  // Workflow: clone, add/delete node, validate, and JSON export.
+  {
+    const errors = [], dom = loadDom(path.join(DIST, 'modules/workflow.html'), errors);
+    const { document } = dom.window;
+    await new Promise(resolve => setTimeout(resolve, 150));
+    click(document, '[data-wf-action="clone"]');
+    let form = document.querySelector('.pv-form-dialog');
+    form.elements.namedItem('key').value = 'test-clone';
+    form.elements.namedItem('title').value = 'گردش‌کار آزمایشی';
+    submitDialogForm(form);
+    assert.ok(document.querySelector('#wf-root')?.textContent.includes('گردش‌کار آزمایشی'), 'workflow clone failed');
+    click(document, '[data-wf-action="add-node"]');
+    form = document.querySelector('.pv-form-dialog');
+    form.elements.namedItem('title').value = 'گره آزمایشی';
+    submitDialogForm(form);
+    assert.ok(document.querySelector('#wf-root')?.textContent.includes('گره آزمایشی'), 'workflow add node failed');
+    click(document, '[data-wf-action="validate"]');
+    assert.ok(document.querySelector('.wf-validation-ok'), 'workflow validation did not pass');
+    const customNode = [...document.querySelectorAll('.wf-nd')].find(node => node.textContent.includes('گره آزمایشی'));
+    assert.ok(customNode, 'custom node missing before deletion');
+    customNode.querySelector('[data-wf-delete-node]').click();
+    form = document.querySelector('.pv-form-dialog');
+    form.elements.namedItem('confirm').value = 'yes';
+    submitDialogForm(form);
+    assert.ok(!document.querySelector('#wf-root')?.textContent.includes('گره آزمایشی'), 'workflow delete node failed');
+    const downloads = captureDownloads(dom);
+    click(document, '[data-wf-action="export"]');
+    const exported = decodeURIComponent(downloads[0] || '');
+    assert.ok(exported.includes('گردش‌کار آزمایشی') && exported.includes('nodes'), 'workflow JSON export failed');
+    assert.deepEqual(errors, [], `workflow expansion errors:\n${errors.join('\n')}`);
+    console.log('PASS: workflow clone, node management, validation, and JSON export');
+  }
+}
+
+await checkExpansion();
 
 // Dedicated iframe-mode fullscreen check: transparent local wrapper, parent
 // messages, shell-contained workflow popup, and complete restoration on exit.

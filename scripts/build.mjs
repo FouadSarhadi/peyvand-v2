@@ -193,6 +193,7 @@ function makeAppScript(selected, initialView, single, lazyChunks = null) {
     readSrc('core/js/utils.js'),
     readSrc('core/js/guide.js'),
     readSrc('core/js/popover.js'),
+    readSrc('core/js/feature-utils.js'),
     readSrc('core/js/runtime.js').replace('__PV_INITIAL_VIEW__', initialView).replace('__PV_SINGLE_MODE__', String(single)),
     readSrc('core/js/sidebar.js'),
     readSrc('core/js/staff.js'),

@@ -23,13 +23,13 @@ function handleMessengerClick(e) {
   const groupChatBtn = e.target.closest('[data-group-chat-btn]');
   if (groupChatBtn) {
     e.stopPropagation();
-    showDemoTip(e);
+    openGroupChatDialog(groupChatBtn);
     return true;
   }
   const chatSearchBtn = e.target.closest('[data-chat-search-btn]');
   if (chatSearchBtn) {
     e.stopPropagation();
-    showDemoTip(e);
+    openChatSearch(chatSearchBtn);
     return true;
   }
 return false;

@@ -24,10 +24,22 @@ registerPeyvandModule('project-view', {
       if (board) board.innerHTML = initialProjectKanbanHtml();
       decorateProjectCards(board, 'kanban');
     } else renderProjectMode(mode);
+    initProjectFilters();
     q('#project-board')?.classList.toggle('kanban-mobile', isMobile());
   },
   init() {
     window.addEventListener('resize', () => { if (q('#waterfall-grid')) layoutWaterfall(); });
+    q('#project-view')?.addEventListener('input', event => {
+      if (!event.target.matches('[data-project-query]')) return;
+      S.projectQuery = event.target.value;
+      applyProjectFilters();
+    });
+    q('#project-view')?.addEventListener('change', event => {
+      if (event.target.matches('[data-project-priority]')) S.projectPriority = event.target.value;
+      else if (event.target.matches('[data-project-assignee]')) S.projectAssignee = event.target.value;
+      else return;
+      applyProjectFilters();
+    });
   },
   renderTopbar: renderProjectTopbar,
   search: searchProject,

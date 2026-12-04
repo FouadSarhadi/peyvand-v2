@@ -87,3 +87,9 @@ Synced all docs to current project state. Renamed `CLAUDE.md` → `ARCHITECTURE.
 - `peyvand_clean_final - Copy (29).html` — correct `position: absolute` system (older approach)
 
 **User will restore file to working version. Updated .md files with lessons to prevent repetition.**
+
+## [turn 26 · 2026-12-03]
+Completed modularization and product separation. The project moved from a monolithic HTML demo to `src/` modules and `variants/` configurations. Added full and standalone builds, runtime lazy chunks, CI, catalog-aligned product demos, and all nine product variants including evaluation and HR. Enriched CRM, personnel, BPMS, meetings, and archive demos with records, reports, and coded document registration. Source variants are separated into `variants/catalog/` and `variants/presets/`; generated files are separated into `dist/modules/`, `dist/products/`, `dist/presets/`, and shared `dist/assets/`. The full widget stays at `dist/peyvand-full.html`. Latest milestone commit: `b53a0bd`, with successful GitHub Actions. For the chronological guide and important file map, read `IMPLEMENTATION_LOG.md`.
+
+## [turn 27 · 2026-12-04]
+Completed the first expansion sprint from `MODULE_EXPANSION_PLAN.md`. Added `src/core/js/feature-utils.js` for feature flags, list filtering/sorting/pagination, validated dialogs, and CSV/text exports. Inbox now supports query/sort/pagination, read/unread state, folder counts, and CSV export. Project supports task edit dialogs, priority/deadline metadata, board filters, and CSV export. Workflow supports cloning, node add/delete, validation, and JSON export. BPMS, documentation-system, and project-managment variants explicitly enable these features. All 22 entries, dedicated expansion tests, gzip budgets, and deterministic rebuild pass. Committed locally as `da7e252`; no Playwright or push.

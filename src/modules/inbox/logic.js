@@ -1,4 +1,9 @@
 S.inboxFolder = 'inbox';
+S.inboxRead = new Set();
+S.inboxQuery = '';
+S.inboxSort = 'date-desc';
+S.inboxPage = 1;
+S.inboxPageSize = 6;
 const showInboxTip = (msg, anchor) => {
   let tip = q('#inbox-tip');
   if (!tip) { tip = document.createElement('div'); tip.id = 'inbox-tip'; tip.className = 'ui-tooltip'; }
@@ -39,6 +44,21 @@ const INBOX_DATA = {
 };
 
 const INBOX_VARIANT_DATA = {
+  meeting: {
+    defaultFolder:'agenda',
+    folders:[['agenda','دستور جلسه','موضوعات و زمان‌بندی'],['attendees','مدعوین','حضور و غیاب'],['minutes','صورتجلسه‌ها','مصوبات و اقدام‌ها']],
+    agenda:[
+      {id:'meeting-agenda-1',sender:'مدیریت جلسات',recipient:'اعضای جلسه',subject:'جلسه بررسی عملکرد فصل',date:'۱۴۰۴/۱۰/۲۵',attach:true,body:'دستور جلسه:\n• بررسی عملکرد فصل\n• تعیین اقدام‌های بعدی\nزمان: دوشنبه ساعت ۱۰\nمدعوین: مدیران فنی و مالی'},
+      {id:'meeting-agenda-2',sender:'دبیر جلسه',recipient:'تیم پروژه',subject:'بررسی بودجه و منابع پروژه',date:'۱۴۰۴/۱۰/۲۸',attach:true,body:'موضوعات پیشنهادی:\n• بودجه مصرفی\n• منابع انسانی\n• ریسک‌های زمان‌بندی'}
+    ],
+    attendees:[
+      {id:'meeting-attendee-1',sender:'دبیر جلسه',recipient:'علی احمدی',subject:'تایید حضور در جلسه عملکرد',date:'تایید شده',attach:false,body:'حضور تایید شد.\nنقش: مدیر فنی\nیادآوری: یک ساعت قبل'},
+      {id:'meeting-attendee-2',sender:'دبیر جلسه',recipient:'مریم حسینی',subject:'دعوت به جلسه بودجه',date:'در انتظار پاسخ',attach:false,body:'دعوت ارسال شد و پاسخ حضور در انتظار تایید است.'}
+    ],
+    minutes:[
+      {id:'meeting-minutes-1',sender:'دبیر جلسه',recipient:'اعضای جلسه',subject:'صورتجلسه بررسی عملکرد',date:'۱۴۰۴/۱۰/۲۵',attach:true,body:'مصوبات:\n• گزارش عملکرد تا پایان هفته ارسال شود.\n• مسئول پیگیری ریسک‌ها مشخص شود.\n• جلسه بعدی در تاریخ ۱۴۰۴/۱۱/۰۵ برگزار شود.'}
+    ]
+  },
   crm: {
     customers: [
       {id:'c1',sender:'شرکت آوین',recipient:'علی رضایی',subject:'قرارداد خدمات سازمانی',date:'در حال مذاکره',attach:true,
@@ -91,14 +111,62 @@ function inboxFolderLabel(folder) {
   return match ? match[1] : 'دریافتی';
 }
 
+function initInboxFeatures() {
+  const options = PV_MODULE_META['inbox-view'].options || {};
+  const features = pvFeatures('inbox-view', { search:true, sort:true, pagination:true, readUnread:true, export:true, create:true });
+  S.inboxPageSize = features.pagination === false ? 10000 : Number(options.display?.pageSize) || 6;
+  const setDisplay = (selector, enabled) => qq(selector).forEach(element => { element.style.display = enabled ? '' : 'none'; });
+  setDisplay('.inbox-search-label', features.search !== false);
+  setDisplay('.inbox-sort-label', features.sort !== false);
+  setDisplay('#inbox-pagination', features.pagination !== false);
+  setDisplay('[data-inbox-action="read"]', features.readUnread !== false);
+  setDisplay('[data-inbox-action="export"]', features.export !== false);
+}
+
 function initDocumentRegistration() {
-  if (inboxDataSet() !== 'dms') return;
+  if (inboxDataSet() !== 'dms' || pvFeatures('inbox-view', { create:true }).create === false) return;
   const shell = q('#inbox-topbar-actions .topbar-actions-shell');
   if (!shell || shell.querySelector('[data-inbox-action="register"]')) return;
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'tb-btn tb-btn-primary';
   button.dataset.inboxAction = 'register'; button.textContent = 'ثبت سند';
   shell.appendChild(button);
+}
+
+function initRecordRegistration() {
+  const dataSet = inboxDataSet();
+  if (!['crm','personnel','meeting'].includes(dataSet)) return;
+  const shell = q('#inbox-topbar-actions .topbar-actions-shell');
+  if (!shell || shell.querySelector('[data-inbox-action="new-record"]')) return;
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'tb-btn tb-btn-primary';
+  button.dataset.inboxAction = 'new-record';
+  button.textContent = dataSet === 'crm' ? 'ثبت رکورد' : dataSet === 'meeting' ? 'ثبت مورد جلسه' : 'ثبت رکورد پرسنلی';
+  shell.appendChild(button);
+}
+
+function openInboxRecordRegistration(anchor) {
+  const dataSet = inboxDataSet();
+  const folder = PV_MODULE_META['inbox-view'].options?.folder || INBOX_VARIANT_DATA[dataSet]?.defaultFolder;
+  if (!folder) return;
+  pvOpenFormDialog(anchor, 'ثبت رکورد جدید', [
+    { name:'title', label:'عنوان رکورد', type:'text', required:true, placeholder:'عنوان مشتری، کارمند یا مورد جلسه' },
+    { name:'sender', label:'نام یا واحد', type:'text', value:'شما', required:true },
+    { name:'recipient', label:'مسئول یا گروه', type:'text', value:'مسئول مربوطه', required:true },
+    { name:'date', label:'تاریخ یا وضعیت', type:'text', value:'امروز', required:true },
+    { name:'body', label:'جزئیات', type:'textarea', value:'', rows:3, placeholder:'شرح، یادداشت یا اقدام بعدی' },
+  ], data => {
+    inboxRows(folder).unshift({
+      id:`record-${dataSet}-${Date.now()}`,
+      sender:data.sender.trim(), recipient:data.recipient.trim(),
+      subject:data.title.trim(), date:data.date.trim(), attach:false,
+      body:data.body.trim() || 'جزئیات تکمیلی ثبت نشده است.',
+    });
+    S.inboxFolder = folder;
+    renderInbox(folder);
+    buildSearchIndex();
+    pop.close();
+  }, 280);
 }
 
 function openDocumentRegistration(anchor) {
@@ -118,12 +186,12 @@ function openDocumentRegistration(anchor) {
     const type = form.elements.namedItem('type').value, access = form.elements.namedItem('access').value;
     const owner = form.elements.namedItem('owner').value.trim() || 'شما';
     const note = form.elements.namedItem('note').value.trim() || 'توضیحات تکمیلی ثبت نشده است.';
-    const next = inboxStore().archive.length + 1;
+    const next = inboxStore().archive.reduce((max, row) => Math.max(max, Number(String(row.subject || '').match(/^DMS-(\d+)/)?.[1] || 0)), 0) + 1;
     const code = `DMS-${String(next).padStart(3,'0')}`;
     inboxStore().archive.unshift({
       id:'dms-new-' + Date.now(), sender:owner, recipient:access,
-      subject:`${code} · ${title}`, date:type, attach:true,
-      body:`کد سند: ${code}\nطبقه‌بندی: ${type}\nسطح دسترسی: ${access}\nثبت‌کننده: ${owner}\n\n${note}`
+      subject:`${code} · ${title}`, date:type, attach:true, version:1,
+      body:`کد سند: ${code}\nطبقه‌بندی: ${type}\nسطح دسترسی: ${access}\nثبت‌کننده: ${owner}\nنسخه: ۱\n\n${note}`
     });
     S.inboxFolder = 'archive';
     pop.close();
@@ -133,9 +201,44 @@ function openDocumentRegistration(anchor) {
   });
 }
 
+function openDocumentEdit(anchor, row) {
+  if (!row || inboxDataSet() !== 'dms') return;
+  const code = String(row.subject || '').match(/^DMS-\d+/)?.[0] || 'DMS-000';
+  const title = String(row.subject || '').replace(/^DMS-\d+\s*·?\s*/, '');
+  pvOpenFormDialog(anchor, 'ویرایش و نسخه جدید سند', [
+    { name:'title', label:'عنوان سند', type:'text', value:title, required:true },
+    { name:'type', label:'طبقه‌بندی', type:'select', value:row.date, options:['نامه','کتاب','نقشه','گزارش','تصویر','صوت'] },
+    { name:'access', label:'سطح دسترسی', type:'select', value:row.recipient, options:['مشاهده','مشاهده و ارجاع','مشاهده و دانلود','محرمانه'] },
+    { name:'owner', label:'ثبت‌کننده', type:'text', value:row.sender, required:true },
+    { name:'note', label:'توضیحات نسخه جدید', type:'textarea', value:'', rows:3 },
+  ], data => {
+    const version = (row.version || 1) + 1;
+    row.sender = data.owner.trim();
+    row.recipient = data.access;
+    row.subject = `${code} · ${data.title.trim()}`;
+    row.date = data.type;
+    row.version = version;
+    row.body = `کد سند: ${code}\nطبقه‌بندی: ${data.type}\nسطح دسترسی: ${data.access}\nثبت‌کننده: ${data.owner.trim()}\nنسخه: ${toP(version)}\n\n${data.note.trim() || 'نسخه جدید بدون توضیح تکمیلی ثبت شد.'}`;
+    renderInbox(S.inboxFolder);
+    buildSearchIndex();
+    pop.close();
+    showInboxLetter(row);
+  }, 280);
+}
+
 function showInboxLetter(row) {
   const wrapper = q('.inbox-table-wrapper'), letter = q('#inbox-letter-view');
   if (!wrapper || !letter) return;
+  S.inboxRead.add(row.id);
+  S.inboxCurrentLetterId = row.id;
+  const editButton = q('[data-inbox-edit-current]');
+  if (editButton) editButton.hidden = inboxDataSet() !== 'dms';
+  const readButton = q('[data-inbox-read-current]');
+  if (readButton) {
+    readButton.dataset.inboxReadCurrent = row.id;
+    readButton.textContent = 'علامت‌گذاری به عنوان خوانده‌نشده';
+    readButton.setAttribute('aria-pressed', 'true');
+  }
   // Mobile: open the letter inline, replacing the tapped card
   if (isMobile()) {
     const card = q(`#inbox-mobile-cards .inbox-card[data-row-id="${row.id}"]`);
@@ -166,6 +269,7 @@ function showInboxLetter(row) {
     `<div class="inbox-letter-meta-item"><b>از:</b>${esc(row.sender)}</div>` +
     `<div class="inbox-letter-meta-item"><b>به:</b>${esc(row.recipient)}</div>` +
     `<div class="inbox-letter-meta-item"><b>تاریخ:</b>${esc(row.date)}</div>` +
+    (inboxDataSet() === 'dms' ? `<div class="inbox-letter-meta-item"><b>نسخه:</b>${toP(row.version || 1)}</div>` : '') +
     (row.attach ? `<div class="inbox-letter-meta-item"><b>پیوست:</b>دارد 📎</div>` : '');
   q('#inbox-letter-body').textContent = row.body || '';
   q('#inbox-letter-sign').innerHTML = `با احترام،<br>${esc(row.sender)}`;
@@ -186,21 +290,102 @@ function closeInboxLetter() {
   if (wrapper) wrapper.style.display = '';
 }
 
+function inboxFilteredRows(folder, pageSize = S.inboxPageSize) {
+  const sort = {
+    'date-desc': { key:'date', direction:'desc' },
+    'date-asc': { key:'date', direction:'asc' },
+    sender: { key:'sender', direction:'asc' },
+    subject: { key:'subject', direction:'asc' },
+  }[S.inboxSort] || { key:'date', direction:'desc' };
+  return pvListState(inboxRows(folder), {
+    query: S.inboxQuery,
+    fields: ['sender','recipient','subject','body','date'],
+    sort,
+    page: S.inboxPage,
+    pageSize,
+  });
+}
+
+function toggleInboxRead(id) {
+  if (S.inboxRead.has(id)) S.inboxRead.delete(id); else S.inboxRead.add(id);
+  const button = q('[data-inbox-read-current]');
+  if (button && button.dataset.inboxReadCurrent === id) {
+    button.textContent = S.inboxRead.has(id) ? 'علامت‌گذاری به عنوان خوانده‌نشده' : 'علامت‌گذاری به عنوان خوانده';
+    button.setAttribute('aria-pressed', String(S.inboxRead.has(id)));
+  }
+  if (!q('#inbox-letter-view.active')) renderInbox(S.inboxFolder);
+}
+
+function toggleInboxReadAll() {
+  const rows = inboxRows(S.inboxFolder);
+  const hasUnread = rows.some(row => !S.inboxRead.has(row.id));
+  rows.forEach(row => { if (hasUnread) S.inboxRead.add(row.id); else S.inboxRead.delete(row.id); });
+  renderInbox(S.inboxFolder);
+}
+
+function exportInbox() {
+  const rows = inboxFilteredRows(S.inboxFolder, 10000).items;
+  pvDownloadCsv(`inbox-${S.inboxFolder}.csv`, rows, [
+    { key:'sender', label:'فرستنده' }, { key:'recipient', label:'گیرنده' },
+    { key:'subject', label:'موضوع' }, { key:'date', label:'تاریخ' },
+  ]);
+}
+
+function inboxFolderCount(folder) { return inboxRows(folder).length; }
+
+function inboxMoreMessage(anchor, message) {
+  pop.open(anchor, 'گزینه‌های بیشتر', `<p style="margin:0;padding:6px;font-size:11px;color:var(--c-text-3);text-align:center">${esc(message)}</p>`, 220);
+}
+
+function inboxCopySelected(anchor) {
+  const selected = getSelectedInboxData();
+  if (!selected.length) { inboxMoreMessage(anchor, 'یکی از نامه‌ها را انتخاب کنید'); return; }
+  pvOpenFormDialog(anchor, 'ارسال رونوشت', [
+    { name:'recipient', label:'گیرنده رونوشت', type:'text', value:'تیم پشتیبانی', required:true },
+    { name:'note', label:'یادداشت', type:'textarea', value:'', rows:2 },
+  ], data => {
+    selected.forEach((row, index) => INBOX_DATA.sent.unshift({
+      ...row, id:`copy-${Date.now()}-${index}`, recipient:data.recipient.trim(),
+      subject:`رونوشت: ${row.subject}`,
+      body:`${row.body}\n\nیادداشت رونوشت: ${data.note.trim() || '—'}`,
+    }));
+    pop.close();
+    renderInbox('sent');
+    buildSearchIndex();
+  }, 260);
+}
+
+function inboxPrintSelected(anchor) {
+  const selected = getSelectedInboxData();
+  if (!selected.length) { inboxMoreMessage(anchor, 'یکی از نامه‌ها را انتخاب کنید'); return; }
+  const html = `<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>چاپ نامه‌ها</title><style>body{font-family:Tahoma;padding:24px}article{border-bottom:1px solid #ccc;padding:16px 0}h2{font-size:18px}p{white-space:pre-wrap;line-height:1.8}</style>${selected.map(row => `<article><h2>${esc(row.subject)}</h2><p>از: ${esc(row.sender)} · به: ${esc(row.recipient)} · ${esc(row.date)}</p><p>${esc(row.body)}</p></article>`).join('')}</html>`;
+  const printWindow = window.open('', '_blank');
+  if (printWindow) { printWindow.document.write(html); printWindow.document.close(); printWindow.print(); }
+  else pop.open(anchor, 'چاپ نامه‌ها', `<div style="max-height:300px;overflow:auto">${selected.map(row => `<article><h3>${esc(row.subject)}</h3><p>${esc(row.body)}</p></article>`).join('')}</div>`, 360);
+}
+
 function renderInbox(folder) {
   closeInboxLetter();
+  if (S.inboxFolder !== folder) S.inboxPage = 1;
   S.inboxFolder = folder;
   const tbody = q('#inbox-tbody'), folderBtn = q('[data-inbox-action="folder"]'), mobileCards = q('#inbox-mobile-cards');
   if (!tbody) return;
-  const rows = inboxRows(folder);
-  tbody.innerHTML = rows.map((row,i) => `
-    <tr data-row-id="${esc(row.id)}" tabindex="0" role="button" aria-label="${esc(row.subject)}">
+  const state = inboxFilteredRows(folder);
+  const rows = state.items;
+  tbody.innerHTML = rows.map((row,i) => {
+    const unread = !S.inboxRead.has(row.id);
+    return `
+    <tr data-row-id="${esc(row.id)}" class="${unread ? 'is-unread' : 'is-read'}" tabindex="0" role="button" aria-label="${esc(row.subject)}" data-unread="${unread ? 'true' : 'false'}">
       <td class="col-check"><input type="checkbox" class="inbox-row-check" aria-label="انتخاب"></td>
-      <td>${toP(i+1)}</td><td>${esc(row.sender)}</td><td>${esc(row.recipient)}</td>
+      <td>${toP(state.start+i+1)}</td><td>${esc(row.sender)}</td><td>${esc(row.recipient)}</td>
       <td>${esc(row.subject)}</td><td>${esc(row.date)}</td>
       <td class="col-attach">${row.attach ? '<svg class="icon"><use href="#icon-attach"/></svg>' : ''}</td>
-    </tr>`).join('');
-  if (mobileCards) mobileCards.innerHTML = rows.map(row => `
-    <div class="inbox-card" data-row-id="${esc(row.id)}" tabindex="0" role="button" aria-label="${esc(row.subject)}">
+    </tr>`;
+  }).join('');
+  if (mobileCards) mobileCards.innerHTML = rows.map(row => {
+    const unread = !S.inboxRead.has(row.id);
+    return `
+    <div class="inbox-card ${unread ? 'is-unread' : 'is-read'}" data-row-id="${esc(row.id)}" tabindex="0" role="button" aria-label="${esc(row.subject)}" data-unread="${unread ? 'true' : 'false'}">
       <div class="inbox-card-top">
         <input type="checkbox" class="inbox-row-check inbox-card-check" aria-label="انتخاب">
         <span class="inbox-card-name">${esc(row.sender)}</span>
@@ -211,8 +396,11 @@ function renderInbox(folder) {
         <span class="inbox-card-subject-text">${esc(row.subject)}</span>
         ${row.attach ? '<svg class="icon inbox-card-attach"><use href="#icon-attach"/></svg>' : ''}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   if (folderBtn) folderBtn.textContent = inboxFolderLabel(folder) + ' ▾';
+  const pagination = q('#inbox-pagination');
+  if (pagination) pagination.innerHTML = pvPaginationHtml(state, 'data-inbox-page') + `<span class="list-total">${toP(state.total)} مورد</span>`;
   syncInboxToolbar();
   initInboxResizers();
 }

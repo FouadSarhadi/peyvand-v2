@@ -3,5 +3,7 @@ function searchModules(add) {
 }
 
 registerPeyvandModule('modules-view', {
-  search: searchModules
+  mount: initModules,
+  search: searchModules,
+  handleClick: handleModulesClick
 });

@@ -3,7 +3,7 @@ function renderFormTopbar() {
   if (!el) return;
   el.style.display = 'flex';
   el.style.flex = '1';
-  el.innerHTML = `<div class="topbar-actions-shell">${HAMB_MENU}<div style="display:flex;gap:8px"><button class="tb-btn tb-btn-ghost" data-form-templates-btn>فرم‌های آماده</button><button class="tb-btn tb-btn-ghost" data-action="reset-form">ریست کردن فرم</button></div></div>`;
+  el.innerHTML = `<div class="topbar-actions-shell">${HAMB_MENU}<div style="display:flex;gap:8px"><button class="tb-btn tb-btn-ghost" data-form-templates-btn>فرم‌های آماده</button><button class="tb-btn tb-btn-ghost" data-form-export>خروجی JSON</button><button class="tb-btn tb-btn-ghost" data-action="reset-form">ریست کردن فرم</button></div></div>`;
 }
 
 function searchForm(add) {
