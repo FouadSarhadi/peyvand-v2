@@ -211,6 +211,7 @@ function openDocumentRegistration(anchor) {
 
 function openDocumentEdit(anchor, row) {
   if (!row || inboxDataSet() !== 'dms') return;
+  if (S.documentLocks[row.id] && S.documentLocks[row.id].ownerRole !== S.documentRole) { inboxMoreMessage(anchor, 'این سند در وضعیت قفل ویرایش است و فقط مالک قفل می‌تواند آن را ویرایش کند.'); return; }
   if (!canDocumentAction(row, 'edit')) { inboxMoreMessage(anchor, 'شما مجوز ویرایش این سند را ندارید.'); return; }
   ensureDocumentVersions(row);
   const code = String(row.subject || '').match(/^DMS-\d+/)?.[0] || 'DMS-000';
@@ -249,7 +250,7 @@ function showInboxLetter(row) {
     lifecycleButton.hidden = !row.letterId;
     lifecycleButton.dataset.openLetter = row.letterId || '';
   }
-  qq('[data-inbox-version-current],[data-inbox-access-current],[data-inbox-loan-current]').forEach(button => { button.hidden = inboxDataSet() !== 'dms'; });
+  qq('[data-inbox-version-current],[data-inbox-access-current],[data-inbox-loan-current],[data-inbox-lock-current]').forEach(button => { button.hidden = inboxDataSet() !== 'dms'; });
   const readButton = q('[data-inbox-read-current]');
   if (readButton) {
     readButton.dataset.inboxReadCurrent = row.id;
@@ -391,7 +392,7 @@ function renderInbox(folder) {
     <tr data-row-id="${esc(row.id)}" class="${unread ? 'is-unread' : 'is-read'}" tabindex="0" role="button" aria-label="${esc(row.subject)}" data-unread="${unread ? 'true' : 'false'}">
       <td class="col-check"><input type="checkbox" class="inbox-row-check" aria-label="انتخاب"></td>
       <td>${toP(state.start+i+1)}</td><td>${esc(row.sender)}</td><td>${esc(row.recipient)}</td>
-      <td>${esc(row.subject)}${row.status && S.correspondence ? `<span class="letter-inline-status">${S.correspondence.letterStatusLabel(row.status)}</span>` : ''}</td><td>${esc(row.date)}</td>
+      <td>${esc(row.subject)}${row.status && S.correspondence ? `<span class="letter-inline-status">${S.correspondence.letterStatusLabel(row.status)}</span>` : ''}${row.lockStatus === 'locked' ? '<span class="document-lock-badge">قفل</span>' : ''}</td><td>${esc(row.date)}</td>
       <td class="col-attach">${row.attach ? '<svg class="icon"><use href="#icon-attach"/></svg>' : ''}</td>
     </tr>`;
   }).join('');
@@ -406,7 +407,7 @@ function renderInbox(folder) {
         <span class="inbox-card-date">${esc(row.date)}</span>
       </div>
       <div class="inbox-card-subject">
-        <span class="inbox-card-subject-text">${esc(row.subject)}${row.status && S.correspondence ? `<span class="letter-inline-status">${S.correspondence.letterStatusLabel(row.status)}</span>` : ''}</span>
+        <span class="inbox-card-subject-text">${esc(row.subject)}${row.status && S.correspondence ? `<span class="letter-inline-status">${S.correspondence.letterStatusLabel(row.status)}</span>` : ''}${row.lockStatus === 'locked' ? '<span class="document-lock-badge">قفل</span>' : ''}</span>
         ${row.attach ? '<svg class="icon inbox-card-attach"><use href="#icon-attach"/></svg>' : ''}
       </div>
     </div>`;

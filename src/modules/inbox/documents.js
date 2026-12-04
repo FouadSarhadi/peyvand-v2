@@ -1,5 +1,6 @@
 S.documentRole = S.documentRole || 'manager';
 S.documentLoans = S.documentLoans || {};
+S.documentLocks = S.documentLocks || {};
 
 function nextDocumentCode() {
   const next = INBOX_VARIANT_DATA.dms.archive.reduce((max, row) => Math.max(max, Number(String(row.subject || '').match(/^DMS-(\d+)/)?.[1] || 0)), 0) + 1;
@@ -42,7 +43,23 @@ function openDocumentAccess(anchor, row) {
   }, 280);
 }
 
+function toggleDocumentLock(anchor, row) {
+  if (!row) return;
+  const lock = S.documentLocks[row.id];
+  if (lock) {
+    if (lock.ownerRole !== S.documentRole) { inboxMoreMessage(anchor, 'این سند توسط کاربر دیگری قفل شده است.'); return; }
+    delete S.documentLocks[row.id];
+    row.lockStatus = '';
+    renderInbox(S.inboxFolder);
+    return;
+  }
+  S.documentLocks[row.id] = {ownerRole:S.documentRole,owner:'علی احمدی',since:nowTime()};
+  row.lockStatus = 'locked';
+  renderInbox(S.inboxFolder);
+}
+
 function canDocumentAction(row, action) {
+  if (action === 'edit' && S.documentLocks[row.id] && S.documentLocks[row.id].ownerRole !== S.documentRole) return false;
   if (!row?.accessMatrix) return true;
   return row.accessMatrix[S.documentRole || 'manager']?.[action] !== false;
 }

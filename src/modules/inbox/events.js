@@ -85,6 +85,12 @@ function handleInboxClick(e) {
     openDocumentLoan(loanCurrent, inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId));
     return true;
   }
+  const lockCurrent = e.target.closest('[data-inbox-lock-current]');
+  if (lockCurrent) {
+    e.stopPropagation();
+    toggleDocumentLock(lockCurrent, inboxRows(S.inboxFolder).find(item => item.id === S.inboxCurrentLetterId));
+    return true;
+  }
   const returnLoan = e.target.closest('[data-document-return]');
   if (returnLoan) {
     e.stopPropagation();

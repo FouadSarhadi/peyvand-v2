@@ -859,6 +859,10 @@ async function checkDocumentArchive() {
 
   const row = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
   row.click();
+  click(document, '[data-inbox-lock-current]');
+  assert.ok(document.querySelector('.document-lock-badge'), 'document check-out lock was not shown');
+  const lockedRow = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
+  lockedRow.click();
   click(document, '[data-inbox-version-current]');
   assert.ok(document.querySelector('.document-version-card'), 'document version timeline missing');
   document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
@@ -871,7 +875,9 @@ async function checkDocumentArchive() {
   click(document, '[data-inbox-version-current]');
   assert.ok(document.querySelector('.document-version-list')?.textContent.includes('نسخه ۲') && document.querySelector('.document-version-list')?.textContent.includes('نسخه ۱'), 'version history was not preserved');
   document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
-
+  click(document, '[data-inbox-lock-current]');
+  const unlockedRow = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
+  unlockedRow.click();
   click(document, '[data-inbox-access-current]');
   form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('activeRole').value = 'guest';
