@@ -963,6 +963,9 @@ async function checkPersonnel() {
   form.elements.namedItem('type').value = 'leave';
   form.elements.namedItem('days').value = '2';
   submitDialogForm(form);
+  assert.ok(document.querySelector('.employee-requests')?.textContent.includes('در انتظار تایید'), 'personnel request was not pending');
+  assert.ok(document.querySelector('.employee-metrics')?.textContent.includes('۱۲'), 'leave balance changed before approval');
+  click(document, '[data-employee-approve-request]');
   assert.ok(document.querySelector('.employee-worktime')?.textContent.includes('مرخصی: ۲ روز'), 'personnel leave was not recorded');
   assert.ok(document.querySelector('.employee-metrics')?.textContent.includes('۱۰'), 'leave balance did not decrease');
 
@@ -971,6 +974,7 @@ async function checkPersonnel() {
   form.elements.namedItem('type').value = 'overtime';
   form.elements.namedItem('hours').value = '4';
   submitDialogForm(form);
+  click(document, '[data-employee-approve-request]');
   assert.ok(document.querySelector('.employee-worktime')?.textContent.includes('اضافه‌کار: ۴ ساعت'), 'personnel overtime was not recorded');
 
   click(document, '[data-employee-generate]');
