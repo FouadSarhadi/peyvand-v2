@@ -81,6 +81,7 @@ const moduleAssertions = {
   'meeting-view': document => assert.ok(document.querySelector('#meeting-root .meeting-layout')),
   'portfolio-view': document => assert.ok(document.querySelector('#portfolio-root .portfolio-layout')),
   'evaluation-view': document => assert.ok(document.querySelector('#evaluation-root .evaluation-scorecard')),
+  'lifecycle-view': document => assert.ok(document.querySelector('#lifecycle-root .lifecycle-layout')),
   'messenger-view': document => assert.ok(document.querySelectorAll('#chat-sidebar .chat-contact').length >= 2),
   'performance-view': document => assert.ok(document.querySelector('#performance-body .perf-hero')),
   'more-features-view': document => assert.ok(document.querySelectorAll('#more-features-view .feature-card').length > 0),
@@ -245,6 +246,9 @@ async function checkEntry(name, entry) {
   }
   if (name === 'hr') {
     assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('پرونده پرسنلی'));
+    click(document, '.pv-nav-item[data-view="lifecycle-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#lifecycle-root')?.textContent.includes('استخدام و ورود'));
     click(document, '.pv-nav-item[data-view="workflow-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('استخدام و ثبت اطلاعات'));
@@ -624,6 +628,55 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkHr() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/hr/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="lifecycle-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#lifecycle-root')?.textContent.includes('استخدام و ورود'));
+
+  click(document, '[data-lifecycle-check="1"]');
+  click(document, '[data-lifecycle-check="2"]');
+  click(document, '[data-lifecycle-advance]');
+  assert.ok(document.querySelector('.lifecycle-state')?.textContent.includes('شاغل'), 'recruitment did not reach active service');
+
+  click(document, '[data-lifecycle-select="case-hse-1"]');
+  click(document, '[data-lifecycle-hse]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('action').value = 'رفع ریسک و آموزش ایمنی تیم';
+  submitDialogForm(form);
+  click(document, '[data-lifecycle-check="2"]');
+  click(document, '[data-lifecycle-advance]');
+  click(document, '[data-lifecycle-advance]');
+  assert.ok(document.querySelector('.lifecycle-state.closed'), 'HSE case did not close');
+
+  click(document, '[data-lifecycle-select="case-retire-1"]');
+  click(document, '[data-lifecycle-advance]');
+  assert.ok(document.querySelector('.lifecycle-error'), 'retirement prerequisite was not enforced');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+  click(document, '[data-lifecycle-settle="financial"]');
+  click(document, '[data-lifecycle-settle="assets"]');
+  click(document, '[data-lifecycle-check="2"]');
+  click(document, '[data-lifecycle-advance]');
+  assert.ok(document.querySelector('.lifecycle-state.closed'), 'retirement did not close after settlement');
+  assert.ok(document.querySelector('[data-lifecycle-advance]')?.disabled, 'closed HR case is still editable');
+
+  click(document, '[data-lifecycle-new]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('type').value = 'warning';
+  form.elements.namedItem('employeeName').value = 'مریم حسینی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.lifecycle-detail-head')?.textContent.includes('اخطار و اقدام اصلاحی'), 'warning case creation failed');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-lifecycle-export]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('بازنشستگی و تسویه') && exported.includes('بسته‌شده'), 'HR service-history export failed');
+  assert.deepEqual(errors, [], `HR errors:\n${errors.join('\n')}`);
+  console.log('PASS: HR lifecycle, HSE, settlement, and service history');
+}
+
 async function checkPerformanceEvaluation() {
   const errors = [], dom = loadDom(path.join(DIST, 'products/performance-evaluation/index.html'), errors);
   const { document } = dom.window;
@@ -985,6 +1038,7 @@ async function checkBpms() {
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }
 
+await checkHr();
 await checkPerformanceEvaluation();
 await checkProjectManagement();
 await checkMeetings();

@@ -1,0 +1,44 @@
+/* @pv-order: 900 */
+.lifecycle-root{min-height:0;overflow:auto;color:var(--c-text-2)}
+.lifecycle-layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:12px;min-height:0}
+.lifecycle-list{border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--glass-tint-52);padding:8px;align-self:start}
+.lifecycle-list-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 5px 10px;font-size:11px}
+.lifecycle-list-row{display:flex;flex-direction:column;gap:4px;width:100%;padding:9px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--c-text-2);text-align:right;cursor:pointer;font:inherit}
+.lifecycle-list-row:hover,.lifecycle-list-row.active{background:rgba(34,211,238,.1)}
+.lifecycle-list-row strong{font-size:11px}
+.lifecycle-list-row span{font-size:9px;color:var(--c-text-3)}
+.lifecycle-detail{min-width:0;display:flex;flex-direction:column;gap:12px}
+.lifecycle-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lifecycle-detail-head h2{margin:0 0 4px;font-size:18px;color:var(--c-title)}
+.lifecycle-detail-head p{margin:0;color:var(--c-text-3);font-size:10.5px}
+.lifecycle-state{padding:4px 9px;border-radius:999px;background:rgba(34,211,238,.12);color:var(--c-teal-deep);font-size:10px;white-space:nowrap}
+.lifecycle-state.closed{background:rgba(52,211,153,.14);color:var(--c-green)}
+.lifecycle-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lifecycle-metrics>div{padding:10px 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--glass-tint-38);text-align:center}
+.lifecycle-metrics b{display:block;color:var(--c-teal-deep);font-size:18px}
+.lifecycle-metrics span{display:block;color:var(--c-text-3);font-size:9px;margin-top:4px}
+.lifecycle-section{border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--glass-tint-52);padding:11px}
+.lifecycle-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lifecycle-section-head>div{display:flex;gap:6px;flex-wrap:wrap}
+.lifecycle-section h3{margin:0 0 8px;font-size:13px;color:var(--c-text-2)}
+.lifecycle-section-head h3{margin:0}
+.lifecycle-checklist{display:flex;flex-direction:column;gap:6px}
+.lifecycle-check{display:grid;grid-template-columns:20px 1fr auto;gap:6px;align-items:center;padding:8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--glass-tint-38);color:var(--c-text-2);text-align:right;cursor:pointer;font:inherit}
+.lifecycle-check.done{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.28)}
+.lifecycle-check>span{color:var(--c-teal-deep);font-size:14px}
+.lifecycle-check strong{font-size:11px}
+.lifecycle-check small{color:var(--c-text-3);font-size:9px}
+.lifecycle-settlement{display:flex;gap:8px;flex-wrap:wrap}
+.lifecycle-documents{display:flex;flex-direction:column;gap:6px}
+.lifecycle-documents>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--c-border);font-size:10.5px}
+.lifecycle-documents>div:last-child{border-bottom:0}
+.lifecycle-documents span{color:var(--c-text-3);font-size:9.5px}
+.lifecycle-actions{margin-top:8px;color:var(--c-text-3);font-size:10px}
+.lifecycle-history{list-style:none;margin:0;padding:0 12px 0 0;border-right:1px solid var(--c-border)}
+.lifecycle-history li{padding:0 8px 9px 0;font-size:11px}
+.lifecycle-history strong{display:block;color:var(--c-text-2)}
+.lifecycle-history small{display:block;color:var(--c-text-3);font-size:9.5px;margin-top:3px}
+.lifecycle-empty{text-align:center;color:var(--c-text-3);font-size:11px;padding:8px}
+.lifecycle-error{margin:0 0 6px;color:var(--c-urgent);font-size:11px}
+.lifecycle-missing{margin:0;padding:0 18px 0 0;color:var(--c-urgent);font-size:11px;line-height:1.8}
+@media(max-width:768px){.lifecycle-layout{grid-template-columns:1fr}.lifecycle-list{display:flex;gap:6px;overflow:auto;flex-wrap:wrap}.lifecycle-list-head{width:100%}.lifecycle-list-row{min-width:160px}.lifecycle-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.lifecycle-detail-head{flex-direction:column}.lifecycle-check{grid-template-columns:20px 1fr}.lifecycle-check small{grid-column:1/-1}}
