@@ -80,6 +80,7 @@ const moduleAssertions = {
   'employee-view': document => assert.ok(document.querySelector('#employee-root .employee-layout')),
   'meeting-view': document => assert.ok(document.querySelector('#meeting-root .meeting-layout')),
   'portfolio-view': document => assert.ok(document.querySelector('#portfolio-root .portfolio-layout')),
+  'evaluation-view': document => assert.ok(document.querySelector('#evaluation-root .evaluation-scorecard')),
   'messenger-view': document => assert.ok(document.querySelectorAll('#chat-sidebar .chat-contact').length >= 2),
   'performance-view': document => assert.ok(document.querySelector('#performance-body .perf-hero')),
   'more-features-view': document => assert.ok(document.querySelectorAll('#more-features-view .feature-card').length > 0),
@@ -232,6 +233,9 @@ async function checkEntry(name, entry) {
   }
   if (name === 'performance-evaluation') {
     assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم ارزیابی عملکرد'));
+    click(document, '.pv-nav-item[data-view="evaluation-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#evaluation-root .evaluation-scorecard'));
     click(document, '.pv-nav-item[data-view="performance-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#performance-body')?.textContent.includes('سالانه'));
@@ -620,6 +624,48 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkPerformanceEvaluation() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/performance-evaluation/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="evaluation-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#evaluation-root .evaluation-scorecard'));
+
+  click(document, '[data-evaluation-edit-kpi="kpi-1"]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('weight').value = '40';
+  form.elements.namedItem('managerScore').value = '95';
+  submitDialogForm(form);
+  click(document, '[data-evaluation-approve]');
+  assert.ok(document.querySelector('.evaluation-error')?.textContent.includes('۱۰۰'), 'evaluation weight validation failed');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+
+  click(document, '[data-evaluation-edit-kpi="kpi-1"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('weight').value = '50';
+  form.elements.namedItem('managerScore').value = '95';
+  submitDialogForm(form);
+  click(document, '[data-evaluation-approve]');
+  assert.ok(document.querySelector('.evaluation-state.approved'), 'evaluation approval failed');
+  assert.ok(document.querySelector('[data-evaluation-edit-kpi="kpi-1"]')?.disabled, 'approved evaluation is still editable');
+  assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۹۲'), 'weighted evaluation result is incorrect');
+
+  click(document, '[data-evaluation-training]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('course').value = 'دوره بهبود کیفیت مستندسازی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.evaluation-training')?.textContent.includes('دوره بهبود کیفیت مستندسازی'), 'training plan was not created');
+  assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۹۲'), 'training changed the approved score');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-evaluation-export]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('92') && exported.includes('تحقق اهداف فنی'), 'evaluation export failed');
+  assert.deepEqual(errors, [], `performance evaluation errors:\n${errors.join('\n')}`);
+  console.log('PASS: evaluation weights, approval locking, training, and export');
+}
+
 async function checkProjectManagement() {
   const errors = [], dom = loadDom(path.join(DIST, 'products/project-managment/index.html'), errors);
   const { document } = dom.window;
@@ -939,6 +985,7 @@ async function checkBpms() {
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }
 
+await checkPerformanceEvaluation();
 await checkProjectManagement();
 await checkMeetings();
 await checkDocumentArchive();
