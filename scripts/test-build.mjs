@@ -75,6 +75,7 @@ const moduleAssertions = {
     assert.ok(document.querySelector('#form-toolbox')?.children.length > 0);
   },
   'workflow-view': document => assert.ok(document.querySelector('#wf-root .wf-canvas-wrap')),
+  'process-view': document => assert.ok(document.querySelector('#process-root .process-layout')),
   'messenger-view': document => assert.ok(document.querySelectorAll('#chat-sidebar .chat-contact').length >= 2),
   'performance-view': document => assert.ok(document.querySelector('#performance-body .perf-hero')),
   'more-features-view': document => assert.ok(document.querySelectorAll('#more-features-view .feature-card').length > 0),
@@ -139,6 +140,9 @@ async function checkEntry(name, entry) {
     click(document, '.pv-nav-item[data-view="workflow-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#wf-root')?.textContent.includes('درخواست خرید'));
+    click(document, '.pv-nav-item[data-view="process-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#process-root .process-layout'));
     click(document, '.pv-nav-item[data-view="performance-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#performance-body')?.textContent.includes('سالانه'));
@@ -600,6 +604,54 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkBpms() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/bpms/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="process-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#process-root .process-layout'));
+  click(document, '[data-process-start]');
+  assert.ok(document.querySelector('#process-root')?.textContent.includes('PI-002'), 'BPMS instance was not created');
+
+  click(document, '[data-process-action="return"][data-process-id="PI-002"]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'استعلام کالا ناقص است';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.process-status-returned'), 'BPMS return failed');
+
+  click(document, '[data-process-action="resubmit"][data-process-id="PI-002"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'استعلام پیوست شد';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.process-status-running'), 'BPMS resubmit failed');
+  assert.ok(document.querySelector('#process-root')?.textContent.includes('PI-002'));
+
+  click(document, '[data-process-new-version]');
+  assert.ok(document.querySelector('.process-definition-bar')?.textContent.includes('نسخه ۲'));
+  assert.ok(document.querySelector('.process-definition-bar')?.textContent.includes('پیش‌نویس'));
+  assert.ok(document.querySelector('#process-root')?.textContent.includes('نسخه تعریف ۱'), 'running instance lost its definition version');
+  click(document, '[data-process-publish]');
+
+  for (let index = 0; index < 3; index++) {
+    click(document, '[data-process-action="approve"][data-process-id="PI-002"]');
+    form = document.querySelector('.pv-form-dialog');
+    submitDialogForm(form);
+  }
+  assert.ok(document.querySelector('.process-status-completed'), 'BPMS completion failed');
+  assert.ok(document.querySelector('.process-readonly'), 'completed instance is not read-only');
+  const history = document.querySelector('.process-history')?.textContent || '';
+  assert.ok(history.includes('برگشت برای اصلاح') && history.includes('ارسال مجدد') && history.includes('تکمیل فرآیند'), 'BPMS history is incomplete');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-process-export]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('PI-002') && exported.includes('نسخه تعریف'), 'BPMS CSV export failed');
+  assert.deepEqual(errors, [], `BPMS errors:\n${errors.join('\n')}`);
+  console.log('PASS: BPMS process instances, versions, SLA, and history');
+}
+
+await checkBpms();
 await checkOfficeAutomation();
 await checkExpansion();
 

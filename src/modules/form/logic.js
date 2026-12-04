@@ -125,7 +125,7 @@ function renderFormPreview(paper, tpl, stepper) {
 function renderFormSuccess(paper) {
   const tpl = FORM_CATALOG[formState.key];
   const step3Indicator = makeStepIndicator('۳', 'موفقیت', 'var(--c-teal)');
-  paper.innerHTML = `<div class="form-content"><div class="card-head" style="margin-bottom:14px"><p class="form-canvas-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0">${esc(tpl.title)}</p>${step3Indicator}</div><div style="min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 8px"><div style="width:72px;height:72px;border-radius:22px;background:rgba(52,211,153,.12);display:grid;place-items:center;margin-bottom:16px"><svg class="icon" style="width:30px;height:30px;color:var(--c-green)"><use href="#icon-check"/></svg></div><div style="font-size:14px;font-weight:800;color:var(--c-text)">فرم با موفقیت ایجاد شد</div><div style="font-size:11px;color:var(--c-text-3);margin-top:6px">می‌توانید یک فرم جدید ایجاد کنید.</div></div></div><div class="form-step-bar"><button class="tb-btn tb-btn-ghost" data-form-action="restart">فرم جدید</button></div>`;
+  paper.innerHTML = `<div class="form-content"><div class="card-head" style="margin-bottom:14px"><p class="form-canvas-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0">${esc(tpl.title)}</p>${step3Indicator}</div><div style="min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 8px"><div style="width:72px;height:72px;border-radius:22px;background:rgba(52,211,153,.12);display:grid;place-items:center;margin-bottom:16px"><svg class="icon" style="width:30px;height:30px;color:var(--c-green)"><use href="#icon-check"/></svg></div><div style="font-size:14px;font-weight:800;color:var(--c-text)">فرم با موفقیت ایجاد شد</div><div style="font-size:11px;color:var(--c-text-3);margin-top:6px">${formState.processInstanceId ? `نمونه فرآیند ${esc(formState.processInstanceId)} ایجاد شد.` : 'می‌توانید یک فرم جدید ایجاد کنید.'}</div></div></div><div class="form-step-bar"><button class="tb-btn tb-btn-ghost" data-form-action="restart">فرم جدید</button></div>`;
 }
 
 function handleFormAction(action) {
@@ -141,7 +141,12 @@ function handleFormAction(action) {
   else if (action === 'edit') { formState.step = 1; renderFormPaper(); }
   else if (action === 'finish') {
     if (!isFormConfirmed()) { showFormConfirmTip(); return; }
-    formState.step = 3; renderFormPaper();
+    formState.step = 3;
+    if (PV_MODULE_META['process-view']) {
+      const instance = startProcessFromCurrentForm();
+      if (instance) formState.processInstanceId = instance.id;
+    }
+    renderFormPaper();
   }
   else if (action === 'restart') { resetFormState(formState.key); renderFormPaper(); }
 }
