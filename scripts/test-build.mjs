@@ -933,6 +933,8 @@ async function checkPersonnel() {
   click(document, '[data-employee-generate]');
   const payslip = document.querySelector('.employee-payslip')?.textContent || '';
   assert.ok(payslip.includes('۱۰۰') && payslip.includes('۸۵'), 'personnel net-pay calculation failed');
+  assert.ok(document.querySelector('.employee-delta')?.textContent.includes('+۴'), 'personnel overtime delta was not calculated');
+  assert.ok(document.querySelector('.employee-delta.anomaly'), 'personnel payroll anomaly was not flagged');
   click(document, '[data-employee-loan-payment]');
   assert.ok(document.querySelector('.employee-loan')?.textContent.includes('۱۵'), 'loan balance did not decrease');
 

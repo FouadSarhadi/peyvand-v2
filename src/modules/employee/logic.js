@@ -2,6 +2,7 @@ S.employees = [
   {
     id:'EMP-1042', name:'علی رضایی', job:'کارشناس فنی', unit:'فنی', manager:'مدیر فنی', hireDate:'۱۴۰۲/۰۵/۱۰', baseSalary:80, benefits:12, deductions:8, leaveBalance:12,
     attendance:{month:'۱۴۰۴/۱۰',present:20,leaveDays:0,overtimeHours:0,remoteHours:0},
+    previous:{net:80,overtimeHours:0,deductions:8},
     contract:{type:'تمام‌وقت',start:'۱۴۰۲/۰۵/۱۰',salary:80,schedule:'شنبه تا چهارشنبه'},
     loan:{principal:30,installments:6,paid:2,remaining:20,installment:5}, requests:[], payslip:null,
     activities:[{label:'ثبت قرارداد تمام‌وقت',actor:'منابع انسانی',time:'۱۴۰۲/۰۵/۱۰'}]
@@ -9,6 +10,7 @@ S.employees = [
   {
     id:'EMP-1043', name:'مریم حسینی', job:'کارشناس بازرگانی', unit:'بازرگانی', manager:'مدیر بازرگانی', hireDate:'۱۴۰۳/۰۲/۱۵', baseSalary:70, benefits:10, deductions:7, leaveBalance:18,
     attendance:{month:'۱۴۰۴/۱۰',present:21,leaveDays:1,overtimeHours:2,remoteHours:4},
+    previous:{net:72,overtimeHours:1,deductions:7},
     contract:{type:'تمام‌وقت',start:'۱۴۰۳/۰۲/۱۵',salary:70,schedule:'شنبه تا چهارشنبه'},
     loan:{principal:0,installments:0,paid:0,remaining:0,installment:0}, requests:[], payslip:null,
     activities:[{label:'ثبت پرونده پرسنلی',actor:'منابع انسانی',time:'۱۴۰۳/۰۲/۱۵'}]
@@ -24,6 +26,14 @@ function employeePayslip(employee = selectedEmployee()) {
   return { month:employee.attendance.month, gross, deductions, installment, net:gross - deductions - installment };
 }
 function employeeActivity(employee, label) { employee.activities.unshift({label,actor:'علی احمدی',time:nowTime()}); }
+function employeeDeltaText(value) { return value > 0 ? `+${toP(value)}` : value < 0 ? `−${toP(Math.abs(value))}` : '۰'; }
+function employeePayrollDelta(employee = selectedEmployee()) {
+  const payslip = employeePayslip(employee), previous = employee.previous || {net:payslip.net,overtimeHours:employee.attendance.overtimeHours,deductions:payslip.deductions};
+  const net = payslip.net - previous.net;
+  const overtime = employee.attendance.overtimeHours - previous.overtimeHours;
+  const deductions = payslip.deductions - previous.deductions;
+  return {net,overtime,deductions,anomaly:Math.abs(overtime) >= 4 || Math.abs(net) >= 10};
+}
 
 function openEmployeeRequest(anchor) {
   const employee = selectedEmployee();
@@ -81,12 +91,13 @@ function employeeWorktimeCalendar(employee) {
 function renderEmployeeView() {
   const root = q('#employee-root');
   if (!root) return;
-  const employee = selectedEmployee(), payslip = employeePayslip(employee), loan = employee.loan;
+  const employee = selectedEmployee(), payslip = employeePayslip(employee), loan = employee.loan, delta = employeePayrollDelta(employee);
   root.innerHTML = `<div class="employee-layout"><aside class="employee-list"><div class="employee-list-title">کارکنان</div>${S.employees.map(item => `<button type="button" class="employee-list-row ${item.id === employee.id ? 'active' : ''}" data-employee-select="${item.id}"><strong>${esc(item.name)}</strong><span>${esc(item.job)}</span></button>`).join('')}</aside>
     <section class="employee-detail"><div class="employee-detail-head"><div><h2>${esc(employee.name)}</h2><p>${esc(employee.id)} · ${esc(employee.job)} · واحد ${esc(employee.unit)}</p></div><button class="tb-btn tb-btn-ghost" data-employee-export>خروجی CSV</button></div>
       <div class="employee-metrics"><div><b>${toP(employee.leaveBalance)}</b><span>مانده مرخصی (روز)</span></div><div><b>${toP(employee.attendance.present)}</b><span>روز حضور</span></div><div><b>${toP(payslip.net)}</b><span>خالص حقوق</span></div><div><b>${toP(loan.remaining)}</b><span>مانده وام</span></div></div>
       <div class="employee-section"><div class="employee-section-head"><h3>کارکرد و درخواست‌ها</h3><button class="tb-btn tb-btn-primary" data-employee-request>ثبت درخواست</button></div><div class="employee-worktime"><span>حضور: ${toP(employee.attendance.present)} روز</span><span>مرخصی: ${toP(employee.attendance.leaveDays)} روز</span><span>اضافه‌کار: ${toP(employee.attendance.overtimeHours)} ساعت</span><span>دورکاری: ${toP(employee.attendance.remoteHours)} ساعت</span></div>${employeeWorktimeCalendar(employee)}<div class="employee-requests">${employee.requests.map(request => `<span>${esc(request.type)} · ${request.status === 'approved' ? 'تایید‌شده' : 'در انتظار'} · ${esc(request.createdAt)}</span>`).join('')}</div></div>
       <div class="employee-section"><div class="employee-section-head"><h3>فیش حقوقی ${esc(employee.attendance.month)}</h3><button class="tb-btn tb-btn-primary" data-employee-generate>صدور فیش</button></div><div class="employee-payslip"><div><span>حقوق پایه</span><b>${toP(employee.baseSalary)}</b></div><div><span>مزایا</span><b>${toP(employee.benefits)}</b></div><div><span>اضافه‌کار</span><b>${toP(employee.attendance.overtimeHours * 2)}</b></div><div><span>جمع ناخالص</span><b>${toP(payslip.gross)}</b></div><div><span>کسورات</span><b>${toP(payslip.deductions)}</b></div><div><span>قسط وام</span><b>${toP(payslip.installment)}</b></div><div class="employee-net"><span>خالص پرداخت</span><b>${toP(payslip.net)}</b></div></div></div>
+      <div class="employee-delta ${delta.anomaly ? 'anomaly' : ''}"><span>تفاوت با ماه قبل: خالص ${employeeDeltaText(delta.net)} · اضافه‌کار ${employeeDeltaText(delta.overtime)} · کسورات ${employeeDeltaText(delta.deductions)}</span>${delta.anomaly ? '<b>نیازمند بررسی تفاوت غیرعادی</b>' : '<small>بدون اختلاف غیرعادی</small>'}</div>
       <div class="employee-section"><div class="employee-section-head"><h3>دفتر وام و اقساط</h3><button class="tb-btn tb-btn-ghost" data-employee-loan-payment ${loan.remaining <= 0 ? 'disabled' : ''}>ثبت پرداخت قسط</button></div><div class="employee-loan"><span>اصل وام: <b>${toP(loan.principal)}</b></span><span>اقساط پرداخت‌شده: <b>${toP(loan.paid)}</b></span><span>مانده: <b>${toP(loan.remaining)}</b></span></div></div>
       <div class="employee-section"><h3>سوابق و رویدادها</h3><ol class="employee-activity">${employee.activities.map(activity => `<li><strong>${esc(activity.label)}</strong><small>${esc(activity.actor)} · ${esc(activity.time)}</small></li>`).join('')}</ol></div>
     </section></div>`;
