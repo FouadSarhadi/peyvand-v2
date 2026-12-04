@@ -713,9 +713,17 @@ async function checkPerformanceEvaluation() {
   click(document, '.pv-nav-item[data-view="evaluation-view"]');
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.ok(document.querySelector('#evaluation-root .evaluation-scorecard'));
-  assert.ok(document.querySelector('.evaluation-gap')?.textContent.includes('کیفیت مستندسازی'), 'largest evaluation gap was not identified');
-  click(document, '[data-evaluation-gap-comment]');
+  click(document, '[data-evaluation-calibrate]');
   let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('factor').value = '0.9';
+  form.elements.namedItem('note').value = 'هماهنگی نمره‌دهی مدیران';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۸۰٫۸'), 'evaluation calibration result is incorrect');
+  assert.ok(document.querySelector('.evaluation-calibration-note'), 'evaluation calibration history missing');
+  assert.ok(document.querySelector('.evaluation-scorecard')?.textContent.includes('۷۵'), 'calibration changed self scores');
+  assert.ok(document.querySelector('.evaluation-gap')?.textContent.includes('تحقق اهداف فنی'), 'largest evaluation gap was not identified');
+  click(document, '[data-evaluation-gap-comment]');
+  form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('evidence').value = 'بازخورد مدیر درباره کیفیت مستندسازی';
   submitDialogForm(form);
   assert.ok(document.querySelector('.evaluation-scorecard')?.textContent.includes('بازخورد مدیر درباره کیفیت مستندسازی'), 'evaluation evidence comment was not saved');
@@ -737,14 +745,14 @@ async function checkPerformanceEvaluation() {
   click(document, '[data-evaluation-approve]');
   assert.ok(document.querySelector('.evaluation-state.approved'), 'evaluation approval failed');
   assert.ok(document.querySelector('[data-evaluation-edit-kpi="kpi-1"]')?.disabled, 'approved evaluation is still editable');
-  assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۹۲'), 'weighted evaluation result is incorrect');
+  assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۸۷٫۸'), 'weighted evaluation result is incorrect');
 
   click(document, '[data-evaluation-training]');
   form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('course').value = 'دوره بهبود کیفیت مستندسازی';
   submitDialogForm(form);
   assert.ok(document.querySelector('.evaluation-training')?.textContent.includes('دوره بهبود کیفیت مستندسازی'), 'training plan was not created');
-  assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۹۲'), 'training changed the approved score');
+  assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۸۷٫۸'), 'training changed the approved score');
 
   const downloads = captureDownloads(dom);
   click(document, '[data-evaluation-export]');

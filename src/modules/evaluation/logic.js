@@ -30,6 +30,24 @@ function openEvaluationGapComment(anchor) {
   }, 300);
 }
 
+function openEvaluationCalibration(anchor) {
+  if (S.evaluationCycle.status === 'approved') return;
+  pvOpenFormDialog(anchor, 'کالیبراسیون ارزیابی مدیر', [
+    {name:'factor',label:'ضریب کالیبراسیون',type:'select',value:'0.9',options:[{value:'0.9',label:'۰٫۹'},{value:'0.95',label:'۰٫۹۵'},{value:'1',label:'۱ (بدون تغییر)'},{value:'1.05',label:'۱٫۰۵'},{value:'1.1',label:'۱٫۱'}]},
+    {name:'note',label:'دلیل کالیبراسیون',type:'textarea',value:'هماهنگی معیارهای نمره‌دهی مدیران',rows:2,required:true},
+  ], data => {
+    const factor = Number(data.factor);
+    S.evaluationCycle.kpis.forEach(kpi => {
+      if (kpi.managerScoreBeforeCalibration == null) kpi.managerScoreBeforeCalibration = kpi.managerScore;
+      kpi.managerScore = Math.min(100, Math.max(0, Math.round(kpi.managerScoreBeforeCalibration * factor)));
+    });
+    S.evaluationCycle.calibration = {factor,note:data.note.trim(),time:nowTime()};
+    evaluationHistory(`کالیبراسیون مدیر با ضریب ${factor}`);
+    renderEvaluationView();
+    pop.close();
+  }, 280);
+}
+
 function openEvaluationKpiEditor(kpi, anchor) {
   if (S.evaluationCycle.status === 'approved') return;
   pvOpenFormDialog(anchor, 'ویرایش شاخص ارزیابی', [
@@ -98,8 +116,9 @@ function renderEvaluationView() {
   const cycle = S.evaluationCycle, total = evaluationWeightedTotal(), editable = cycle.status !== 'approved', gap = evaluationLargestGap();
   root.innerHTML = `<div class="evaluation-head"><div><h2>کارت ارزیابی عملکرد</h2><p>${esc(cycle.employeeName)} · ${esc(cycle.employeeId)} · ${esc(cycle.period)}</p></div><span class="evaluation-state ${editable ? 'draft' : 'approved'}">${editable ? 'در حال ارزیابی' : 'تایید و قفل‌شده'}</span></div>
     <div class="evaluation-summary"><div><b>${toP(total).replace('.', '٫')}</b><span>نتیجه وزنی</span></div><div><b>${evaluationGrade(total)}</b><span>درجه عملکرد</span></div><div><b>${toP(evaluationWeightsTotal())}٪</b><span>مجموع وزن‌ها</span></div><div><b>${toP(cycle.training.length)}</b><span>اقدام توسعه</span></div></div>
+    ${cycle.calibration ? `<div class="evaluation-calibration-note">کالیبراسیون مدیر با ضریب ${toP(cycle.calibration.factor)} · ${esc(cycle.calibration.note)}</div>` : ''}
     <div class="evaluation-gap"><div><strong>بیشترین اختلاف خودارزیابی و مدیر: ${esc(gap.kpi.title)}</strong><span>خودارزیابی ${toP(gap.kpi.selfScore)} · مدیر ${toP(gap.kpi.managerScore)} · اختلاف ${toP(gap.gap)}</span></div><button class="tb-btn tb-btn-ghost" data-evaluation-gap-comment>ثبت شواهد</button></div>
-    <section class="evaluation-section"><div class="evaluation-section-head"><h3>شاخص‌ها و شواهد</h3><div><button class="tb-btn tb-btn-ghost" data-evaluation-add-kpi ${!editable ? 'disabled' : ''}>افزودن شاخص</button><button class="tb-btn tb-btn-primary" data-evaluation-approve ${!editable ? 'disabled' : ''}>تایید نتیجه</button><button class="tb-btn tb-btn-ghost" data-evaluation-export>خروجی CSV</button></div></div><div class="evaluation-scorecard"><div class="evaluation-row evaluation-row-head"><span>شاخص</span><span>وزن</span><span>هدف/تحقق</span><span>خودارزیابی</span><span>مدیر</span><span>سهم</span><span>شواهد</span><span></span></div>${cycle.kpis.map(kpi => `<div class="evaluation-row"><strong>${esc(kpi.title)}</strong><span>${toP(kpi.weight)}٪</span><span>${toP(kpi.actual)} / ${toP(kpi.target)}</span><span>${toP(kpi.selfScore)}</span><span>${toP(kpi.managerScore)}</span><b>${toP(evaluationContribution(kpi)).replace('.', '٫')}</b><small>${esc(kpi.evidence || '—')}</small><button class="tb-btn tb-btn-ghost" data-evaluation-edit-kpi="${kpi.id}" ${!editable ? 'disabled' : ''}>ویرایش</button></div>`).join('')}</div></section>
+    <section class="evaluation-section"><div class="evaluation-section-head"><h3>شاخص‌ها و شواهد</h3><div><button class="tb-btn tb-btn-ghost" data-evaluation-add-kpi ${!editable ? 'disabled' : ''}>افزودن شاخص</button><button class="tb-btn tb-btn-ghost" data-evaluation-calibrate ${!editable ? 'disabled' : ''}>کالیبراسیون</button><button class="tb-btn tb-btn-primary" data-evaluation-approve ${!editable ? 'disabled' : ''}>تایید نتیجه</button><button class="tb-btn tb-btn-ghost" data-evaluation-export>خروجی CSV</button></div></div><div class="evaluation-scorecard"><div class="evaluation-row evaluation-row-head"><span>شاخص</span><span>وزن</span><span>هدف/تحقق</span><span>خودارزیابی</span><span>مدیر</span><span>سهم</span><span>شواهد</span><span></span></div>${cycle.kpis.map(kpi => `<div class="evaluation-row"><strong>${esc(kpi.title)}</strong><span>${toP(kpi.weight)}٪</span><span>${toP(kpi.actual)} / ${toP(kpi.target)}</span><span>${toP(kpi.selfScore)}</span><span>${toP(kpi.managerScore)}</span><b>${toP(evaluationContribution(kpi)).replace('.', '٫')}</b><small>${esc(kpi.evidence || '—')}</small><button class="tb-btn tb-btn-ghost" data-evaluation-edit-kpi="${kpi.id}" ${!editable ? 'disabled' : ''}>ویرایش</button></div>`).join('')}</div></section>
     <section class="evaluation-section"><div class="evaluation-section-head"><h3>برنامه آموزش و توسعه</h3><button class="tb-btn tb-btn-primary" data-evaluation-training>ثبت اقدام توسعه</button></div>${cycle.training.length ? cycle.training.map(item => `<div class="evaluation-training"><strong>${esc(item.course)}</strong><span>شاخص: ${esc(item.title)} · مسئول: ${esc(item.owner)} · مهلت: ${esc(item.dueDate)}</span></div>`).join('') : '<p class="evaluation-empty">اقدامی برای توسعه ثبت نشده است.</p>'}</section>
     <section class="evaluation-section"><h3>سابقه ارزیابی</h3><ol class="evaluation-history">${cycle.history.map(event => `<li><strong>${esc(event.label)}</strong><small>${esc(event.actor)} · ${esc(event.time)}</small></li>`).join('')}</ol></section>`;
 }
