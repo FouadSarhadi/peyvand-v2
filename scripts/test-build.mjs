@@ -838,6 +838,13 @@ async function checkMeetings() {
   form.elements.namedItem('dueDate').value = '۱۴۰۴/۱۱/۲۰';
   submitDialogForm(form);
   assert.ok(document.querySelector('#meeting-root')?.textContent.includes('ارسال صورتجلسه'), 'meeting decision creation failed');
+  const decision = [...document.querySelectorAll('.meeting-decision')].find(item => item.textContent.includes('ارسال صورتجلسه'));
+  const decisionState = decision.querySelector('[data-meeting-decision-state]');
+  decisionState.value = 'final';
+  decisionState.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  const finalDecision = [...document.querySelectorAll('.meeting-decision')].find(item => item.textContent.includes('ارسال صورتجلسه'));
+  assert.ok(finalDecision.textContent.includes('نهایی'), 'meeting decision state was not updated');
+  assert.ok(finalDecision.textContent.includes('منشأ:'), 'meeting decision source agenda is missing');
 
   const downloads = captureDownloads(dom);
   click(document, '[data-meeting-export]');

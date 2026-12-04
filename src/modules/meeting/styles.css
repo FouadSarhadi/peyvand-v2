@@ -40,6 +40,8 @@
 .meeting-decision:last-child{border-bottom:0}
 .meeting-decision>div:first-child{display:flex;justify-content:space-between;gap:8px}
 .meeting-decision>div:first-child span{color:var(--c-text-3);font-size:9.5px}
+.meeting-decision-log{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;color:var(--c-text-3);font-size:9.5px}
+.meeting-decision-log select{border:1px solid var(--c-border);border-radius:999px;background:var(--glass-tint-52);color:var(--c-text-2);font:inherit;font-size:9px;padding:3px 7px}
 .meeting-decision-progress{display:flex;align-items:center;gap:8px;margin:7px 0}
 .meeting-decision-progress>span{min-width:35px;color:var(--c-teal-deep);font-size:10px}
 .meeting-decision-progress>div{flex:1;height:5px;border-radius:99px;background:var(--glass-tint-38);overflow:hidden}
