@@ -652,10 +652,20 @@ async function checkHr() {
   click(document, '[data-lifecycle-check="2"]');
   click(document, '[data-lifecycle-advance]');
   assert.ok(document.querySelector('.lifecycle-state')?.textContent.includes('شاغل'), 'recruitment did not reach active service');
+  click(document, '[data-lifecycle-job-change]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('type').value = 'promotion';
+  form.elements.namedItem('effectiveDate').value = '۱۴۰۴/۱۲/۰۱';
+  form.elements.namedItem('fromJob').value = 'کارشناس فنی';
+  form.elements.namedItem('toJob').value = 'سرپرست فنی';
+  form.elements.namedItem('note').value = 'ارتقای مسئولیت تیم فنی';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.lifecycle-job-changes')?.textContent.includes('کارشناس فنی') && document.querySelector('.lifecycle-job-changes')?.textContent.includes('سرپرست فنی'), 'HR job change was not recorded');
+  assert.ok(document.querySelector('.lifecycle-job-changes')?.textContent.includes('۱۴۰۴/۱۲/۰۱'), 'HR effective date is missing');
 
   click(document, '[data-lifecycle-select="case-hse-1"]');
   click(document, '[data-lifecycle-hse]');
-  let form = document.querySelector('.pv-form-dialog');
+  form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('action').value = 'رفع ریسک و آموزش ایمنی تیم';
   submitDialogForm(form);
   click(document, '[data-lifecycle-check="2"]');

@@ -34,6 +34,10 @@
 .lifecycle-documents>div:last-child{border-bottom:0}
 .lifecycle-documents span{color:var(--c-text-3);font-size:9.5px}
 .lifecycle-actions{margin-top:8px;color:var(--c-text-3);font-size:10px}
+.lifecycle-job-changes{display:flex;flex-direction:column;gap:6px}
+.lifecycle-job-changes>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--c-border);font-size:10.5px}
+.lifecycle-job-changes>div:last-child{border-bottom:0}
+.lifecycle-job-changes span{color:var(--c-text-3);font-size:9.5px}
 .lifecycle-history{list-style:none;margin:0;padding:0 12px 0 0;border-right:1px solid var(--c-border)}
 .lifecycle-history li{padding:0 8px 9px 0;font-size:11px}
 .lifecycle-history strong{display:block;color:var(--c-text-2)}

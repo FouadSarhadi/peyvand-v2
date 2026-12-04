@@ -51,6 +51,25 @@ function advanceHrCase(anchor) {
   renderLifecycleView();
 }
 
+function openHrJobChange(anchor) {
+  const item = selectedHrCase();
+  if (item.status === 'closed') return;
+  pvOpenFormDialog(anchor, 'تغییر شغلی با تاریخ اجرا', [
+    {name:'type',label:'نوع تغییر',type:'select',value:'promotion',options:[{value:'probation',label:'آزمایشی'},{value:'promotion',label:'ارتقا'},{value:'transfer',label:'انتقال'},{value:'exit',label:'خروج'}]},
+    {name:'effectiveDate',label:'تاریخ اجرا',type:'text',value:'۱۴۰۴/۱۲/۰۱',required:true},
+    {name:'fromJob',label:'سمت قبلی',type:'text',value:'کارشناس فنی',required:true},
+    {name:'toJob',label:'سمت جدید',type:'text',value:'سرپرست فنی',required:true},
+    {name:'note',label:'شرح تغییر',type:'textarea',value:'',rows:2},
+  ], data => {
+    item.jobChanges = item.jobChanges || [];
+    item.jobChanges.unshift({type:data.type,effectiveDate:data.effectiveDate,fromJob:data.fromJob.trim(),toJob:data.toJob.trim(),note:data.note.trim(),createdAt:nowTime()});
+    item.jobTitle = data.toJob.trim();
+    hrCaseHistory(item, `${data.type}: ${data.fromJob.trim()} → ${data.toJob.trim()} از ${data.effectiveDate}`);
+    renderLifecycleView();
+    pop.close();
+  }, 300);
+}
+
 function openHrCaseCreate(anchor) {
   pvOpenFormDialog(anchor, 'ایجاد پرونده چرخه خدمت', [
     {name:'type',label:'نوع پرونده',type:'select',value:'warning',options:Object.entries(HR_CASE_TYPES).map(([value,config]) => ({value,label:config.label}))},
@@ -114,6 +133,7 @@ function renderLifecycleView() {
       <div class="lifecycle-section"><div class="lifecycle-section-head"><h3>چک‌لیست و پیش‌نیازها</h3><button class="tb-btn tb-btn-primary" data-lifecycle-advance ${closed ? 'disabled' : ''}>مرحله بعد</button></div><div class="lifecycle-checklist">${item.checklist.map((check, index) => `<button type="button" class="lifecycle-check ${check.done ? 'done' : ''}" data-lifecycle-check="${index}" ${closed ? 'disabled' : ''}><span>${check.done ? '✓' : '○'}</span><strong>${esc(check.item)}${check.required ? ' *' : ''}</strong><small>${esc(check.evidence || 'بدون مدرک')}</small></button>`).join('')}</div></div>
       ${item.type === 'retirement' ? `<div class="lifecycle-section"><h3>تسویه و بستن خدمت</h3><div class="lifecycle-settlement"><button class="tb-btn ${item.settlement.financial ? 'tb-btn-primary' : 'tb-btn-ghost'}" data-lifecycle-settle="financial" ${closed ? 'disabled' : ''}>${item.settlement.financial ? '✓' : '○'} تسویه مالی</button><button class="tb-btn ${item.settlement.assets ? 'tb-btn-primary' : 'tb-btn-ghost'}" data-lifecycle-settle="assets" ${closed ? 'disabled' : ''}>${item.settlement.assets ? '✓' : '○'} تسویه اموال</button></div></div>` : ''}
       <div class="lifecycle-section"><div class="lifecycle-section-head"><h3>اسناد و اقدام‌ها</h3><div><button class="tb-btn tb-btn-ghost" data-lifecycle-document ${closed ? 'disabled' : ''}>ثبت سند</button>${['hse','warning'].includes(item.type) ? `<button class="tb-btn tb-btn-ghost" data-lifecycle-hse ${closed ? 'disabled' : ''}>اقدام اصلاحی</button>` : ''}</div></div><div class="lifecycle-documents">${item.documents.map(document => `<div><strong>${esc(document.type)}</strong><span>نسخه ${toP(document.version)} · ${esc(document.signer)}</span></div>`).join('') || '<p class="lifecycle-empty">سندی ثبت نشده است.</p>'}</div>${item.correctiveActions?.length ? `<div class="lifecycle-actions">${item.correctiveActions.map(action => `<p>${esc(action.action)} · ${esc(action.reviewer)} · ${esc(action.time)}</p>`).join('')}</div>` : ''}</div>
+      <div class="lifecycle-section"><div class="lifecycle-section-head"><h3>تغییرات شغلی با تاریخ اجرا</h3><button class="tb-btn tb-btn-ghost" data-lifecycle-job-change ${closed ? 'disabled' : ''}>ثبت تغییر شغلی</button></div><div class="lifecycle-job-changes">${(item.jobChanges || []).map(change => `<div><strong>${esc(change.fromJob)} → ${esc(change.toJob)}</strong><span>${esc(change.effectiveDate)} · ${esc(change.note || 'تغییر شغلی')}</span></div>`).join('') || '<p class="lifecycle-empty">تغییر شغلی ثبت نشده است.</p>'}</div></div>
       <div class="lifecycle-section"><h3>سابقه خدمت</h3><ol class="lifecycle-history">${item.history.map(event => `<li><strong>${esc(event.label)}</strong><small>${esc(event.actor)} · ${esc(event.time)}</small></li>`).join('')}</ol></div>
     </section></div>`;
 }

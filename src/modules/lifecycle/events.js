@@ -13,6 +13,8 @@ function handleLifecycleClick(e) {
   if (hse && !hse.disabled) { e.stopPropagation(); openHseAction(hse); return true; }
   const settle = e.target.closest('[data-lifecycle-settle]');
   if (settle && !settle.disabled) { e.stopPropagation(); toggleHrSettlement(settle.dataset.lifecycleSettle); return true; }
+  const jobChange = e.target.closest('[data-lifecycle-job-change]');
+  if (jobChange && !jobChange.disabled) { e.stopPropagation(); openHrJobChange(jobChange); return true; }
   const exportButton = e.target.closest('[data-lifecycle-export]');
   if (exportButton) { e.stopPropagation(); exportHrServiceHistory(); return true; }
   return false;
