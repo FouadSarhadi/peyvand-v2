@@ -1006,8 +1006,15 @@ async function checkBpms() {
   click(document, '[data-process-start]');
   assert.ok(document.querySelector('#process-root')?.textContent.includes('PI-002'), 'BPMS instance was not created');
 
-  click(document, '[data-process-action="return"][data-process-id="PI-002"]');
+  click(document, '[data-process-action="escalate"][data-process-id="PI-002"]');
   let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'فرآیند به SLA نزدیک است';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.process-current')?.textContent.includes('مدیر ارشد'), 'BPMS escalation assignee did not change');
+  assert.ok(document.querySelector('.process-history')?.textContent.includes('تشدید SLA'), 'BPMS escalation history missing');
+
+  click(document, '[data-process-action="return"][data-process-id="PI-002"]');
+  form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('note').value = 'استعلام کالا ناقص است';
   submitDialogForm(form);
   assert.ok(document.querySelector('.process-status-returned'), 'BPMS return failed');

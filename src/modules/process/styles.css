@@ -27,6 +27,7 @@
 .process-current{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;font-size:11px;color:var(--c-text-3)
 .process-current b{color:var(--c-text-2)}
 .process-current span{padding:3px 7px;border-radius:999px;background:var(--glass-tint-38)}
+.process-current .process-escalated{background:rgba(251,146,60,.16);color:var(--c-warm)}
 .process-actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
 .process-readonly{font-size:11px;color:var(--c-text-3);align-self:center}
 .process-detail h4{margin:8px 0;font-size:12px;color:var(--c-text-2)}
