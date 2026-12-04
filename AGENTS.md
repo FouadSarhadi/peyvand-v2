@@ -79,7 +79,7 @@ Follow the complete nine-product mapping in [README.md](README.md): office autom
 
 Use option hooks rather than copying modules: form/workflow presets, project mode/dataSet, inbox folder/dataSet, performance period, and messenger dataSet/thread. `crm` and `meeting` have product-specific project cards; workflow also includes dedicated `meeting`, `evaluation`, `recruitment`, and `offboarding` presets. Inbox variants reuse the shared store for customers/contracts/tickets, employee records, and DMS archives. The DMS registration form generates sequential `DMS-###` codes and must read fields with `form.elements.namedItem(...)`.
 
-Preserve the default modules when options are absent, and test product-specific content—not only boot success. Test document registration, generated codes, custom folders, and every report/records tab after changes. Gzip budgets are 70 KiB full and 38 KiB for one module plus 10 KiB per additional module.
+Preserve the default modules when options are absent, and test product-specific content—not only boot success. Test document registration, generated codes, custom folders, and every report/records tab after changes. Gzip budgets are 70 KiB full and 40 KiB for one module plus 10 KiB per additional module.
 
 ## Persian RTL and coding style
 

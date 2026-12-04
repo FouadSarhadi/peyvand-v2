@@ -2,6 +2,8 @@
 
 _Last updated: 2026-12-03_
 
+For the accuracy-driven follow-up plan and component selection criteria, see [PRODUCT_COMPLETENESS_PLAN.md](PRODUCT_COMPLETENESS_PLAN.md).
+
 ## Goal
 
 Expand each base module into a richer, configurable demo without turning the project into a production ERP or forking modules per product. Every new feature must be functional or clearly marked as a demo limitation.

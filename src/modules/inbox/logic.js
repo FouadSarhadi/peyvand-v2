@@ -26,11 +26,11 @@ const showInboxTip = (msg, anchor) => {
 
 const INBOX_DATA = {
   inbox: [
-    {id:'i1',sender:'مدیریت',recipient:'همه کارکنان',subject:'اطلاعیه مهم: جلسه عمومی',date:'۱۴۰۵/۰۲/۱۵',attach:true,
+    {id:'i1',letterId:'letter-1',sender:'مدیریت',recipient:'همه کارکنان',subject:'اطلاعیه مهم: جلسه عمومی',date:'۱۴۰۵/۰۲/۱۵',attach:true,
      body:'با سلام و احترام،\n\nبدین‌وسیله به اطلاع کلیه کارکنان محترم می‌رساند که جلسه عمومی شرکت روز شنبه ۱۸ اردیبهشت، ساعت ۱۰ صبح در سالن اجتماعات طبقه دوم برگزار خواهد شد.\n\nدستور جلسه شامل بررسی عملکرد فصل اول و تعیین اهداف فصل دوم سال جاری می‌باشد. حضور کلیه پرسنل الزامی است. لطفاً از حضور به‌موقع اطمینان حاصل فرمایید.'},
   ],
   sent: [
-    {id:'s1',sender:'شما',recipient:'مدیریت',subject:'ارسال گزارش ماهانه',date:'۱۴۰۵/۰۲/۱۵',attach:false,
+    {id:'s1',letterId:'letter-2',sender:'شما',recipient:'مدیریت',subject:'ارسال گزارش ماهانه',date:'۱۴۰۵/۰۲/۱۵',attach:false,
      body:'با سلام،\n\nگزارش عملکرد ماه اردیبهشت واحد اینجانب به پیوست تقدیم می‌گردد. فعالیت‌های انجام شده در این بازه زمانی مطابق با اهداف تعیین‌شده پیش رفته و موارد انحراف از برنامه نیز به تفصیل شرح داده شده است.\n\nخواهشمند است در صورت نیاز به توضیحات بیشتر اطلاع دهید.'},
   ],
   deleted: [
@@ -42,6 +42,8 @@ const INBOX_DATA = {
      body:'پیرو جلسه هیئت مدیره مورخ ۱۰ اردیبهشت ۱۴۰۵، مصوبات ذیل جهت اجرا ابلاغ می‌گردد:\n\n۱. تصویب بودجه فصل دوم سال جاری\n۲. تمدید قرارداد تأمین‌کنندگان اصلی\n۳. الزام به تهیه گزارش ماهانه از کلیه واحدها\n\nاجرای مفاد مصوبات در حیطه وظایف هر واحد الزامی است.'},
   ],
 };
+
+S.inboxData = INBOX_DATA;
 
 const INBOX_VARIANT_DATA = {
   meeting: {
@@ -233,6 +235,11 @@ function showInboxLetter(row) {
   S.inboxCurrentLetterId = row.id;
   const editButton = q('[data-inbox-edit-current]');
   if (editButton) editButton.hidden = inboxDataSet() !== 'dms';
+  const lifecycleButton = q('[data-open-letter]');
+  if (lifecycleButton) {
+    lifecycleButton.hidden = !row.letterId;
+    lifecycleButton.dataset.openLetter = row.letterId || '';
+  }
   const readButton = q('[data-inbox-read-current]');
   if (readButton) {
     readButton.dataset.inboxReadCurrent = row.id;
@@ -378,7 +385,7 @@ function renderInbox(folder) {
     <tr data-row-id="${esc(row.id)}" class="${unread ? 'is-unread' : 'is-read'}" tabindex="0" role="button" aria-label="${esc(row.subject)}" data-unread="${unread ? 'true' : 'false'}">
       <td class="col-check"><input type="checkbox" class="inbox-row-check" aria-label="انتخاب"></td>
       <td>${toP(state.start+i+1)}</td><td>${esc(row.sender)}</td><td>${esc(row.recipient)}</td>
-      <td>${esc(row.subject)}</td><td>${esc(row.date)}</td>
+      <td>${esc(row.subject)}${row.status && S.correspondence ? `<span class="letter-inline-status">${S.correspondence.letterStatusLabel(row.status)}</span>` : ''}</td><td>${esc(row.date)}</td>
       <td class="col-attach">${row.attach ? '<svg class="icon"><use href="#icon-attach"/></svg>' : ''}</td>
     </tr>`;
   }).join('');
@@ -393,7 +400,7 @@ function renderInbox(folder) {
         <span class="inbox-card-date">${esc(row.date)}</span>
       </div>
       <div class="inbox-card-subject">
-        <span class="inbox-card-subject-text">${esc(row.subject)}</span>
+        <span class="inbox-card-subject-text">${esc(row.subject)}${row.status && S.correspondence ? `<span class="letter-inline-status">${S.correspondence.letterStatusLabel(row.status)}</span>` : ''}</span>
         ${row.attach ? '<svg class="icon inbox-card-attach"><use href="#icon-attach"/></svg>' : ''}
       </div>
     </div>`;

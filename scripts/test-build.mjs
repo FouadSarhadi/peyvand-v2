@@ -14,7 +14,7 @@ const fullBytes = manifest.entries.full.bytes;
 assert.ok(manifest.entries.full.gzip <= 70 * 1024, 'Full widget exceeded the 70 KiB gzip budget');
 for (const [name, entry] of Object.entries(manifest.entries)) {
   if (name === 'full') continue;
-  const budget = 38 * 1024 + Math.max(0, entry.modules.length - 1) * 10 * 1024;
+  const budget = 40 * 1024 + Math.max(0, entry.modules.length - 1) * 10 * 1024;
   assert.ok(entry.gzip <= budget, `${name} exceeded its gzip budget of ${budget} bytes`);
 }
 function loadVariantConfigs() {
@@ -510,6 +510,97 @@ async function checkExpansion() {
   }
 }
 
+async function checkOfficeAutomation() {
+  const errors = [], dom = loadDom(path.join(DIST, 'peyvand-full.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="create-doc-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  click(document, '#create-doc-view .cd-sub[data-doc-tile]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('title').value = 'نامه برون‌سازمانی فوری';
+  form.elements.namedItem('recipient').value = 'شهرداری منطقه';
+  form.elements.namedItem('letterType').value = 'external';
+  form.elements.namedItem('urgency').value = 'urgent';
+  form.elements.namedItem('confidentiality').value = 'confidential';
+  form.elements.namedItem('deadline').value = '۱۴۰۴/۱۱/۲۰';
+  form.elements.namedItem('note').value = 'لطفاً وضعیت درخواست را بررسی و پاسخ دهید.';
+  submitDialogForm(form);
+  const openButton = document.querySelector('[data-open-letter]');
+  assert.ok(openButton, 'correspondence workspace action missing');
+  const letterId = openButton.dataset.openLetter;
+  openButton.click();
+  await new Promise(resolve => setTimeout(resolve, 100));
+  assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('نامه برون‌سازمانی فوری'));
+  assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('فوری'));
+  assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('محرمانه'));
+
+  click(document, '[data-letter-action="register"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('number').value = 'LET-014';
+  form.elements.namedItem('deadline').value = '۱۴۰۴/۱۱/۲۰';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-status-registered'), 'letter registration failed');
+  assert.ok(document.querySelector('.letter-number')?.textContent.includes('LET-014'));
+
+  click(document, '[data-letter-action="refer"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('recipient').value = 'مدیر فنی';
+  form.elements.namedItem('copied').value = 'واحد مالی';
+  form.elements.namedItem('deadline').value = '۱۴۰۴/۱۱/۲۰';
+  form.elements.namedItem('note').value = 'بررسی و پاسخ فوری';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-status-referred'), 'letter referral failed');
+
+  click(document, '[data-letter-action="return"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'پیوست را تکمیل کنید';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-status-returned'), 'letter return failed');
+
+  click(document, '[data-letter-action="resubmit"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'پیوست تکمیل شد';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-status-referred'), 'letter resubmit failed');
+
+  click(document, '[data-letter-action="complete"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('note').value = 'پاسخ و اقدام نهایی ثبت شد';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-status-completed'), 'letter completion failed');
+
+  click(document, '[data-letter-action="archive"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('confirm').value = 'yes';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-status-archived'), 'letter archive failed');
+  const timeline = document.querySelector('.letter-timeline')?.textContent || '';
+  assert.ok(timeline.includes('ارجاع نامه') && timeline.includes('برگشت برای اصلاح') && timeline.includes('بایگانی نامه'), 'letter timeline is incomplete');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-letter-action="export"]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('LET-014') && exported.includes('history'), 'letter JSON export failed');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+  click(document, '.pv-nav-item[data-view="dashboard-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#role-cartable'), 'role cartable missing');
+  const counts = [...document.querySelectorAll('#role-cartable .cartable-metrics strong')].map(element => element.textContent);
+  assert.equal(counts[2], '۱', 'cartable completed count did not update');
+
+  click(document, '.pv-nav-item[data-view="inbox-view"]');
+  await new Promise(resolve => setTimeout(resolve, 60));
+  click(document, '[data-inbox-action="folder"]');
+  click(document, '.ui-popover [data-inbox-folder="archive"]');
+  assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('نامه برون‌سازمانی فوری'), 'archived letter missing from inbox archive');
+  assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('بایگانی‌شده'), 'archived letter status missing from inbox');
+  assert.deepEqual(errors, [], `office automation errors:\n${errors.join('\n')}`);
+  console.log('PASS: office-automation letter lifecycle and cartable');
+}
+
+await checkOfficeAutomation();
 await checkExpansion();
 
 // Dedicated iframe-mode fullscreen check: transparent local wrapper, parent

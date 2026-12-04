@@ -1,4 +1,5 @@
 function handleInboxClick(e) {
+  if (S.correspondence?.handleLetterWorkspaceClick?.(e)) return true;
   // ── Inbox actions ─────────────────────────────────────────────────────────
   const inboxAction = e.target.closest('[data-inbox-action]');
   if (inboxAction) {

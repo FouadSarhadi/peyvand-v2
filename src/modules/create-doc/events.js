@@ -1,4 +1,5 @@
 function handleCreateDocClick(e) {
+  if (handleLetterWorkspaceClick(e)) return true;
   const createDocBtn = e.target.closest('[data-create-doc-new],[data-create-doc-search],[data-create-doc-filter]');
   if (createDocBtn) {
     e.stopPropagation();

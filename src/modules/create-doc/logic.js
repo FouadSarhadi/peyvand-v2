@@ -18,7 +18,7 @@ function renderCreateDocStatus(record, message = '') {
     status.className = 'create-doc-status';
     q('#create-doc-view .cd-grid')?.after(status);
   }
-  status.innerHTML = `<strong>${esc(message || 'آخرین عملیات')}</strong><span>${record ? `${esc(record.type)} · ${esc(record.title)} · ${esc(record.number)} · ${esc(record.status)}` : ''}</span><small>${toP(S.createDocRecords.length)} سند در فهرست آزمایشی</small>`;
+  status.innerHTML = `<strong>${esc(message || 'آخرین عملیات')}</strong><span>${record ? `${esc(record.type)} · ${esc(record.title)} · ${esc(record.number)} · ${esc(record.status)}` : ''}</span><small>${toP(S.createDocRecords.length)} سند در فهرست آزمایشی</small>${record?.letterId ? `<button type="button" class="tb-btn tb-btn-ghost" data-open-letter="${record.letterId}">مشاهده گردش نامه</button>` : ''}`;
   buildSearchIndex();
 }
 
@@ -41,6 +41,10 @@ function openCreateDocDialog(anchor, kind, group = 'نامه') {
     { name:'title', label:'عنوان سند', type:'text', required:true, placeholder:'عنوان نامه یا گزارش' },
     { name:'type', label:'نوع سند', type:'select', value:group, options:CREATE_DOC_TYPES },
     { name:'recipient', label:'گیرنده یا واحد', type:'text', value:'واحد مربوطه', required:true },
+    { name:'letterType', label:'نوع مکاتبه', type:'select', value:'external', options:[{value:'internal',label:'داخلی'},{value:'external',label:'برون‌سازمانی'}] },
+    { name:'urgency', label:'فوریت', type:'select', value:'normal', options:[{value:'normal',label:'عادی'},{value:'urgent',label:'فوری'},{value:'immediate',label:'آنی'}] },
+    { name:'confidentiality', label:'محرمانگی', type:'select', value:'internal', options:[{value:'public',label:'عمومی'},{value:'internal',label:'داخلی'},{value:'confidential',label:'محرمانه'},{value:'secret',label:'سری'}] },
+    { name:'deadline', label:'مهلت پاسخ', type:'text', value:'۱۴۰۴/۱۱/۱۵', required:true },
     { name:'note', label:'شرح و یادداشت', type:'textarea', rows:3, value:'' },
   ], data => {
     const record = {
@@ -49,6 +53,8 @@ function openCreateDocDialog(anchor, kind, group = 'نامه') {
       date:nowTime(), note:data.note.trim(), recipient:data.recipient.trim(),
     };
     S.createDocRecords.unshift(record);
+    const letter = createCorrespondenceLetter(record, data);
+    record.letterId = letter.id;
     pop.close();
     renderCreateDocStatus(record, 'سند با موفقیت ثبت شد');
   }, 280);

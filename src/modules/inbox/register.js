@@ -10,6 +10,7 @@ registerPeyvandModule('inbox-view', {
   mount() {
     const options = PV_MODULE_META['inbox-view'].options || {};
     const defaultFolder = options.folder || ({ crm:'customers', personnel:'employees', dms:'archive' }[options.dataSet] || 'inbox');
+    S.correspondence?.syncAllLettersToInbox?.();
     initInboxFeatures();
     renderInbox(defaultFolder);
     initDocumentRegistration();

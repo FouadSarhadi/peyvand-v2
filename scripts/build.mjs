@@ -146,9 +146,16 @@ function cssFragments(relative) {
     .map(match => ({ order: Number(match[1]), css: match[2].trim() }));
 }
 
+function usesCorrespondence(selected) {
+  const names = new Set(selected.map(module => module.name));
+  if (names.has('create-doc')) return true;
+  return selected.some(module => module.name === 'inbox' && !module.options?.dataSet);
+}
+
 function collectCss(selected) {
   const fragments = cssFragments('core/css/core.css');
   const names = new Set(selected.map(module => module.name));
+  if (usesCorrespondence(selected)) fragments.push(...cssFragments('core/css/correspondence.css'));
   if (names.has('form') || names.has('project')) fragments.push(...cssFragments('core/css/jdp.css'));
   if (names.has('dashboard') || names.has('performance')) fragments.push(...cssFragments('core/css/perf.css'));
   if (names.has('more-features') || names.has('modules')) fragments.push(...cssFragments('core/css/feature-cards.css'));
@@ -195,6 +202,7 @@ function makeAppScript(selected, initialView, single, lazyChunks = null) {
     readSrc('core/js/popover.js'),
     readSrc('core/js/feature-utils.js'),
     readSrc('core/js/runtime.js').replace('__PV_INITIAL_VIEW__', initialView).replace('__PV_SINGLE_MODE__', String(single)),
+    ...(usesCorrespondence(selected) ? [readSrc('core/js/correspondence.js')] : []),
     readSrc('core/js/sidebar.js'),
     readSrc('core/js/staff.js'),
   ];

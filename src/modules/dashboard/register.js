@@ -40,6 +40,7 @@ function searchDashboard(add) {
 }
 
 registerPeyvandModule('dashboard-view', {
+  mount: initRoleCartable,
   init() {
     initWeeklyChart();
     initSalesPie();

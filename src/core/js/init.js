@@ -57,9 +57,10 @@ function init() {
       if (navHistory[navIdx] !== id) { navHistory.push(id); navIdx++; }
     }
     navSuppress = false;
-    originalOpenView(id, showGuide);
+    const result = originalOpenView(id, showGuide);
     updateFwdBtn();
     updateBackBtn();
+    return result;
   };
   function updateFwdBtn() {
     const btn = q('[data-browser-action="forward"]');

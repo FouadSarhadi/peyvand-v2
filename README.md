@@ -2,7 +2,7 @@
 
 The monolithic Peyvand demo has been migrated to a modular source tree. A small Node/esbuild pipeline generates the full ERP widget, standalone feature widgets, and catalog-aligned multi-module product variants, all as self-contained HTML files suitable for iframe deployment.
 
-For the chronological implementation summary and important file map, see [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md). For the next phase of feature expansion, see [MODULE_EXPANSION_PLAN.md](MODULE_EXPANSION_PLAN.md).
+For the chronological implementation summary and important file map, see [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md). For the next phase of feature expansion, see [MODULE_EXPANSION_PLAN.md](MODULE_EXPANSION_PLAN.md). For the accuracy-driven product/component plan, see [PRODUCT_COMPLETENESS_PLAN.md](PRODUCT_COMPLETENESS_PLAN.md).
 
 ## Quick start
 
@@ -240,7 +240,7 @@ See [deploy/CACHING.md](deploy/CACHING.md) for gzip/Brotli, Apache/WordPress, Ng
 - Iframe fullscreen enter/exit, transparent wrapping, parent messages, and shell restoration
 - Standalone isolation and smaller payloads
 - Exactly ten shared images and cache configuration files
-- Gzip budgets (70 KiB full, 38 KiB for one module plus 10 KiB per additional module) and deterministic rebuilds
+- Gzip budgets (70 KiB full, 40 KiB for one module plus 10 KiB per additional module) and deterministic rebuilds
 - Document registration, generated codes, custom dataset folders, and product report tabs
 
 `pnpm test:browser` runs real Chromium checks through [tests/browser/widget.spec.mjs](tests/browser/widget.spec.mjs):
