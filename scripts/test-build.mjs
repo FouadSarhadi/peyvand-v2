@@ -593,6 +593,14 @@ async function checkOfficeAutomation() {
   assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('آنی'), 'letter SLA escalation failed');
   assert.ok(document.querySelector('.letter-timeline')?.textContent.includes('تشدید SLA'), 'letter escalation history missing');
 
+  click(document, '[data-letter-action="snooze"]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('deadline').value = '۱۴۰۴/۱۱/۲۵';
+  form.elements.namedItem('note').value = 'نیاز به بررسی بیشتر';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.letter-workspace')?.textContent.includes('تعویق تا'), 'letter snooze deadline was not saved');
+  assert.ok(document.querySelector('.letter-timeline')?.textContent.includes('تعویق پیگیری'), 'letter snooze history missing');
+
   click(document, '[data-letter-action="return"]');
   form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('note').value = 'پیوست را تکمیل کنید';

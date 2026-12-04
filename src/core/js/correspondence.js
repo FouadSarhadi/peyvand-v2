@@ -83,7 +83,7 @@ function letterActionButtons(letter) {
   const button = (action, label, primary = false) => `<button type="button" class="tb-btn ${primary ? 'tb-btn-primary' : 'tb-btn-ghost'}" data-letter-action="${action}" data-letter-id="${letter.id}">${label}</button>`;
   if (letter.status === 'draft') return button('register','ثبت و شماره‌گذاری',true);
   if (letter.status === 'registered') return button('refer','ارجاع نامه',true);
-  if (letter.status === 'referred') return button('return','برگشت برای اصلاح') + button('complete','تکمیل نامه',true) + button('escalate','تشدید SLA');
+  if (letter.status === 'referred') return button('return','برگشت برای اصلاح') + button('complete','تکمیل نامه',true) + button('escalate','تشدید SLA') + button('snooze','تعویق پیگیری');
   if (letter.status === 'returned') return button('resubmit','ارسال مجدد',true);
   if (letter.status === 'completed') return button('archive','بایگانی نامه',true);
   return button('export','خروجی JSON',true);
@@ -96,7 +96,7 @@ function renderLetterWorkspace(letterId) {
     <div class="letter-workspace-head"><div><h3>${esc(letter.subject)}</h3><span class="letter-number">${esc(letter.number)}</span></div>${letterStatusBadge(letter.status)}</div>
     <div class="letter-meta-grid">
       <div><b>نوع</b><span>${letter.type === 'internal' ? 'داخلی' : 'برون‌سازمانی'}</span></div><div><b>فوریت</b><span>${LETTER_URGENCY[letter.urgency] || letter.urgency}</span></div>
-      <div><b>محرمانگی</b><span>${LETTER_CONFIDENTIALITY[letter.confidentiality] || letter.confidentiality}</span></div><div><b>مهلت پاسخ</b><span>${esc(letter.deadline)}</span></div>
+      <div><b>محرمانگی</b><span>${LETTER_CONFIDENTIALITY[letter.confidentiality] || letter.confidentiality}</span></div><div><b>مهلت پاسخ</b><span>${esc(letter.deadline)}${letter.snoozedUntil ? ` · تعویق تا ${esc(letter.snoozedUntil)}` : ''}</span></div>
       <div><b>فرستنده</b><span>${esc(letter.sender)}</span></div><div><b>گیرندگان</b><span>${esc(letter.recipients.join('، '))}</span></div>
     </div>
     <div class="letter-body-preview">${esc(letter.body)}</div>
@@ -117,6 +117,14 @@ function openCorrespondenceLetter(letterId) {
 }
 
 function applyLetterAction(letter, action, data) {
+  if (action === 'snooze') {
+    letter.snoozedUntil = data.deadline.trim();
+    letter.deadline = data.deadline.trim();
+    letter.history.push({action:'snooze',label:'تعویق پیگیری',actor:'علی احمدی',time:nowTime(),note:data.note?.trim() || `پیگیری تا ${letter.snoozedUntil}`});
+    syncLetterToInbox(letter);
+    renderRoleCartable();
+    return true;
+  }
   if (action === 'escalate') {
     letter.urgency = 'immediate';
     letter.history.push({action:'escalate',label:'تشدید SLA و اطلاع‌رسانی',actor:'مدیر ارشد',time:nowTime(),note:data.note?.trim() || 'ارجاع فوری به مدیر ارشد'});
@@ -169,10 +177,11 @@ function openLetterActionDialog(letter, action, anchor) {
     complete:[{name:'note',label:'یادداشت تکمیل',type:'textarea',value:'اقدامات لازم انجام شد.',rows:2}],
     archive:[{name:'confirm',label:'بایگانی نامه؟',type:'select',value:'yes',options:[{value:'yes',label:'بایگانی شود'},{value:'no',label:'انصراف'}]}],
     escalate:[{name:'note',label:'دلیل تشدید',type:'textarea',value:'نزدیک شدن به پایان مهلت پاسخ',rows:2,required:true}],
+    snooze:[{name:'deadline',label:'تاریخ پیگیری بعدی',type:'text',value:'۱۴۰۴/۱۱/۲۵',required:true},{name:'note',label:'دلیل تعویق',type:'textarea',value:'نیاز به زمان برای بررسی بیشتر',rows:2}],
   };
   const fields = configs[action];
   if (!fields) return;
-  pvOpenFormDialog(anchor, {register:'ثبت و شماره‌گذاری',refer:'ارجاع نامه',return:'برگشت برای اصلاح',resubmit:'ارسال مجدد',complete:'تکمیل نامه',archive:'بایگانی نامه',escalate:'تشدید SLA'}[action], fields, data => {
+  pvOpenFormDialog(anchor, {register:'ثبت و شماره‌گذاری',refer:'ارجاع نامه',return:'برگشت برای اصلاح',resubmit:'ارسال مجدد',complete:'تکمیل نامه',archive:'بایگانی نامه',escalate:'تشدید SLA',snooze:'تعویق پیگیری'}[action], fields, data => {
     if (action === 'archive' && data.confirm !== 'yes') { pop.close(); return; }
     applyLetterAction(letter, action, data);
     openLetterWorkspace(letter.id);
@@ -206,10 +215,11 @@ function renderRoleCartable() {
   }
   const roles = ['مدیریت','مدیر فنی','دبیرخانه'];
   const roleLetters = S.letters.filter(letter => letter.role === S.activeCartableRole);
-  const pending = roleLetters.filter(letter => ['draft','registered','referred','returned'].includes(letter.status)).length;
+  const pending = roleLetters.filter(letter => ['draft','registered','referred','returned'].includes(letter.status) && !letter.snoozedUntil).length;
   const overdue = roleLetters.filter(letter => letter.overdue && !['completed','archived'].includes(letter.status)).length;
   const completed = roleLetters.filter(letter => ['completed','archived'].includes(letter.status)).length;
-  card.innerHTML = `<div class="card-head"><span class="card-title">کارتابل نقش</span><select class="cartable-role-select" data-cartable-role aria-label="انتخاب نقش">${roles.map(role => `<option ${role === S.activeCartableRole ? 'selected' : ''}>${role}</option>`).join('')}</select></div><div class="cartable-metrics"><button type="button" data-open-cartable="pending"><strong>${toP(pending)}</strong><span>در جریان</span></button><button type="button" data-open-cartable="overdue"><strong>${toP(overdue)}</strong><span>دارای تاخیر</span></button><button type="button" data-open-cartable="completed"><strong>${toP(completed)}</strong><span>تکمیل و بایگانی</span></button></div>`;
+  const snoozed = roleLetters.filter(letter => letter.snoozedUntil && !['completed','archived'].includes(letter.status)).length;
+  card.innerHTML = `<div class="card-head"><span class="card-title">کارتابل نقش</span><select class="cartable-role-select" data-cartable-role aria-label="انتخاب نقش">${roles.map(role => `<option ${role === S.activeCartableRole ? 'selected' : ''}>${role}</option>`).join('')}</select></div><div class="cartable-metrics"><button type="button" data-open-cartable="pending"><strong>${toP(pending)}</strong><span>در جریان</span></button><button type="button" data-open-cartable="overdue"><strong>${toP(overdue)}</strong><span>دارای تاخیر</span></button><button type="button" data-open-cartable="completed"><strong>${toP(completed)}</strong><span>تکمیل و بایگانی</span></button><button type="button" data-open-cartable="snoozed"><strong>${toP(snoozed)}</strong><span>تعویق‌شده</span></button></div>`;
   if (!card.dataset.bound) {
     card.dataset.bound = '1';
     card.querySelector('[data-cartable-role]')?.addEventListener('change', event => {
