@@ -67,7 +67,7 @@ function transformAsset(source, loader) {
   return code;
 }
 
-const modules = Object.fromEntries([...MODULE_ORDER, 'process', 'customer'].map(name => {
+const modules = Object.fromEntries([...MODULE_ORDER, 'process', 'customer', 'employee'].map(name => {
   const directory = path.join(MODULE_ROOT, name);
   const meta = JSON.parse(fs.readFileSync(path.join(directory, 'module.json'), 'utf8'));
   return [name, {

@@ -79,9 +79,9 @@ const INBOX_VARIANT_DATA = {
   },
   personnel: {
     employees: [
-      {id:'e1',sender:'علی رضایی',recipient:'کارشناس منابع انسانی',subject:'پرونده پرسنلی',date:'فعال',attach:true,
+      {id:'e1',employeeId:'EMP-1042',sender:'علی رضایی',recipient:'کارشناس منابع انسانی',subject:'پرونده پرسنلی',date:'فعال',attach:true,
        body:'کد پرسنلی: PV-EMP-1042\nسمت: کارشناس فنی\nوضعیت: شاغل\nاطلاعات پایه قرارداد و اسناد پرسنلی در دسترس است.'},
-      {id:'e2',sender:'مریم حسینی',recipient:'کارشناس منابع انسانی',subject:'پرونده پرسنلی',date:'فعال',attach:true,
+      {id:'e2',employeeId:'EMP-1043',sender:'مریم حسینی',recipient:'کارشناس منابع انسانی',subject:'پرونده پرسنلی',date:'فعال',attach:true,
        body:'کد پرسنلی: PV-EMP-1043\nسمت: کارشناس بازرگانی\nوضعیت: شاغل\nفرم‌های مرخصی، ماموریت و ارزیابی عملکرد قابل مشاهده است.'},
     ],
     contracts: [

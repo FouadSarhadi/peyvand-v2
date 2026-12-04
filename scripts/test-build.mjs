@@ -77,6 +77,7 @@ const moduleAssertions = {
   'workflow-view': document => assert.ok(document.querySelector('#wf-root .wf-canvas-wrap')),
   'process-view': document => assert.ok(document.querySelector('#process-root .process-layout')),
   'customer-view': document => assert.ok(document.querySelector('#customer-root .customer-layout')),
+  'employee-view': document => assert.ok(document.querySelector('#employee-root .employee-layout')),
   'messenger-view': document => assert.ok(document.querySelectorAll('#chat-sidebar .chat-contact').length >= 2),
   'performance-view': document => assert.ok(document.querySelector('#performance-body .perf-hero')),
   'more-features-view': document => assert.ok(document.querySelectorAll('#more-features-view .feature-card').length > 0),
@@ -171,6 +172,9 @@ async function checkEntry(name, entry) {
   }
   if (name === 'personnel') {
     assert.ok(document.querySelector('#form-paper')?.textContent.includes('فرم درخواست مرخصی'));
+    click(document, '.pv-nav-item[data-view="employee-view"]');
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(document.querySelector('#employee-root')?.textContent.includes('علی رضایی'));
     click(document, '.pv-nav-item[data-view="performance-view"]');
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.ok(document.querySelector('#performance-body')?.textContent.includes('ماهانه'));
@@ -608,6 +612,43 @@ async function checkOfficeAutomation() {
   console.log('PASS: office-automation letter lifecycle and cartable');
 }
 
+async function checkPersonnel() {
+  const errors = [], dom = loadDom(path.join(DIST, 'products/personnel/index.html'), errors);
+  const { document } = dom.window;
+  await new Promise(resolve => setTimeout(resolve, 150));
+  click(document, '.pv-nav-item[data-view="employee-view"]');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(document.querySelector('#employee-root')?.textContent.includes('علی رضایی'));
+
+  click(document, '[data-employee-request]');
+  let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('type').value = 'leave';
+  form.elements.namedItem('days').value = '2';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.employee-worktime')?.textContent.includes('مرخصی: ۲ روز'), 'personnel leave was not recorded');
+  assert.ok(document.querySelector('.employee-metrics')?.textContent.includes('۱۰'), 'leave balance did not decrease');
+
+  click(document, '[data-employee-request]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('type').value = 'overtime';
+  form.elements.namedItem('hours').value = '4';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.employee-worktime')?.textContent.includes('اضافه‌کار: ۴ ساعت'), 'personnel overtime was not recorded');
+
+  click(document, '[data-employee-generate]');
+  const payslip = document.querySelector('.employee-payslip')?.textContent || '';
+  assert.ok(payslip.includes('۱۰۰') && payslip.includes('۸۵'), 'personnel net-pay calculation failed');
+  click(document, '[data-employee-loan-payment]');
+  assert.ok(document.querySelector('.employee-loan')?.textContent.includes('۱۵'), 'loan balance did not decrease');
+
+  const downloads = captureDownloads(dom);
+  click(document, '[data-employee-export]');
+  const exported = decodeURIComponent(downloads[0] || '');
+  assert.ok(exported.includes('EMP-1042') && exported.includes('85'), 'personnel payroll export failed');
+  assert.deepEqual(errors, [], `personnel errors:\n${errors.join('\n')}`);
+  console.log('PASS: personnel worktime, payslip, and loan ledger');
+}
+
 async function checkCrm() {
   const errors = [], dom = loadDom(path.join(DIST, 'products/crm/index.html'), errors);
   const { document } = dom.window;
@@ -709,6 +750,7 @@ async function checkBpms() {
   console.log('PASS: BPMS process instances, versions, SLA, and history');
 }
 
+await checkPersonnel();
 await checkCrm();
 await checkBpms();
 await checkOfficeAutomation();
