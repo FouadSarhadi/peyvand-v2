@@ -108,6 +108,10 @@ function applyProjectFilters() {
 }
 
 function openProjectTaskEditor(card) {
+  if (card?.dataset.taskId && PV_MODULE_META['portfolio-view']) {
+    const task = activeProject().tasks.find(item => item.id === card.dataset.taskId);
+    if (task) { openPortfolioTaskDetail(task, card); return; }
+  }
   if (pvFeatures('project-view', { edit:true }).edit === false) return;
   const title = card.querySelector('b')?.textContent?.trim() || '';
   const meta = card.querySelector('.meta-chip')?.textContent || '';
@@ -167,10 +171,11 @@ function renderProjectMode(mode) {
   if (!board) return;
   setToolbarActive('.project-toolbar [data-mode]', mode);
   if (mode === 'kanban') {
-    board.className = 'kanban-board'; board.innerHTML = projectBoards[mode] || initialProjectKanbanHtml();
+    board.className = 'kanban-board';
+    board.innerHTML = PV_MODULE_META['portfolio-view'] ? renderPortfolioProjectMode('kanban') : projectBoards[mode] || initialProjectKanbanHtml();
   } else {
     board.className = ''; board.style.cssText = 'flex:1;min-height:0;overflow:auto';
-    board.innerHTML = projectBoards[mode] || (PROJECT_TEMPLATES[mode] || PROJECT_TEMPLATES.scrum)();
+    board.innerHTML = PV_MODULE_META['portfolio-view'] ? renderPortfolioProjectMode(mode) : projectBoards[mode] || (PROJECT_TEMPLATES[mode] || PROJECT_TEMPLATES.scrum)();
     qq('[data-g-bound],[data-wf-click-bound]', board).forEach(el => { delete el.dataset.gBound; delete el.dataset.wfClickBound; });
     if (mode === 'gantt') attachGanttInteractions(board);
     else if (mode === 'waterfall') {

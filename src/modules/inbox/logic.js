@@ -241,6 +241,7 @@ function openDocumentEdit(anchor, row) {
 function showInboxLetter(row) {
   const wrapper = q('.inbox-table-wrapper'), letter = q('#inbox-letter-view');
   if (!wrapper || !letter) return;
+  if (inboxDataSet() === 'dms' && !canDocumentAction(row, 'view')) { inboxMoreMessage(q('[data-inbox-edit-current]'), 'شما مجوز مشاهده این سند را ندارید.'); return; }
   S.inboxRead.add(row.id);
   S.inboxCurrentLetterId = row.id;
   const editButton = q('[data-inbox-edit-current]');
@@ -484,7 +485,16 @@ function showInboxRefer() {
     STAFF_CONTACTS.map(([n,e]) => `<button class="ui-menu-row" type="button" data-refer-name="${esc(n)}"><span class="ui-menu-row-title">${esc(n)}</span><span class="ui-menu-row-sub">${esc(e)}</span></button>`).join(''), 160);
   popEl?.querySelectorAll('[data-refer-name]').forEach(btn => btn.addEventListener('click', e => {
     e.stopPropagation();
-    const selected = getSelectedInboxData();
+    let selected = getSelectedInboxData();
+    const correspondenceRows = selected.filter(row => row.letterId);
+    if (correspondenceRows.length) {
+      correspondenceRows.forEach(row => {
+        const letter = getLetter(row.letterId);
+        if (letter) applyLetterAction(letter, 'refer', {recipient:btn.dataset.referName, deadline:letter.deadline, note:'ارجاع از کارتابل'});
+      });
+      selected = selected.filter(row => !row.letterId);
+      if (!selected.length) { renderInbox(S.inboxFolder); showInboxTip('ارجاع نامه ثبت شد', btn); pop.close(); return; }
+    }
     const src = S.inboxFolder, store = inboxStore();
     store[src] = (store[src]||[]).filter(r => !selected.includes(r));
     (store.sent || (store.sent = [])).unshift(...selected.map(r => ({...r, id:`${r.id}-s${Date.now()}`, sender:'شما', recipient:btn.dataset.referName, subject:`ارجاع: ${r.subject}`})));
@@ -495,7 +505,13 @@ function showInboxRefer() {
 }
 
 function moveInboxRows(target) {
-  const selected = getSelectedInboxData(); if (!selected.length) return;
+  let selected = getSelectedInboxData(); if (!selected.length) return;
+  const correspondenceRows = selected.filter(row => row.letterId);
+  if (correspondenceRows.length && ['deleted','archive'].includes(target)) {
+    correspondenceRows.forEach(row => archiveCorrespondenceLetter(getLetter(row.letterId), target === 'deleted' ? 'حذف و بایگانی از کارتابل' : 'بایگانی از کارتابل'));
+    selected = selected.filter(row => !row.letterId);
+    if (!selected.length) return;
+  }
   const ids = new Set(selected.map(r => r.id)), store = inboxStore();
   store[S.inboxFolder] = (store[S.inboxFolder]||[]).filter(r => !ids.has(r.id));
   if (target === 'deleted' || target === 'archive')

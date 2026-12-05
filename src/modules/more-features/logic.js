@@ -15,6 +15,7 @@ function initMoreFeatures() {
 }
 
 function renderIntegrationStatus(card, settings) {
+  if (!card) return;
   let status = card.querySelector('.integration-status');
   if (!status) { status = document.createElement('span'); status.className = 'integration-status'; card.appendChild(status); }
   status.textContent = settings.enabled === 'true' ? 'فعال' : 'غیرفعال';
@@ -23,7 +24,7 @@ function renderIntegrationStatus(card, settings) {
 
 function openIntegrationSettings(anchor) {
   const card = anchor.closest('.feature-card');
-  const title = card?.dataset.featureName || card?.querySelector('.feature-card-title')?.textContent || 'امکان';
+  const title = card?.dataset.featureName || card?.querySelector('.feature-card-title')?.textContent || (anchor.dataset.moreFeature === 'services' ? 'سرویس‌ها' : 'سایر نرم‌افزارها');
   const key = anchor.dataset.moreFeature;
   const settings = S.moreFeatureSettings[key] || {};
   pvOpenFormDialog(anchor, `تنظیمات ${title}`, [
@@ -34,7 +35,12 @@ function openIntegrationSettings(anchor) {
   ], data => {
     S.moreFeatureSettings[key] = data;
     anchor.textContent = data.enabled === 'true' ? 'اتصال فعال' : 'تنظیمات و اتصال';
-    renderIntegrationStatus(card, data);
+    if (!card) {
+      pop.open(anchor, 'وضعیت اتصال', `<p class="integration-connection-result">${data.enabled === 'true' ? `اتصال ${esc(title)} فعال شد` : 'اتصال غیرفعال است'}</p>`, 260);
+      return;
+    }
+    const targetCard = card || q(`[data-more-feature="${key}"]`)?.closest('.feature-card');
+    renderIntegrationStatus(targetCard, data);
     pop.close();
   }, 280);
 }

@@ -4,7 +4,7 @@ _Last updated: 2026-12-04 · Baseline: `c4e6ee0` (local only)_
 
 ## Purpose
 
-The nine Peyvand products share some UI primitives, but they are not the same application. Each product now has an independent build plan based on its own users, use cases, domain data, business rules, and acceptance scenarios.
+The nine Peyvand products share some UI primitives, but they are not the same application. Each product now has an independent build plan based on its own users, use cases, domain data, business rules, and acceptance scenarios. Export buttons remain demo-disabled with `در ورژن دمو غیرفعال است`; no files are generated.
 
 A product is not assigned a new component merely because another product uses a similar visual pattern. Components are added only when they improve that product’s accuracy and golden demo path.
 

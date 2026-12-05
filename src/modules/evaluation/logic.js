@@ -18,6 +18,7 @@ function evaluationLargestGap() {
 }
 
 function openEvaluationGapComment(anchor) {
+  if (S.evaluationCycle.status === 'approved') { pop.open(anchor, 'ارزیابی قفل‌شده', '<p class="evaluation-error">برای تغییر شواهد ابتدا یک نسخه اصلاحی جدید ایجاد کنید.</p>', 280); return; }
   const gap = evaluationLargestGap();
   if (!gap) return;
   pvOpenFormDialog(anchor, 'ثبت شواهد برای اختلاف امتیاز', [
@@ -62,6 +63,7 @@ function openEvaluationKpiEditor(kpi, anchor) {
     const values = ['weight','selfScore','managerScore'].map(key => Number(data[key]));
     if (values.some(value => value < 0 || value > 100)) { form.querySelector('.pv-form-error').textContent = 'وزن و امتیازها باید بین ۰ تا ۱۰۰ باشند.'; return; }
     Object.assign(kpi, {title:data.title.trim(),weight:Number(data.weight),target:Number(data.target),actual:Number(data.actual),selfScore:Number(data.selfScore),managerScore:Number(data.managerScore),evidence:data.evidence.trim()});
+    kpi.managerScoreBeforeCalibration = kpi.managerScore;
     evaluationHistory('ویرایش شاخص ارزیابی');
     renderEvaluationView();
     pop.close();
@@ -76,7 +78,9 @@ function addEvaluationKpi(anchor) {
     {name:'target',label:'هدف',type:'number',value:100,required:true},
     {name:'actual',label:'تحقق',type:'number',value:0,required:true},
     {name:'evidence',label:'شواهد',type:'textarea',value:'',rows:2},
-  ], data => {
+  ], (data, form) => {
+    const weight = Number(data.weight);
+    if (weight < 0 || weight > 100) { form.querySelector('.pv-form-error').textContent = 'وزن باید بین ۰ تا ۱۰۰ باشد.'; return; }
     S.evaluationCycle.kpis.push({id:`kpi-${Date.now()}`,title:data.title.trim(),weight:Number(data.weight),target:Number(data.target),actual:Number(data.actual),selfScore:0,managerScore:0,evidence:data.evidence.trim()});
     evaluationHistory('افزودن شاخص جدید');
     renderEvaluationView();
@@ -86,6 +90,8 @@ function addEvaluationKpi(anchor) {
 
 function approveEvaluation(anchor) {
   if (S.evaluationCycle.status === 'approved') return;
+  const invalid = S.evaluationCycle.kpis.some(kpi => kpi.weight < 0 || kpi.weight > 100 || kpi.selfScore < 0 || kpi.selfScore > 100 || kpi.managerScore < 0 || kpi.managerScore > 100);
+  if (invalid) { pop.open(anchor, 'خطای ارزیابی', '<p class="evaluation-error">وزن و امتیاز همه شاخص‌ها باید بین ۰ تا ۱۰۰ باشد.</p>', 280); return; }
   if (evaluationWeightsTotal() !== 100) { pop.open(anchor, 'خطای ارزیابی', `<p class="evaluation-error">مجموع وزن شاخص‌ها باید ۱۰۰٪ باشد؛ مقدار فعلی ${toP(evaluationWeightsTotal())}٪ است.</p>`, 280); return; }
   S.evaluationCycle.status = 'approved';
   S.evaluationCycle.approvedAt = nowTime();

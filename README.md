@@ -59,9 +59,7 @@ Generated files are written to `dist/` (ignored by Git and safe to recreate), us
 - `presets/<preset>/index.html` — focused feature presets
 - `assets/` — shared content-hashed HTML, JavaScript chunks, and guide images
 
-`dist/manifest.json` is the authoritative map of stable and hashed URLs. The full build additionally emits on-demand JavaScript chunks under `dist/assets/chunks/`.
-
-Every stable entry also has a content-hashed copy under `dist/assets/`. `dist/manifest.json` maps entries and images to their hashed URLs. The full build additionally emits on-demand JavaScript chunks under `dist/assets/chunks/`.
+`dist/manifest.json` is the authoritative map of stable and hashed URLs. Every stable entry also has a content-hashed copy under `dist/assets/`, and the full build emits on-demand JavaScript chunks under `dist/assets/chunks/`. Shared image and chunk URLs are root-absolute (`/assets/...`) so they resolve correctly from nested product pages and hashed HTML.
 
 Standalone entries start directly in their feature, include only that feature’s markup/logic, hide the ERP sidebar, and are substantially smaller than the full build. The full build preserves dashboard-first navigation and lazy DOM mounting on first view open.
 
@@ -195,6 +193,7 @@ Additional personnel-focused variants include `personnel-mission.json` for missi
 - `inbox.options.features`: `search`, `sort`, `pagination`, `readUnread`, `export`, and `create` flags
 - `project.options.features`: `edit`, `search`, `priority`, `assignee`, and `export` flags
 - `workflow.options.features`: `clone`, `addNode`, `validate`, and `export` flags
+- Export buttons remain visible for demonstration, but are disabled by design and show `در ورژن دمو غیرفعال است`; no CSV, JSON, text, or other file is generated.
 - `performance.options.period`: `month`, `quarter`, `half`, or `year`
 - `messenger.options.dataSet`: `crm` for customer/sales threads, `meeting` for agenda/attendee threads, or `hr` for HR/payroll threads
 - `messenger.options.thread`: initial chat thread
@@ -205,7 +204,7 @@ Build only a selected variant with `pnpm build -- --only=crm`, or include all va
 
 ## Runtime lazy loading
 
-The full build now lazy-loads inbox, project, form, workflow, and performance implementations while preserving all initial HTML and CSS. Its initial gzip size is approximately **45.5KiB**, down from **64.2KiB** before runtime splitting.
+The full build lazy-loads inbox, project, form, workflow, and performance implementations while preserving all initial HTML and CSS. Its current initial gzip size is approximately **56.5KiB**; the separate full initial plus lazy-chunk budget is **110KiB**. See `dist/manifest.json` for exact current sizes.
 
 Chunks are content-hashed and recorded in `dist/manifest.json`:
 
@@ -240,7 +239,7 @@ See [deploy/CACHING.md](deploy/CACHING.md) for gzip/Brotli, Apache/WordPress, Ng
 - Iframe fullscreen enter/exit, transparent wrapping, parent messages, and shell restoration
 - Standalone isolation and smaller payloads
 - Exactly ten shared images and cache configuration files
-- Gzip budgets (70 KiB full, 40 KiB for one module plus 10 KiB per additional module) and deterministic rebuilds
+- Gzip budgets (70 KiB full initial payload, 110 KiB including lazy chunks, 42 KiB for one module plus 10 KiB per additional module) and deterministic rebuilds
 - Document registration, generated codes, custom dataset folders, and product report tabs
 
 `pnpm test:browser` runs real Chromium checks through [tests/browser/widget.spec.mjs](tests/browser/widget.spec.mjs):

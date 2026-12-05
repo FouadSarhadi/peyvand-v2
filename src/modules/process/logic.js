@@ -9,6 +9,7 @@ function initProcessDefinitions() {
   const formKey = typeof formState !== 'undefined' ? formState.key : 'purchase';
   const workflow = WF_CATALOG[workflowKey] || WF_CATALOG.purchase;
   S.processDefinition = { formKey, workflowKey, version:1, status:'published', nodes:workflow.nodes.map(node => ({...node, defaults:{...node.defaults}})) };
+  S.processDefinitions = { 1:{...S.processDefinition} };
   S.processInstances = [{
     id:'PI-001', definitionVersion:1, title:'درخواست خرید لپ‌تاپ', requester:'علی احمدی', currentNode:'t1', assignee:'مدیر مستقیم', status:'running', elapsed:8, sla:48, history:[
       {label:'ثبت فرم و شروع فرآیند',actor:'علی احمدی',time:'۱۴۰۴/۱۱/۱۰'},
@@ -18,14 +19,19 @@ function initProcessDefinitions() {
   S.processSelectedId = 'PI-001';
 }
 
+function processDefinitionFor(instance) {
+  return S.processDefinitions?.[instance.definitionVersion] || S.processDefinition;
+}
+
 function processNodeTitle(instance) {
   if (instance.currentNode === 'requester') return 'درخواست‌کننده';
   if (instance.currentNode === 'e') return 'پایان فرآیند';
-  return S.processDefinition.nodes.find(node => node.id === instance.currentNode)?.title || instance.currentNode;
+  const definition = processDefinitionFor(instance);
+  return definition.nodes.find(node => node.id === instance.currentNode)?.title || instance.currentNode;
 }
 
 function processNextNode(instance) {
-  const nodes = S.processDefinition.nodes;
+  const nodes = processDefinitionFor(instance).nodes;
   const main = nodes.filter(node => !node.branch && node.type !== 'start' && node.type !== 'end');
   const index = main.findIndex(node => node.id === instance.currentNode);
   if (index >= 0 && index < main.length - 1) return main[index + 1].id;
@@ -59,6 +65,7 @@ function createProcessVersion() {
   S.processDefinition.version += 1;
   S.processDefinition.status = 'draft';
   S.processDefinition.nodes = workflow.nodes.map(node => ({...node, defaults:{...node.defaults}}));
+  S.processDefinitions[S.processDefinition.version] = {...S.processDefinition};
   renderProcessView();
 }
 
@@ -83,18 +90,19 @@ function applyProcessAction(instance, action, data = {}) {
     instance.history.push({label:'برگشت برای اصلاح',actor:'مدیر مستقیم',time:nowTime(),note:data.note || 'نیازمند اصلاح'});
   } else if (action === 'resubmit') {
     instance.status = 'running';
-    instance.currentNode = S.processDefinition.nodes.find(node => node.type === 'task')?.id || 't1';
+    instance.currentNode = processDefinitionFor(instance).nodes.find(node => node.type === 'task')?.id || 't1';
     instance.history.push({label:'ارسال مجدد پس از اصلاح',actor:instance.requester,time:nowTime(),note:data.note || 'اصلاحات انجام شد'});
   } else if (action === 'approve') {
+    const actor = instance.assignee;
     const next = processNextNode(instance);
     instance.elapsed += 4;
     if (next) {
       instance.currentNode = next;
-      instance.assignee = S.processDefinition.nodes.find(node => node.id === next)?.defaults?.assignee || instance.assignee;
-      instance.history.push({label:'تایید و حرکت به گره بعد',actor:instance.assignee,time:nowTime(),note:data.note || ''});
+      instance.assignee = processDefinitionFor(instance).nodes.find(node => node.id === next)?.defaults?.assignee || instance.assignee;
+      instance.history.push({label:'تایید و حرکت به گره بعد',actor,time:nowTime(),note:data.note || ''});
     } else {
       instance.status = 'completed'; instance.currentNode = 'e';
-      instance.history.push({label:'تکمیل فرآیند',actor:instance.assignee,time:nowTime(),note:data.note || 'فرآیند با موفقیت پایان یافت'});
+      instance.history.push({label:'تکمیل فرآیند',actor,time:nowTime(),note:data.note || 'فرآیند با موفقیت پایان یافت'});
     }
   }
   renderProcessView();

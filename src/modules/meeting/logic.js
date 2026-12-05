@@ -51,7 +51,8 @@ function openMinutesEditor(anchor) {
   if (meeting.minutes.finalized) { pop.open(anchor, 'صورتجلسه نهایی', '<p class="meeting-empty">صورتجلسه نهایی است؛ برای ویرایش باید نسخه جدید ایجاد شود.</p>', 280); return; }
   pvOpenFormDialog(anchor, 'ویرایش صورتجلسه', [{name:'notes',label:'متن صورتجلسه',type:'textarea',value:meeting.minutes.notes,rows:6,required:true}], data => {
     meeting.minutes.notes = data.notes.trim();
-    meetingHistory(meeting, 'ویرایش صورتجلسه');
+    meeting.minutes.approvals = [];
+    meetingHistory(meeting, 'ویرایش صورتجلسه و باطل شدن تاییدیه‌های قبلی');
     renderMeetingView();
     pop.close();
   }, 360);
@@ -60,8 +61,10 @@ function openMinutesEditor(anchor) {
 function approveMeetingMinutes() {
   const meeting = selectedMeeting();
   if (meeting.minutes.finalized) return;
-  if (!meeting.minutes.approvals.some(approval => approval.person === 'علی احمدی')) meeting.minutes.approvals.push({person:'علی احمدی',time:nowTime()});
-  meetingHistory(meeting, 'تایید صورتجلسه توسط شرکت‌کننده');
+  const participant = meeting.participants.find(item => item.role === 'attendee');
+  if (!participant) return;
+  if (!meeting.minutes.approvals.some(approval => approval.person === participant.name)) meeting.minutes.approvals.push({person:participant.name,time:nowTime()});
+  meetingHistory(meeting, `تایید صورتجلسه توسط ${participant.name}`);
   renderMeetingView();
 }
 
@@ -106,7 +109,7 @@ function createNextMeetingOccurrence(anchor) {
     next.participants = next.participants.map(participant => ({...participant,attendance:participant.role === 'informed' ? 'not-required' : 'pending'}));
     next.notifications = [];
     next.minutes = {notes:'',finalized:false,approvals:[]};
-    next.decisions = next.decisions.map(decision => ({...decision,assignees:decision.assignees.map(assignee => ({...assignee,done:false}))}));
+    next.decisions = [];
     next.history = [{label:`ایجاد نوبت بعدی از ${meeting.subject}`,actor:'دبیر جلسه',time:nowTime()}];
     S.meetings.push(next);
     S.selectedMeetingId = next.id;

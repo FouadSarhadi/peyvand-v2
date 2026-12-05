@@ -6,7 +6,7 @@ For the accuracy-driven follow-up plan and component selection criteria, see [PR
 
 ## Goal
 
-Expand each base module into a richer, configurable demo without turning the project into a production ERP or forking modules per product. Every new feature must be functional or clearly marked as a demo limitation.
+Expand each base module into a richer, configurable demo without turning the project into a production ERP or forking modules per product. Every new feature must be functional or clearly marked as a demo limitation. Export buttons remain visible but are demo-disabled with the exact tooltip `در ورژن دمو غیرفعال است`; no files are generated.
 
 Current source of truth: `src/` and `variants/`. Do not edit `dist/` or legacy monolithic HTML files.
 

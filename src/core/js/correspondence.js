@@ -42,6 +42,12 @@ function syncLetterToInbox(letter) {
   row.attach = letter.attachments.length > 0;
   row.body = letter.body;
   row.status = letter.status;
+  row.recipients = letter.recipients;
+  const record = S.createDocRecords?.find(item => item.letterId === letter.id);
+  if (record) {
+    record.status = letterStatusLabel(letter.status);
+    if (q('#create-doc-status')) renderCreateDocStatus(record, 'آخرین عملیات روی نامه');
+  }
   if (letter.status === 'archived') {
     folders.forEach(folder => {
       const index = store[folder].indexOf(row);
@@ -116,6 +122,19 @@ function openCorrespondenceLetter(letterId) {
   } else openLetterWorkspace(letterId);
 }
 
+function archiveCorrespondenceLetter(letter, note = 'بایگانی از کارتابل') {
+  if (!letter || letter.status === 'archived') return;
+  letter.status = 'archived';
+  letter.snoozedUntil = '';
+  letter.history.push({action:'archive',label:'بایگانی نامه',actor:'علی احمدی',time:nowTime(),note});
+  syncLetterToInbox(letter);
+  renderRoleCartable();
+}
+
+function letterCartableRole(recipient) {
+  return String(recipient || '').includes('فنی') ? 'مدیر فنی' : 'مدیریت';
+}
+
 function applyLetterAction(letter, action, data) {
   if (action === 'snooze') {
     letter.snoozedUntil = data.deadline.trim();
@@ -126,6 +145,7 @@ function applyLetterAction(letter, action, data) {
     return true;
   }
   if (action === 'escalate') {
+    letter.snoozedUntil = '';
     letter.urgency = 'immediate';
     letter.history.push({action:'escalate',label:'تشدید SLA و اطلاع‌رسانی',actor:'مدیر ارشد',time:nowTime(),note:data.note?.trim() || 'ارجاع فوری به مدیر ارشد'});
     syncLetterToInbox(letter);
@@ -147,6 +167,10 @@ function applyLetterAction(letter, action, data) {
     action, label:{register:'ثبت نامه',refer:'ارجاع نامه',return:'برگشت برای اصلاح',resubmit:'ارسال مجدد',complete:'تکمیل نامه',archive:'بایگانی نامه'}[action],
     actor:'علی احمدی', time:nowTime(), note:data.note?.trim() || data.number || data.recipient || '—'
   });
+  if (action === 'refer') letter.role = letterCartableRole(data.recipient);
+  if (action === 'return') letter.role = 'دبیرخانه';
+  if (action === 'resubmit') letter.role = letter.role === 'دبیرخانه' ? letterCartableRole(letter.recipients?.[0]) : letter.role;
+  if (['refer','resubmit','complete','archive'].includes(action)) letter.snoozedUntil = '';
   letter.status = next;
   syncLetterToInbox(letter);
   renderRoleCartable();
@@ -222,7 +246,8 @@ function renderRoleCartable() {
   card.innerHTML = `<div class="card-head"><span class="card-title">کارتابل نقش</span><select class="cartable-role-select" data-cartable-role aria-label="انتخاب نقش">${roles.map(role => `<option ${role === S.activeCartableRole ? 'selected' : ''}>${role}</option>`).join('')}</select></div><div class="cartable-metrics"><button type="button" data-open-cartable="pending"><strong>${toP(pending)}</strong><span>در جریان</span></button><button type="button" data-open-cartable="overdue"><strong>${toP(overdue)}</strong><span>دارای تاخیر</span></button><button type="button" data-open-cartable="completed"><strong>${toP(completed)}</strong><span>تکمیل و بایگانی</span></button><button type="button" data-open-cartable="snoozed"><strong>${toP(snoozed)}</strong><span>تعویق‌شده</span></button></div>`;
   if (!card.dataset.bound) {
     card.dataset.bound = '1';
-    card.querySelector('[data-cartable-role]')?.addEventListener('change', event => {
+    card.addEventListener('change', event => {
+      if (!event.target.matches('[data-cartable-role]')) return;
       S.activeCartableRole = event.target.value;
       renderRoleCartable();
     });

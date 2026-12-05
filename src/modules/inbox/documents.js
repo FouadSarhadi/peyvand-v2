@@ -3,8 +3,16 @@ S.documentLoans = S.documentLoans || {};
 S.documentLocks = S.documentLocks || {};
 
 function nextDocumentCode() {
-  const next = INBOX_VARIANT_DATA.dms.archive.reduce((max, row) => Math.max(max, Number(String(row.subject || '').match(/^DMS-(\d+)/)?.[1] || 0)), 0) + 1;
-  return `DMS-${String(next).padStart(3, '0')}`;
+  if (!S.documentSequence) {
+    const codes = [];
+    [INBOX_DATA, INBOX_VARIANT_DATA.dms].forEach(store => Object.values(store).forEach(rows => rows.forEach(row => {
+      const match = String(row.subject || '').match(/^DMS-(\d+)/);
+      if (match) codes.push(Number(match[1]));
+    })));
+    S.documentSequence = Math.max(0, ...codes);
+  }
+  S.documentSequence += 1;
+  return `DMS-${String(S.documentSequence).padStart(3, '0')}`;
 }
 
 function ensureDocumentVersions(row) {
@@ -76,7 +84,7 @@ function openDocumentRetention(anchor, row) {
 function canDocumentAction(row, action) {
   if (action === 'delete' && row.legalHold) return false;
   if (action === 'edit' && S.documentLocks[row.id] && S.documentLocks[row.id].ownerRole !== S.documentRole) return false;
-  if (!row?.accessMatrix) return true;
+  if (!row?.accessMatrix) return S.documentRole !== 'guest';
   return row.accessMatrix[S.documentRole || 'manager']?.[action] !== false;
 }
 
@@ -115,11 +123,10 @@ function openBatchDocumentRegistration(anchor) {
   ], data => {
     const lines = data.rows.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const records = [];
-    let codeNumber = INBOX_VARIANT_DATA.dms.archive.reduce((max, row) => Math.max(max, Number(String(row.subject || '').match(/^DMS-(\d+)/)?.[1] || 0)), 0) + 1;
     for (const line of lines) {
       const [title, type = 'نامه', access = 'مشاهده', owner = 'شما', note = 'ثبت دسته‌ای'] = line.split('|').map(value => value.trim());
       if (!title) continue;
-      const code = `DMS-${String(codeNumber++).padStart(3, '0')}`;
+      const code = nextDocumentCode();
       const row = {id:`dms-batch-${Date.now()}-${records.length}`,sender:owner,recipient:access,subject:`${code} · ${title}`,date:type,attach:true,version:1,body:`کد سند: ${code}\nطبقه‌بندی: ${type}\nسطح دسترسی: ${access}\nثبت‌کننده: ${owner}\n\n${note}`};
       ensureDocumentVersions(row);
       records.push(row);

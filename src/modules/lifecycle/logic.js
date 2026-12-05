@@ -22,8 +22,12 @@ S.orgNodes = [
 function selectedHrCase() { return S.hrCases.find(item => item.id === S.selectedHrCaseId) || S.hrCases[0]; }
 function hrCaseTypeLabel(type) { return HR_CASE_TYPES[type]?.label || type; }
 function hrCaseStageLabel(stage) { return {interview:'مصاحبه',contract:'قرارداد',onboarding:'ورود و آموزش',active:'شاغل',report:'ثبت گزارش',review:'بررسی',corrective:'اقدام اصلاحی',closed:'بسته‌شده',request:'درخواست',settlement:'تسویه'}[stage] || stage; }
+const HR_CHECK_STAGE = {recruitment:['interview','contract','onboarding'],hse:['review','corrective','corrective'],warning:['review','corrective','corrective'],retirement:['review','settlement','settlement']};
+const HR_DEMO_TODAY = '۱۴۰۴/۱۱/۲۰';
+function hrChecklistStage(type, index) { return HR_CHECK_STAGE[type]?.[index] || HR_CASE_TYPES[type]?.stages[Math.min(index, HR_CASE_TYPES[type].stages.length - 1)]; }
+
 function hrCaseMissingRequirements(item) {
-  const missing = item.checklist.filter(check => check.required && !check.done).map(check => check.item);
+  const missing = item.checklist.filter((check, index) => check.required && !check.done && (check.stage || hrChecklistStage(item.type, index)) === item.stage).map(check => check.item);
   if (item.type === 'retirement' && item.stage === 'settlement') {
     if (!item.settlement.financial) missing.push('تسویه مالی');
     if (!item.settlement.assets) missing.push('تسویه اموال');
@@ -35,6 +39,7 @@ function hrCaseHistory(item, label) { item.history.unshift({label,actor:'علی 
 function toggleHrChecklist(item, index) {
   if (item.status === 'closed') return;
   const check = item.checklist[index];
+  if ((check.stage || hrChecklistStage(item.type, index)) !== item.stage) { hrCaseHistory(item, 'این مورد در مرحله فعلی پرونده قابل تغییر نیست.'); renderLifecycleView(); return; }
   check.done = !check.done;
   check.evidence = check.done ? (check.evidence || 'تایید شد') : '';
   hrCaseHistory(item, `${check.done ? 'تکمیل' : 'بازکردن'} مورد: ${check.item}`);
@@ -72,9 +77,13 @@ function openHrJobChange(anchor) {
   ], data => {
     item.jobChanges = item.jobChanges || [];
     item.jobChanges.unshift({type:data.type,effectiveDate:data.effectiveDate,fromJob:data.fromJob.trim(),toJob:data.toJob.trim(),manager:data.manager,note:data.note.trim(),createdAt:nowTime()});
-    item.jobTitle = data.toJob.trim();
-    const orgNode = S.orgNodes.find(node => node.id === item.employeeId.toLowerCase());
-    if (orgNode) { orgNode.role = data.toJob.trim(); orgNode.manager = data.manager; }
+    const applied = data.effectiveDate <= HR_DEMO_TODAY;
+    item.jobChanges[0].applied = applied;
+    if (applied) {
+      item.jobTitle = data.toJob.trim();
+      const orgNode = S.orgNodes.find(node => node.id === item.employeeId.toLowerCase());
+      if (orgNode) { orgNode.role = data.toJob.trim(); orgNode.manager = data.manager; }
+    }
     hrCaseHistory(item, `${data.type}: ${data.fromJob.trim()} → ${data.toJob.trim()} از ${data.effectiveDate}`);
     renderLifecycleView();
     pop.close();
@@ -84,12 +93,13 @@ function openHrJobChange(anchor) {
 function openHrCaseCreate(anchor) {
   pvOpenFormDialog(anchor, 'ایجاد پرونده چرخه خدمت', [
     {name:'type',label:'نوع پرونده',type:'select',value:'warning',options:Object.entries(HR_CASE_TYPES).map(([value,config]) => ({value,label:config.label}))},
-    {name:'employeeName',label:'نام کارمند',type:'text',value:'مریم حسینی',required:true},
+    {name:'employeeId',label:'کارمند',type:'select',value:'emp-1043',options:S.orgNodes.filter(node => node.id.startsWith('emp-')).map(node => ({value:node.id,label:node.name}))},
     {name:'owner',label:'مسئول پرونده',type:'select',value:'کارشناس منابع انسانی',options:['کارشناس منابع انسانی','کارشناس HSE','مدیر مستقیم','کارشناس مالی']},
   ], data => {
     const config = HR_CASE_TYPES[data.type];
     const id = `case-${data.type}-${Date.now()}`;
-    S.hrCases.unshift({id,type:data.type,employeeId:'EMP-1043',employeeName:data.employeeName.trim(),stage:config.stages[0],owner:data.owner,status:'active',checklist:config.checklist.map(item => ({item,required:true,done:false,evidence:''})),documents:[],settlement:data.type === 'retirement' ? {financial:false,assets:false} : null,history:[{label:`ایجاد پرونده ${config.label}`,actor:data.owner,time:nowTime()}]});
+    const employee = S.orgNodes.find(node => node.id === data.employeeId);
+    S.hrCases.unshift({id,type:data.type,employeeId:data.employeeId,employeeName:employee?.name || 'کارمند جدید',stage:config.stages[0],owner:data.owner,status:'active',checklist:config.checklist.map((item, index) => ({item,stage:hrChecklistStage(data.type, index),required:true,done:false,evidence:''})),documents:[],settlement:data.type === 'retirement' ? {financial:false,assets:false} : null,history:[{label:`ایجاد پرونده ${config.label}`,actor:data.owner,time:nowTime()}]});
     S.selectedHrCaseId = id;
     renderLifecycleView();
     pop.close();

@@ -58,7 +58,7 @@ Placeholders are replaced only at build time. The build fails if any `__PV_...__
 
 ### `src/core/js/feature-utils.js`
 
-Shared expansion helpers: `pvFeatures()` merges variant feature flags with defaults, `pvListState()` handles query/filter/sort/pagination, `pvPaginationHtml()` renders page controls, `pvOpenFormDialog()` builds validated forms, and `pvDownloadCsv()` / `pvDownloadText()` create client-side exports. Modules must read form fields through `form.elements.namedItem(...)`.
+Shared expansion helpers: `pvFeatures()` merges variant feature flags with defaults, `pvListState()` handles query/filter/sort/pagination, `pvPaginationHtml()` renders page controls, and `pvOpenFormDialog()` builds validated forms. `pvDownloadCsv()` / `pvDownloadText()` intentionally show the demo-disabled tooltip `در ورژن دمو غیرفعال است` and never create files. Modules must read form fields through `form.elements.namedItem(...)`.
 
 ### `src/core/js/runtime.js`
 

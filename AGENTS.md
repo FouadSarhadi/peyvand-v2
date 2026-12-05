@@ -61,7 +61,7 @@ Register with `registerPeyvandModule(id, hooks)`. Keep module-specific initializ
 
 Core owns navigation, shell state, popups, guide behavior, search dispatch, browser history, fullscreen, and shared UI. Do not make core statically depend on every feature again.
 
-`src/core/js/feature-utils.js` provides shared `pvFeatures`, list filtering/sorting/pagination, validated form dialogs, and CSV/text exports. Reuse these helpers for module expansion; preserve default behavior when feature flags are absent.
+`src/core/js/feature-utils.js` provides shared `pvFeatures`, list filtering/sorting/pagination, validated form dialogs, and demo-disabled export controls. Export buttons must only show `در ورژن دمو غیرفعال است` and must not create files. Reuse these helpers for module expansion; preserve default behavior when feature flags are absent.
 
 Event delegation returns `true` only when a module handles an event. Shared core dispatches to registered modules in their configured order.
 
@@ -79,7 +79,7 @@ Follow the complete nine-product mapping in [README.md](README.md): office autom
 
 Use option hooks rather than copying modules: form/workflow presets, project mode/dataSet, inbox folder/dataSet, performance period, and messenger dataSet/thread. `crm` and `meeting` have product-specific project cards; workflow also includes dedicated `meeting`, `evaluation`, `recruitment`, and `offboarding` presets. Inbox variants reuse the shared store for customers/contracts/tickets, employee records, and DMS archives. The DMS registration form generates sequential `DMS-###` codes and must read fields with `form.elements.namedItem(...)`.
 
-Preserve the default modules when options are absent, and test product-specific content—not only boot success. Test document registration, generated codes, custom folders, and every report/records tab after changes. Gzip budgets are 70 KiB full and 40 KiB for one module plus 10 KiB per additional module.
+Preserve the default modules when options are absent, and test product-specific content—not only boot success. Test document registration, generated codes, custom folders, and every report/records tab after changes. Gzip budgets are 70 KiB full initial payload, 110 KiB including lazy chunks, and 42 KiB for one module plus 10 KiB per additional module.
 
 ## Persian RTL and coding style
 

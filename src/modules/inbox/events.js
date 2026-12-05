@@ -26,7 +26,7 @@ function handleInboxClick(e) {
       if (noSel && act !== 'more') { pop.open(inboxAction, '', '<p style="font-size:12px;color:var(--c-text-2);text-align:center;padding:4px 0;margin:0">یکی از نامه‌ها را انتخاب کنید</p>', 250); return true; }
       const selectedRow = getSelectedInboxData()[0];
       const permissionAction = { refer:'refer', delete:'delete', archive:'edit' }[act];
-      if (selectedRow && permissionAction && !canDocumentAction(selectedRow, permissionAction)) { inboxMoreMessage(inboxAction, 'شما مجوز انجام این عملیات را ندارید.'); return true; }
+      if (inboxDataSet() === 'dms' && selectedRow && permissionAction && !canDocumentAction(selectedRow, permissionAction)) { inboxMoreMessage(inboxAction, 'شما مجوز انجام این عملیات را ندارید.'); return true; }
       if (act === 'history') showInboxHistory();
       else if (act === 'refer') showInboxRefer();
       else if (act === 'delete') moveInboxRows('deleted');

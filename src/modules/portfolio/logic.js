@@ -24,7 +24,11 @@ function portfolioDependencyWarning(task, project = activeProject()) {
   const predecessor = project.tasks.find(item => item.id === task.dependency);
   return predecessor && predecessor.progress < 100 ? `وابسته به ${predecessor.title} (${toP(predecessor.progress)}٪)` : '';
 }
-function canPortfolioEdit(task) { return S.projectRole === 'manager' || task?.assignee === 'علی احمدی'; }
+function canPortfolioEdit(task) {
+  const member = activeProject().members.find(item => item.name === 'علی احمدی');
+  if (S.projectRole === 'manager') return member?.role === 'manager';
+  return member?.role === 'member' && task?.assignee === 'علی احمدی';
+}
 function portfolioHealth(project) {
   const tasks = project.tasks;
   return {
@@ -128,6 +132,23 @@ function portfolioBurndown(project) {
   const points = actual.map((value, index) => `${index * 100},${100 - value * 10}`).join(' ');
   const ideal = `0,0 100,33 200,66 300,100`;
   return `<div class="portfolio-burndown"><div class="portfolio-burndown-head"><strong>نمودار سوختن اسپرینت</strong><span>باقی‌مانده ${toP(remaining.toFixed(1))} امتیاز از ${toP(total)}</span></div><svg viewBox="0 0 320 110" role="img" aria-label="نمودار سوختن"><polyline class="burndown-ideal" points="${ideal}"/><polyline class="burndown-actual" points="${points}"/></svg><div class="portfolio-burndown-legend"><span>خط ایده‌آل</span><span>وضعیت واقعی</span></div></div>`;
+}
+
+function renderPortfolioProjectMode(mode) {
+  const project = activeProject();
+  const statusOf = task => task.progress >= 100 ? 'done' : task.progress > 0 ? 'doing' : 'todo';
+  if (mode === 'scrum') {
+    const columns = [['backlog','کارهای عقب‌افتاده'],['ready','شروع نشده'],['doing','در حال انجام'],['done','انجام شده']];
+    return `<div class="project-mock"><div class="project-scrum-grid">${columns.map(([key,title]) => `<div class="project-scrum-col" data-scrum-col="${key}"><div class="project-scrum-col-title">${title}</div><div class="project-scrum-list">${project.tasks.filter(task => key === 'backlog' ? statusOf(task) === 'todo' : key === 'ready' ? statusOf(task) === 'todo' : statusOf(task) === key).map(task => `<div class="project-scrum-card ${statusOf(task) === 'doing' ? 'is-live' : statusOf(task) === 'done' ? 'is-done' : ''}" data-state="${key}" data-task-id="${task.id}" data-assignee="${esc(task.assignee)}" data-priority="${esc(task.urgency)}" data-deadline="${esc(task.due)}" draggable="true"><div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start"><b>${esc(task.title)}</b><span class="sp-badge sp-badge-teal">${toP(task.progress)}٪</span></div><div class="meta-row">مسئول: ${esc(task.assignee)}</div></div>`).join('')}</div></div>`).join('')}</div></div>`;
+  }
+  if (mode === 'gantt') {
+    return `<div class="project-mock"><div class="project-gantt-timeline"><div class="project-gantt-timeline-label">زمان</div><div class="project-gantt-timeline-track"><span class="project-gantt-timeline-slot">فروردین</span><span class="project-gantt-timeline-slot">اردیبهشت</span><span class="project-gantt-timeline-slot">خرداد</span><span class="project-gantt-timeline-slot">تیر</span></div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">${project.tasks.map(task => { const right = Math.max(0, Math.round((100 - task.progress) / 2)); const width = Math.max(8, Math.round(task.progress / 2)); return `<div class="project-gantt-row" data-task-id="${task.id}" data-assignee="${esc(task.assignee)}" data-priority="${esc(task.urgency)}" data-deadline="${esc(task.due)}"><div class="project-gantt-label">${esc(task.title)}</div><div class="project-gantt-track"><span class="project-gantt-bar ${statusOf(task) === 'done' ? 'is-done' : statusOf(task) === 'doing' ? 'is-live' : 'is-alt'}" data-gs="${right}" data-gw="${width}" style="right:${right}%;width:${width}%"><span class="project-gantt-bar-handle left" data-gantt-handle="left"></span><span class="project-gantt-bar-handle right" data-gantt-handle="right"></span></span></div></div>`; }).join('')}</div></div>`;
+  }
+  if (mode === 'waterfall') {
+    return `<div class="project-mock"><div style="flex:1;overflow:auto;padding:8px 6px 4px"><div id="waterfall-grid" style="display:grid;gap:8px 0;width:100%;direction:rtl">${project.tasks.map(task => `<button type="button" class="project-waterfall-step ${statusOf(task) === 'done' ? 'is-done' : statusOf(task) === 'doing' ? 'is-live' : ''}" data-task-id="${task.id}" data-assignee="${esc(task.assignee)}" data-priority="${esc(task.urgency)}" data-deadline="${esc(task.due)}">${esc(task.title)}<small>${esc(task.assignee)} · ${toP(task.progress)}٪</small></button>`).join('')}</div></div></div>`;
+  }
+  const columns = [['todo','برای انجام'],['doing','در حال انجام'],['done','انجام شده']];
+  return columns.map(([status,title]) => `<div class="kanban-col" data-status="${status}"><div class="kanban-col-title">${title}</div><div class="kanban-cards">${project.tasks.filter(task => statusOf(task) === status).map(task => `<div class="kanban-card" data-task-id="${task.id}" data-assignee="${esc(task.assignee)}" data-priority="${esc(task.urgency)}" data-deadline="${esc(task.due)}" draggable="true"><div class="card-label ${status === 'done' ? 'label-qa' : status === 'doing' ? 'label-dev' : 'label-design'}"></div><b>${esc(task.title)}</b><div class="tag-row"><span class="meta-chip">مسئول: ${esc(task.assignee)}</span><span class="meta-chip-teal">${toP(task.progress)}٪</span></div></div>`).join('')}</div></div>`).join('');
 }
 
 function renderPortfolioView() {

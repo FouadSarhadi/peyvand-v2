@@ -23,7 +23,7 @@ const readSrc = file => fs.readFileSync(path.join(SRC, file), 'utf8');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex').slice(0, 12);
 const gzipSize = value => zlib.gzipSync(value, { level: 9 }).length;
 const writeDist = (relative, content) => {
-  const target = path.join(DIST, relative);
+  const target = path.join(DIST, relative.replace(/^[/\\]+/, ''));
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, content);
 };
@@ -133,7 +133,7 @@ for (const file of fs.readdirSync(path.join(ROOT, 'pic'), { withFileTypes: true 
   const hashedName = `${basename}.${hash(source)}${ext}`;
   writeDist(path.join('assets', 'images', hashedName), source);
   const original = `v2-widgets-pics/${file.name}`;
-  const emitted = `assets/images/${hashedName}`;
+  const emitted = `/assets/images/${hashedName}`;
   imageMap.set(original, emitted);
   imageManifest[original] = { url: emitted, bytes: source.length, sha256: crypto.createHash('sha256').update(source).digest('hex') };
 }
@@ -277,7 +277,7 @@ function buildLazyChunks() {
       parts.push(modules[name].events, modules[name].register);
     }
     const code = transformAsset(parts.join('\n\n'), 'js');
-    const url = `assets/chunks/${key}.${hash(code)}.js`;
+    const url = `/assets/chunks/${key}.${hash(code)}.js`;
     writeDist(url, code);
     manifestChunks[key] = {
       url,

@@ -18,7 +18,12 @@ S.crmSelectedOpportunityId = 'opp-avin-1';
 S.crmPendingDuplicate = null;
 
 function crmSelectedCustomer() { return S.crmCustomers.find(customer => customer.id === S.crmSelectedCustomerId) || S.crmCustomers[0]; }
-function crmSelectedOpportunity(customer = crmSelectedCustomer()) { return customer.opportunities.find(opportunity => opportunity.id === S.crmSelectedOpportunityId) || customer.opportunities[0]; }
+function crmSelectedOpportunity(customer = crmSelectedCustomer()) {
+  if (!customer.opportunities.length) {
+    customer.opportunities.push({id:`opp-${customer.id}-1`,title:'فرصت فروش جدید',stage:'lead',probability:25,status:'open',lines:[],total:0,weighted:0,followUp:{date:'۱۴۰۴/۱۱/۲۰',owner:customer.owner,note:'',overdue:false}});
+  }
+  return customer.opportunities.find(opportunity => opportunity.id === S.crmSelectedOpportunityId) || customer.opportunities[0];
+}
 function crmContract(customer = crmSelectedCustomer()) { return customer.contracts[0]; }
 function crmRecalculateOpportunity(opportunity) {
   opportunity.lines.forEach(line => { line.lineTotal = Math.max(0, Number(line.quantity) * Number(line.unitPrice) - Number(line.discount || 0)); });

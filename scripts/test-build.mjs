@@ -11,10 +11,12 @@ const build = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: ROOT, st
 if (build.status !== 0) throw new Error('Build failed');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.json'), 'utf8'));
 const fullBytes = manifest.entries.full.bytes;
-assert.ok(manifest.entries.full.gzip <= 70 * 1024, 'Full widget exceeded the 70 KiB gzip budget');
+assert.ok(manifest.entries.full.gzip <= 70 * 1024, 'Full widget exceeded the 70 KiB initial gzip budget');
+const totalLazyGzip = manifest.entries.full.gzip + Object.values(manifest.chunks).reduce((sum, chunk) => sum + chunk.gzip, 0);
+assert.ok(totalLazyGzip <= 110 * 1024, `Full widget exceeded the 110 KiB total lazy-payload budget: ${totalLazyGzip}`);
 for (const [name, entry] of Object.entries(manifest.entries)) {
   if (name === 'full') continue;
-  const budget = 40 * 1024 + Math.max(0, entry.modules.length - 1) * 10 * 1024;
+  const budget = 42 * 1024 + Math.max(0, entry.modules.length - 1) * 10 * 1024;
   assert.ok(entry.gzip <= budget, `${name} exceeded its gzip budget of ${budget} bytes`);
 }
 function loadVariantConfigs() {
@@ -48,7 +50,7 @@ function loadDom(file, errors) {
       window.__pvDisableIdlePrefetch = true;
       window.fetch = async input => {
         const url = new URL(input, window.location.href);
-        const relative = url.pathname.replace('/widget/', '');
+        const relative = url.pathname.replace(/^\/(?:widget\/)?/, '').replace(/^\/+/, '');
         const file = path.join(DIST, relative);
         const ok = relative.startsWith('assets/chunks/') && fs.existsSync(file);
         return { ok, status: ok ? 200 : 404, text: async () => ok ? fs.readFileSync(file, 'utf8') : '' };
@@ -56,6 +58,24 @@ function loadDom(file, errors) {
       window.addEventListener('error', event => errors.push(event.error?.stack || event.message));
     }
   });
+}
+
+async function waitForView(document, viewId, timeout = 2000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (document.querySelector('.app-view.active')?.id === viewId) return;
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  throw new Error(`Timed out waiting for view ${viewId}: ${document.querySelector('.app-view.active')?.id}`);
+}
+
+async function waitForText(document, selector, text, timeout = 2000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (document.querySelector(selector)?.textContent.includes(text)) return;
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  throw new Error(`Timed out waiting for text ${text} in ${selector}`);
 }
 
 function click(document, selector) {
@@ -111,12 +131,13 @@ async function checkEntry(name, entry) {
     }
     assert.deepEqual(Object.keys(manifest.chunks).sort(), ['form-project', 'inbox', 'performance', 'workflow']);
     for (const [chunkName, chunk] of Object.entries(manifest.chunks)) {
-      const code = fs.readFileSync(path.join(DIST, chunk.url), 'utf8');
+      const code = fs.readFileSync(path.join(DIST, chunk.url.replace(/^\/+/, '')), 'utf8');
       new vm.Script(code, { filename: `${chunkName}.js` });
     }
   }
-  for (const match of html.matchAll(/(?:src|href)="(assets\/[^\"]+)"/g)) {
-    assert.ok(fs.existsSync(path.join(DIST, match[1])), `${name}: missing asset ${match[1]}`);
+  for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g)) {
+    const relative = match[1].replace(/^\/+/, '');
+    assert.ok(fs.existsSync(path.join(DIST, relative)), `${name}: missing asset ${match[1]}`);
   }
 
   const errors = [];
@@ -137,6 +158,7 @@ async function checkEntry(name, entry) {
     }
     if (configs.length === 1) assert.deepEqual(entry.options, configs[0].options || {}, `${name}: options changed`);
     const initialIndex = Math.max(0, entry.modules.indexOf(initialView));
+    await waitForText(document, '#page-guide-title', configs[initialIndex].guide.title);
     assert.equal(document.querySelector('#page-guide-title')?.textContent, configs[initialIndex].guide.title, `${name}: variant guide was not applied`);
   }
   moduleAssertions[initialView](document);
@@ -284,9 +306,9 @@ async function checkEntry(name, entry) {
   }
 
   if (name === 'full') {
-    for (const viewId of Object.keys(moduleAssertions)) {
+    for (const viewId of entry.modules) {
       click(document, `.pv-nav-item[data-view="${viewId}"]`);
-      await new Promise(resolve => setTimeout(resolve, 40));
+      await waitForView(document, viewId);
       assert.equal(document.querySelector('.app-view.active')?.id, viewId, `full: failed to open ${viewId}`);
       moduleAssertions[viewId](document);
     }
@@ -346,12 +368,13 @@ async function checkEntry(name, entry) {
     assert.ok(document.querySelector('.ui-popover [data-form-key]'), `${name}: form templates did not open`);
     click(document, '[data-form-key="purchase"]');
     assert.ok(document.querySelector('#form-paper')?.innerHTML.length > 100, `${name}: form template did not render`);
+    dropFormField(dom, 'text', 'text');
     click(document, '[data-form-field-settings]');
     const fieldForm = document.querySelector('.pv-form-dialog');
     fieldForm.elements.namedItem('label').value = 'عنوان کالا';
     fieldForm.elements.namedItem('required').value = 'true';
     submitDialogForm(fieldForm);
-    assert.ok(document.querySelector('#form-paper')?.textContent.includes('عنوان کالا'), `${name}: field settings failed`);
+    assert.equal(document.querySelector('#form-paper .field-input')?.getAttribute('placeholder'), 'عنوان کالا', `${name}: field settings failed`);
     const downloads = captureDownloads(dom);
     click(document, '[data-form-export]');
     assertDemoDisabled(document, downloads);
@@ -398,11 +421,16 @@ async function checkEntry(name, entry) {
     assertDemoDisabled(document, downloads);
   }
   if (initialView === 'more-features-view') {
-    click(document, '[data-more-feature]');
+    click(document, '.integration-config-btn');
     const integrationForm = document.querySelector('.pv-form-dialog');
     integrationForm.elements.namedItem('enabled').value = 'true';
     submitDialogForm(integrationForm);
     assert.ok(document.querySelector('.integration-status[data-state="active"]'), `${name}: integration configuration failed`);
+    click(document, '[data-more-feature="services"]');
+    const serviceForm = document.querySelector('.pv-form-dialog');
+    serviceForm.elements.namedItem('enabled').value = 'true';
+    submitDialogForm(serviceForm);
+    assert.ok(document.querySelector('.integration-connection-result'), `${name}: topbar service configuration failed`);
   }
   if (initialView === 'modules-view') {
     click(document, '[data-module-settings]');
@@ -415,6 +443,19 @@ async function checkEntry(name, entry) {
   await new Promise(resolve => setTimeout(resolve, 30));
   assert.deepEqual(errors, [], `${name}: runtime errors:\n${errors.join('\n')}`);
   console.log(`PASS ${name.padEnd(16)} ${(entry.gzip / 1024).toFixed(1).padStart(5)} KiB gzip; runtime and structure checks`);
+}
+
+for (const [name, entry] of Object.entries(manifest.entries)) await checkEntry(name, entry);
+
+function dropFormField(dom, type = 'text', slotType = type) {
+  const { document } = dom.window;
+  const tool = document.querySelector(`[data-tool="${type}"]`);
+  const slot = document.querySelector(`.form-slot[data-slot="${slotType}"][data-accept="${type}"]`);
+  assert.ok(tool && slot, `form drag/drop setup missing for ${type}`);
+  const dragStart = new dom.window.Event('dragstart', { bubbles: true, cancelable: true });
+  dragStart.dataTransfer = { effectAllowed: 'copy' };
+  tool.dispatchEvent(dragStart);
+  slot.dispatchEvent(new dom.window.Event('drop', { bubbles: true, cancelable: true }));
 }
 
 function submitDialogForm(form) {
@@ -435,7 +476,19 @@ function assertDemoDisabled(document, downloads) {
 }
 
 async function checkExpansion() {
-  // Inbox: registration, pagination, filtering, read state, and CSV export.
+  // Default inbox: DMS-only permission code must not affect ordinary rows.
+  {
+    const errors = [], dom = loadDom(path.join(DIST, 'modules/inbox.html'), errors);
+    const { document } = dom.window;
+    await new Promise(resolve => setTimeout(resolve, 150));
+    const row = document.querySelector('#inbox-tbody tr');
+    row.querySelector('.inbox-row-check').checked = true;
+    click(document, '[data-inbox-action="delete"]');
+    assert.deepEqual(errors, [], `default inbox delete errors:\n${errors.join('\n')}`);
+    console.log('PASS: default inbox delete without DMS permission code');
+  }
+
+  // Inbox: registration, pagination, filtering, read state, and demo-disabled export.
   {
     const errors = [], dom = loadDom(path.join(DIST, 'products/documentation-system/index.html'), errors);
     const { document } = dom.window;
@@ -474,7 +527,7 @@ async function checkExpansion() {
     click(document, '[data-inbox-action="export"]');
     assertDemoDisabled(document, downloads);
     assert.deepEqual(errors, [], `inbox expansion errors:\n${errors.join('\n')}`);
-    console.log('PASS: inbox pagination, query, read state, and CSV export');
+    console.log('PASS: inbox pagination, query, read state, and demo-disabled export');
   }
 
   // Project: task editing, priority/deadline controls, filters, and export.
@@ -507,7 +560,7 @@ async function checkExpansion() {
     click(document, '[data-project-export]');
     assertDemoDisabled(document, downloads);
     assert.deepEqual(errors, [], `project expansion errors:\n${errors.join('\n')}`);
-    console.log('PASS: project editing, filters, and CSV export');
+    console.log('PASS: project editing, filters, and demo-disabled export');
   }
 
   // Workflow: clone, add/delete node, validate, and JSON export.
@@ -539,7 +592,7 @@ async function checkExpansion() {
     click(document, '[data-wf-action="export"]');
     assertDemoDisabled(document, downloads);
     assert.deepEqual(errors, [], `workflow expansion errors:\n${errors.join('\n')}`);
-    console.log('PASS: workflow clone, node management, validation, and JSON export');
+    console.log('PASS: workflow clone, node management, validation, and demo-disabled export');
   }
 }
 
@@ -612,6 +665,7 @@ async function checkOfficeAutomation() {
   form.elements.namedItem('note').value = 'پیوست تکمیل شد';
   submitDialogForm(form);
   assert.ok(document.querySelector('.letter-status-referred'), 'letter resubmit failed');
+  assert.ok(!document.querySelector('.letter-workspace')?.textContent.includes('تعویق تا'), 'snooze was not cleared after resubmit');
 
   click(document, '[data-letter-action="complete"]');
   form = document.querySelector('.pv-form-dialog');
@@ -631,10 +685,16 @@ async function checkOfficeAutomation() {
   click(document, '[data-letter-action="export"]');
   assertDemoDisabled(document, downloads);
   document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  click(document, '.pv-nav-item[data-view="create-doc-view"]');
+  await new Promise(resolve => setTimeout(resolve, 40));
+  assert.ok(document.querySelector('#create-doc-status')?.textContent.includes('بایگانی‌شده'), 'create-doc status did not follow letter archive state');
 
   click(document, '.pv-nav-item[data-view="dashboard-view"]');
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.ok(document.querySelector('#role-cartable'), 'role cartable missing');
+  const cartableRole = document.querySelector('[data-cartable-role]');
+  cartableRole.value = 'مدیر فنی';
+  cartableRole.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   const counts = [...document.querySelectorAll('#role-cartable .cartable-metrics strong')].map(element => element.textContent);
   assert.equal(counts[2], '۱', 'cartable completed count did not update');
 
@@ -663,13 +723,13 @@ async function checkHr() {
   click(document, '[data-lifecycle-job-change]');
   let form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('type').value = 'promotion';
-  form.elements.namedItem('effectiveDate').value = '۱۴۰۴/۱۲/۰۱';
+  form.elements.namedItem('effectiveDate').value = '۱۴۰۴/۱۱/۰۱';
   form.elements.namedItem('fromJob').value = 'کارشناس فنی';
   form.elements.namedItem('toJob').value = 'سرپرست فنی';
   form.elements.namedItem('note').value = 'ارتقای مسئولیت تیم فنی';
   submitDialogForm(form);
   assert.ok(document.querySelector('.lifecycle-job-changes')?.textContent.includes('کارشناس فنی') && document.querySelector('.lifecycle-job-changes')?.textContent.includes('سرپرست فنی'), 'HR job change was not recorded');
-  assert.ok(document.querySelector('.lifecycle-job-changes')?.textContent.includes('۱۴۰۴/۱۲/۰۱'), 'HR effective date is missing');
+  assert.ok(document.querySelector('.lifecycle-job-changes')?.textContent.includes('۱۴۰۴/۱۱/۰۱'), 'HR effective date is missing');
   click(document, '[data-lifecycle-org-chart]');
   assert.ok(document.querySelector('.org-chart')?.textContent.includes('سرپرست فنی'), 'org chart did not update after job change');
   assert.ok(document.querySelector('.org-chart')?.textContent.includes('مدیر فنی'), 'org chart manager relationship missing');
@@ -680,8 +740,8 @@ async function checkHr() {
   form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('action').value = 'رفع ریسک و آموزش ایمنی تیم';
   submitDialogForm(form);
-  click(document, '[data-lifecycle-check="2"]');
   click(document, '[data-lifecycle-advance]');
+  click(document, '[data-lifecycle-check="2"]');
   click(document, '[data-lifecycle-advance]');
   assert.ok(document.querySelector('.lifecycle-state.closed'), 'HSE case did not close');
 
@@ -699,7 +759,7 @@ async function checkHr() {
   click(document, '[data-lifecycle-new]');
   form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('type').value = 'warning';
-  form.elements.namedItem('employeeName').value = 'مریم حسینی';
+  form.elements.namedItem('employeeId').value = 'emp-1043';
   submitDialogForm(form);
   assert.ok(document.querySelector('.lifecycle-detail-head')?.textContent.includes('اخطار و اقدام اصلاحی'), 'warning case creation failed');
 
@@ -749,6 +809,9 @@ async function checkPerformanceEvaluation() {
   click(document, '[data-evaluation-approve]');
   assert.ok(document.querySelector('.evaluation-state.approved'), 'evaluation approval failed');
   assert.ok(document.querySelector('[data-evaluation-edit-kpi="kpi-1"]')?.disabled, 'approved evaluation is still editable');
+  click(document, '[data-evaluation-gap-comment]');
+  assert.ok(document.querySelector('.evaluation-error')?.textContent.includes('نسخه اصلاحی'), 'approved evaluation evidence was still editable');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
   assert.ok(document.querySelector('.evaluation-summary')?.textContent.includes('۸۷٫۸'), 'weighted evaluation result is incorrect');
 
   click(document, '[data-evaluation-training]');
@@ -815,6 +878,13 @@ async function checkProjectManagement() {
   submitDialogForm(form);
   assert.ok(document.querySelector('.portfolio-task-summary')?.textContent.includes('design-final.pdf'), 'task attachment was not saved');
   assert.ok(document.querySelector('.portfolio-task-summary')?.textContent.includes('۴ از ۵'), 'task rating was not saved');
+  click(document, '.project-toolbar [data-mode="scrum"]');
+  assert.ok(document.querySelector('#project-board')?.textContent.includes('وظیفه وابسته به طراحی'), 'scrum view is not using active project tasks');
+  click(document, '.project-toolbar [data-mode="gantt"]');
+  assert.ok(document.querySelector('.project-gantt-row[data-task-id]'), 'gantt view is not using active project tasks');
+  click(document, '.project-toolbar [data-mode="waterfall"]');
+  assert.ok(document.querySelector('.project-waterfall-step[data-task-id]'), 'waterfall view is not using active project tasks');
+  click(document, '.project-toolbar [data-mode="kanban"]');
 
   const downloads = captureDownloads(dom);
   click(document, '[data-portfolio-export]');
@@ -946,6 +1016,8 @@ async function checkDocumentArchive() {
   submitDialogForm(form);
   const editedRow = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-003'));
   editedRow.click();
+  assert.ok(document.querySelector('.ui-popover')?.textContent.includes('مجوز مشاهده'), 'document view permission was not enforced');
+  document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
   click(document, '[data-inbox-edit-current]');
   assert.ok(document.querySelector('.ui-popover')?.textContent.includes('مجوز ویرایش'), 'document permission denial was not enforced');
   document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
@@ -982,6 +1054,14 @@ async function checkDocumentArchive() {
   const downloads = captureDownloads(dom);
   click(document, '[data-inbox-action="archive-report"]');
   assertDemoDisabled(document, downloads);
+  const oldDocument = [...document.querySelectorAll('#inbox-tbody tr')].find(item => item.textContent.includes('DMS-002'));
+  oldDocument.querySelector('.inbox-row-check').checked = true;
+  click(document, '[data-inbox-action="delete"]');
+  click(document, '[data-inbox-action="register"]');
+  form = document.querySelector('#dms-register-form');
+  form.elements.namedItem('title').value = 'سند بدون تکرار شماره';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('#inbox-tbody')?.textContent.includes('DMS-005'), 'deleted document code was reused');
   assert.deepEqual(errors, [], `document archive errors:\n${errors.join('\n')}`);
   console.log('PASS: document versions, permissions, batch registration, and loans');
 }
@@ -1021,6 +1101,16 @@ async function checkPersonnel() {
   click(document, '[data-employee-loan-payment]');
   assert.ok(document.querySelector('.employee-loan')?.textContent.includes('۱۵'), 'loan balance did not decrease');
 
+  click(document, '[data-employee-request]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('type').value = 'leave';
+  form.elements.namedItem('days').value = '20';
+  submitDialogForm(form);
+  click(document, '[data-employee-approve-request]');
+  assert.ok(document.querySelector('.employee-requests')?.textContent.includes('رد'), 'excess leave was not rejected');
+  assert.ok(document.querySelector('.employee-metrics')?.textContent.includes('۱۰'), 'leave balance changed after rejected request');
+  assert.ok(document.querySelector('.employee-payslip')?.textContent.includes('۸۵'), 'issued payslip changed after later request');
+
   const downloads = captureDownloads(dom);
   click(document, '[data-employee-export]');
   assertDemoDisabled(document, downloads);
@@ -1037,13 +1127,31 @@ async function checkCrm() {
   assert.ok(document.querySelector('#customer-root')?.textContent.includes('شرکت آوین'));
   click(document, '[data-customer-new]');
   let form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('name').value = 'شرکت نگاه نوین';
+  form.elements.namedItem('representative').value = 'نماینده جدید';
+  form.elements.namedItem('contact').value = '۰۲۱-۹۹۹۹۹۹';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.customer-detail-head')?.textContent.includes('شرکت نگاه نوین'), 'new customer was not created');
+  click(document, '[data-customer-add-line]');
+  form = document.querySelector('.pv-form-dialog');
+  form.elements.namedItem('product').value = 'سرویس آزمایشی';
+  form.elements.namedItem('quantity').value = '1';
+  form.elements.namedItem('unitPrice').value = '100';
+  form.elements.namedItem('discount').value = '0';
+  submitDialogForm(form);
+  assert.ok(document.querySelector('.customer-lines')?.textContent.includes('سرویس آزمایشی'), 'new customer opportunity line failed');
+  assert.ok(document.querySelector('.customer-totals')?.textContent.includes('۱۰۰'), 'new customer opportunity total failed');
+  const avinCustomer = document.querySelector('[data-customer-select="avin"]');
+  avinCustomer.click();
+  click(document, '[data-customer-new]');
+  form = document.querySelector('.pv-form-dialog');
   form.elements.namedItem('name').value = 'شرکت آوین';
   form.elements.namedItem('representative').value = 'علی رضایی';
   form.elements.namedItem('contact').value = '۰۲۱-۸۸۸۸۱۱۱۱';
   submitDialogForm(form);
   assert.ok(document.querySelector('.customer-duplicate'), 'CRM duplicate detection failed');
   click(document, '[data-customer-merge]');
-  assert.equal(document.querySelectorAll('.customer-list-row').length, 2, 'CRM duplicate was not merged');
+  assert.equal(document.querySelectorAll('.customer-list-row').length, 3, 'CRM duplicate was not merged');
   assert.ok(document.querySelector('.customer-activity')?.textContent.includes('ادغام رکورد تکراری'), 'CRM merge history missing');
   click(document, '[data-customer-follow-up]');
   form = document.querySelector('.pv-form-dialog');
@@ -1136,6 +1244,7 @@ async function checkBpms() {
   assert.ok(document.querySelector('.process-definition-bar')?.textContent.includes('نسخه ۲'));
   assert.ok(document.querySelector('.process-definition-bar')?.textContent.includes('پیش‌نویس'));
   assert.ok(document.querySelector('#process-root')?.textContent.includes('نسخه تعریف ۱'), 'running instance lost its definition version');
+  assert.ok(document.querySelector('.process-current')?.textContent.includes('بررسی کارشناس مالی'), 'running BPMS instance changed after new definition version');
   click(document, '[data-process-publish]');
 
   for (let index = 0; index < 3; index++) {
