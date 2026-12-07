@@ -5,7 +5,7 @@
   "guide": {
     "title": "دبیرخانه و آرشیو اسناد",
     "text": "اینجا آرشیو تمام اسناد و نامه‌های شماست.\n•سوابق نامه‌ها رو بررسی کنید، اونا رو ارجاع بدید، حذف یا آرشیو کنید.\n• از دکمه \"پوشه\" به راحتی به بخش‌های مختلف آرشیو مثل نامه‌های دریافتی، ارسالی، حذف شده‌ و آرشیو دسترسی داشته باشید و نامه‌ها رو بین این پوشه‌ها جابجا کنید.",
-    "mascot": "v2-widgets-pics/document archive-final.webp"
+    "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/آرشیو اسناد.webp"
   },
   "topbarIds": [
     "inbox-topbar-actions"

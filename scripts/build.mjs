@@ -123,19 +123,37 @@ for (const set of ['catalog', 'presets']) {
 }
 
 // Hash each canonical guide image once. Duplicate source folders are never copied.
+const UPLOAD_MASCOT_BASE = '/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics';
+// Superseded English originals kept on disk for reference; pages now use the
+// renamed Persian assets, so emitting both would only double the shipped payload.
+const SUPERSEDED_IMAGES = new Set([
+  'adding new modules-final.webp',
+  'creating document-final.webp',
+  'document archive-final.webp',
+  'form maker-final.webp',
+  'messenger-final.webp',
+  'original pose.webp',
+  'performance report-final.webp',
+  'project management-final.webp',
+  'rest of features-final.webp',
+  'workflow automation-final.webp',
+]);
 const imageMap = new Map();
 const imageManifest = {};
 for (const file of fs.readdirSync(path.join(ROOT, 'pic'), { withFileTypes: true })) {
   if (!file.isFile() || !file.name.toLowerCase().endsWith('.webp')) continue;
+  if (SUPERSEDED_IMAGES.has(file.name)) continue;
   const source = fs.readFileSync(path.join(ROOT, 'pic', file.name));
   const ext = path.extname(file.name).toLowerCase();
   const basename = path.basename(file.name, ext).replace(/\s+/g, '-');
   const hashedName = `${basename}.${hash(source)}${ext}`;
   writeDist(path.join('assets', 'images', hashedName), source);
-  const original = `v2-widgets-pics/${file.name}`;
+  // Sources reference the production upload folder by absolute URL; the legacy
+  // `v2-widgets-pics/<name>` form is kept as an alias for older snapshots.
+  const uploaded = `${UPLOAD_MASCOT_BASE}/${file.name}`;
   const emitted = `/assets/images/${hashedName}`;
-  imageMap.set(original, emitted);
-  imageManifest[original] = { url: emitted, bytes: source.length, sha256: crypto.createHash('sha256').update(source).digest('hex') };
+  imageMap.set(uploaded, emitted);
+  imageManifest[uploaded] = { url: emitted, bytes: source.length, sha256: crypto.createHash('sha256').update(source).digest('hex') };
 }
 
 function cssFragments(relative) {
@@ -253,7 +271,10 @@ function buildEntry(name, selected, lazyChunks = null, initialViewOverride = nul
     .replace('<script>/*__PV_FULLSCREEN_SCRIPT__*/</script>', () => `<script>${fullscreenScript}</script>`)
     .replace('<script>/*__PV_NOTE_SCRIPT__*/</script>', () => `<script>${noteScript}</script>`);
 
-  for (const [original, emitted] of imageMap) document = document.replaceAll(original, emitted);
+  // Replace longest keys first so a shorter key can never match inside a longer URL.
+  for (const [original, emitted] of [...imageMap].sort((a, b) => b[0].length - a[0].length)) {
+    document = document.replaceAll(original, emitted);
+  }
   document = document.replace(/<!--(?!\[if)[\s\S]*?-->/g, '');
   if (/__PV_[A-Z_]+__/.test(document)) throw new Error(`Unresolved template placeholder in ${name}`);
   return document;

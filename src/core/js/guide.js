@@ -1,4 +1,4 @@
-const GUIDE_MASCOT_SRC = 'v2-widgets-pics/original pose.webp';
+const GUIDE_MASCOT_SRC = '/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/حالت اصلی.webp';
 const GUIDE_SEEN = new Set();
 const GUIDE_TEXT = Object.fromEntries(Object.entries(PV_MODULE_META).filter(([, module]) => module.guide).map(([id, module]) => [id, module.guide]));
 const guideOverlayEl = q('#page-guide-overlay');

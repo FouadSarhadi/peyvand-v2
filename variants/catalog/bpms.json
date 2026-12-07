@@ -9,7 +9,7 @@
       "guide": {
         "title": "سامانه مدیریت فرآیند کار (BPMS)",
         "text": "بدون کدنویسی فرم بسازید و آن را برای فرآیندهای سازمان آماده کنید.\n• فیلدها را به بوم فرم بکشید و مرتب کنید.\n• فرم درخواست خرید را بررسی و سفارشی کنید.\n• پیش‌نمایش مراحل را مشاهده کنید.",
-        "mascot": "v2-widgets-pics/form maker-final.webp"
+        "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/فرم‌ساز.webp"
       }
     },
     {
@@ -20,7 +20,7 @@
       "guide": {
         "title": "گردش‌کار و فرآیند",
         "text": "مسیر یک درخواست را از ثبت تا تأیید و اطلاع‌رسانی بررسی کنید.\n• گره‌های بررسی و تصمیم را پیکربندی کنید.\n• گره اضافه یا حذف کنید و فرآیند را اعتبارسنجی کنید.\n• کپی، اعتبارسنجی و نسخه‌بندی فرآیند را بررسی کنید.",
-        "mascot": "v2-widgets-pics/workflow automation-final.webp"
+        "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/BPMS و گردش کار.webp"
       }
     },
     {
@@ -31,7 +31,7 @@
       "guide": {
         "title": "نمونه‌های اجرایی فرآیند",
         "text": "از ثبت فرم تا تکمیل فرآیند را در نمونه‌های اجرایی دنبال کنید.\n• نسخه تعریف و مسئول گره فعلی را بررسی کنید.\n• وظایف را تایید، برگشت و مجدد ارسال کنید.\n• سابقه و SLA را گزارش بگیرید.",
-        "mascot": "v2-widgets-pics/workflow automation-final.webp"
+        "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/BPMS و گردش کار.webp"
       }
     },
     {
@@ -42,7 +42,7 @@
       "guide": {
         "title": "گزارش‌ساز فرآیندها",
         "text": "نمای مدیریتی فرآیندها را با شاخص‌های دوره‌ای بررسی کنید.\n• اهداف و وظایف را تحلیل کنید.\n• روند تکمیل کارها را مشاهده کنید.\n• حضور، عملکرد و بازخورد را مقایسه کنید.",
-        "mascot": "v2-widgets-pics/performance report-final.webp"
+        "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/گزارش عملکرد.webp"
       }
     }
   ]

@@ -111,6 +111,8 @@ Do not replace the shell-embedded overlay system:
 
 Canonical guide images live in `pic/*.webp`. Nested `New folder` directories are duplicate snapshots and are not production inputs. The build emits only the canonical images, content-hashed, under `dist/assets/images/` and shares them across all widget entries.
 
+Guide mascots are referenced by their production upload URL, `/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/<name>.webp`. `scripts/build.mjs` maps each such URL to its hashed `dist` asset, so keep the `pic/` filenames identical to the deployed names. The superseded English originals remain on disk for reference but are excluded from the bundle via `SUPERSEDED_IMAGES`.
+
 Upload the contents of `dist/`, not the whole repository. Include `.htaccess` dotfiles. See [deploy/CACHING.md](deploy/CACHING.md) for compression and cache-header requirements.
 
 `dist/`, `node_modules/`, `.pnpm-store/`, and `useless/` are ignored by Git. Do not commit or push changes unless the user explicitly requests it.
