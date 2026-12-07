@@ -92,6 +92,8 @@ svg.icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;strok
 .pv-nav-item:focus-visible,.chat-contact:focus-visible,.brand-mark:focus-visible,#inbox-tbody tr:focus-visible,.inbox-card:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--c-teal);outline-offset:2px;border-radius:6px}
 
 /* @pv-order: 13 */
+/* Bottom padding reserves room for .pv-dev-note so an iframe sized to this
+   document includes the whole note instead of clipping its last line. */
 .hero-visual{position:relative;width:100%;max-width:900px;margin:0 auto;padding:124px 20px 42px;overflow:visible;container-type:inline-size;container-name:hero}
 
 /* @pv-order: 14 */
@@ -1085,7 +1087,10 @@ body.pv-has-fs .pv-note{display:none}
 .pv-asterisk{font-family:"Vazirmatn",sans-serif}
 
 /* @pv-order: 647 */
-.pv-dev-note{position:relative;z-index:2;max-width:780px;margin:16px auto -20px;padding:0 20px;text-align:center;font-size:12.5px;font-weight:400;line-height:1.9;color:var(--c-text-3)}
+/* Sits below the widget shell as the last flow element. The previous negative
+   bottom margin (-20px) under-reported its height, so an iframe sized to the
+   document cut the final line off. Reserve the full height instead. */
+.pv-dev-note{position:relative;z-index:2;max-width:780px;margin:18px auto 0;padding:0 20px 18px;text-align:center;font-size:12.5px;font-weight:400;line-height:1.9;color:var(--c-text-3)}
 
 /* @pv-order: 648 */
 body.pv-has-fs .pv-soon,body.pv-has-fs .pv-dev-note{display:none}

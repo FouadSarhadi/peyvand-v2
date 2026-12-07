@@ -5,7 +5,7 @@
   "guide": {
     "title": "اضافه کردن ماژول",
     "text": "اینجا می‌تونید ماژول‌های دیگه‌ای رو به سامانه پیوند اضافه کنید که بطور پیش‌فرض روی سامانه نصب نیستند.\n• می‌تونید ماژول‌ها رو به صورت تکی بسته به نیاز سازمان‌تون اضافه کنید.\n• یا می‌تونید از راهکارهای آماده ما برای کسب‌وکارهای مختلف استفاده کنید.",
-    "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/اضافه کردن ماژول.webp"
+    "mascot": "v2-widgets-pics/اضافه کردن ماژول.webp"
   },
   "topbarIds": [
     "modules-topbar-actions"

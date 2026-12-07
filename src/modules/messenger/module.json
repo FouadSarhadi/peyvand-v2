@@ -5,7 +5,7 @@
   "guide": {
     "title": "پیام‌رسان",
     "text": "اینجا می‌تونید با همکاراتون چت کنید و پیام بدید.\n• می‌تونید برای واحد‌ها، بخش‌ها یا تسک‌هایی که می‌خواید گروه درست کنید.\n• توی چت‌هاتون جست‌و‌جو کنید و کلمات مورد نظر رو بین همه‌شون پیدا کنید",
-    "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/پیام رسان.webp"
+    "mascot": "v2-widgets-pics/پیام رسان.webp"
   },
   "topbarIds": [
     "messenger-topbar-actions"

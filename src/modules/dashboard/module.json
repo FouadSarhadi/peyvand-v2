@@ -5,7 +5,7 @@
   "guide": {
     "title": "خانه",
     "text": "در این صفحه یک نمای کلی از نرم‌افزار رو می‌بینید.\n• کدوم بخش‌ها برای شما ضروری هستن و دسترسی‌ سریع بهشون مهمه؟ می‌تونید ویجت مربوط رو انتخاب کنید.\n• دکمه‌های دسترسی در تمام صفحات داخل نوار بالایی و مرتبط به همون صفحه هستن.",
-    "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/حالت اصلی.webp"
+    "mascot": "v2-widgets-pics/حالت اصلی.webp"
   },
   "topbarIds": [
     "dashboard-topbar-actions"

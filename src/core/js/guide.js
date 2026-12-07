@@ -1,4 +1,4 @@
-const GUIDE_MASCOT_SRC = '/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/حالت اصلی.webp';
+const GUIDE_MASCOT_SRC = 'v2-widgets-pics/حالت اصلی.webp';
 const GUIDE_SEEN = new Set();
 const GUIDE_TEXT = Object.fromEntries(Object.entries(PV_MODULE_META).filter(([, module]) => module.guide).map(([id, module]) => [id, module.guide]));
 const guideOverlayEl = q('#page-guide-overlay');
@@ -54,7 +54,9 @@ function openGuideOverlay(viewId, force = false) {
   guideOverlayEl.classList.add('visible');
   guideOverlayEl.setAttribute('aria-hidden', 'false');
   guideLastFocused = document.activeElement;
-  requestAnimationFrame(() => guideCloseEl?.focus());
+  // preventScroll: focusing the close button must not yank the parent page or
+  // the iframe viewport around when the guide opens.
+  requestAnimationFrame(() => guideCloseEl?.focus({ preventScroll: true }));
   return true;
 }
 function showGuideTip(ev) {

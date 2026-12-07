@@ -5,7 +5,7 @@
   "guide": {
     "title": "گزارش عملکرد",
     "text": "از این بخش می‌تونید عملکرد‌ کاری‌ خودتون رو ببینید.\n• می‌تونید عملکردتون رو در بازه‌های زمانی مختلف مثل ماهانه، فصلی یا سالانه بررسی کنید.\n• ببینید چه میزان از اهداف و وظایف‌تون رو انجام دادید.\n• نظر بقیه همکاران راجع به خودتون رو ببینید.",
-    "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/گزارش عملکرد.webp"
+    "mascot": "v2-widgets-pics/گزارش عملکرد.webp"
   },
   "topbarIds": [
     "performance-topbar-actions"

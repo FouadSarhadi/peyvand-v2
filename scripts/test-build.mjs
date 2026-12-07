@@ -1323,13 +1323,19 @@ await checkExpansion();
   console.log('PASS iframe fullscreen enter/exit, transparent wrapper, parent messages, and popup containment');
 }
 
-const imageFiles = fs.readdirSync(path.join(DIST, 'assets', 'images')).filter(file => file.endsWith('.webp'));
-assert.equal(imageFiles.length, 10, 'Expected exactly ten canonical hashed guide images');
+// Mascots are referenced by the simple relative folder, not bundled as hashed copies.
+const guideImages = Object.keys(manifest.images || {});
+assert.equal(guideImages.length, 10, 'Expected exactly ten canonical guide mascots');
+for (const reference of guideImages) {
+  assert.ok(reference.startsWith('v2-widgets-pics/'), `unexpected mascot reference: ${reference}`);
+  assert.ok(/\.webp$/.test(reference), `mascot must be a .webp: ${reference}`);
+}
+assert.ok(!fs.existsSync(path.join(DIST, 'assets', 'images')), 'bundled mascot images should not be emitted');
 assert.ok(fs.existsSync(path.join(DIST, '.htaccess')));
 assert.ok(fs.existsSync(path.join(DIST, 'assets', '.htaccess')));
 assert.ok(fs.existsSync(path.join(DIST, 'nginx.conf.example')));
 assert.ok(fs.existsSync(path.join(DIST, 'CACHING.md')));
-console.log(`PASS: ${Object.keys(manifest.entries).length} entries, ${imageFiles.length} shared images, cache configs, and no duplicate asset folders.`);
+console.log(`PASS: ${Object.keys(manifest.entries).length} entries, ${guideImages.length} relative guide mascots, cache configs.`);
 
 const manifestBeforeRebuild = fs.readFileSync(path.join(DIST, 'manifest.json'), 'utf8');
 const rebuild = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: ROOT, stdio: 'ignore' });

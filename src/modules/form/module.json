@@ -5,7 +5,7 @@
   "guide": {
     "title": "فرم‌ساز",
     "text": "اینجا می‌تونید فرم‌های شرکت‌تون مثل فرم مرخصی، خرید و... رو در چند دقیقه بسازید.\n• از نوار بالا می‌تونید چند فرم آماده رو ببینید.\n• برای ساخت فرم، بخش‌هایی که می‌خواید داخل فرم باشه از نوار چپ بکشید و روی بخش مربوط به خودش رها کنید.\n• می‌تونید فرم رو یک بار بسازید و هر زمان در سازمان‌تون نیاز بود استفاده کنید.",
-    "mascot": "/www/wwwroot2/samatoos.ir/wp-content/uploads/custom-designs/homepage/peyvand-v2-widget/v2-widgets-pics/فرم‌ساز.webp"
+    "mascot": "v2-widgets-pics/فرم‌ساز.webp"
   },
   "topbarIds": [
     "form-topbar-actions"
